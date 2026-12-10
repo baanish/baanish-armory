@@ -22,7 +22,7 @@ namespace BaanishArmory.Editor
         private const string XlHardpointOp = ModFolder + "/OpAddWeaponToHardpoint.asset";
 
         // Lance stats, as in docs/LANCE-CONCEPT.md.
-        private const float Thrust = 28000, BurnTime = 5.15f, FuelMass = 16, RoundMass = 60, FinArea = 0.035f;
+        private const float Thrust = 35700, BurnTime = 5.15f, FuelMass = 72, RoundMass = 116, FinArea = 0.035f;
         private const float BlastYield = 2, Pierce = 3000, SeekerAngle = 5, Length = 3.92f, Diameter = 0.09f;
         // Fire armour as on the GPO-500: no ground laser (LADS, laser trailer, carrier) can burn through it.
         private const float FireArmor = 6, FireTolerance = 0.3f;

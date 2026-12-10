@@ -47,7 +47,7 @@ MonoBehaviour:
   width: 0.09
   height: 0.09
   value: 0.15
-  mass: 60
+  mass: 116
   manpower: 0
   armorTier: 0.1
   damageTolerance: 0
