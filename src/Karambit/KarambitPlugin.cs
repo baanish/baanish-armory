@@ -48,6 +48,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         }
     }
 
+    // The stock range estimate ignores the Mach 2.5 motor cutoff; see docs/DESIGN.md.
     [HarmonyPatch(typeof(Missile), nameof(Missile.GetTopSpeed))]
     private static class TopSpeedEstimatePatch
     {
@@ -99,6 +100,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         }
     }
 
+    // The stock radar seeker cannot fly under sea-skimmers or outlive a salvo's kills; docs/DESIGN.md lists why.
     private sealed class KarambitSeeker
     {
         public readonly Missile Missile;

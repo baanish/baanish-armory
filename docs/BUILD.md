@@ -1,5 +1,7 @@
 # Build and test baanish-armory
 
+[DESIGN.md](DESIGN.md) explains why each weapon works the way it does. Read it before changing a weapon's stats or seeker.
+
 ## Repository layout
 
 - `unity/Assets/Blueprinter/Mods/baanish-armory/`: Blueprinter mod source (`0.3.0`) for Eyeball-XL and AGK-4 Lance.
@@ -30,6 +32,8 @@ The Unity project pins `com.nikkorap.blueprinter` to commit `9a4a8e509480cbcde90
 2. Open **Blueprinter > Project Setup**, enter game version `0.34.2`, click **Import Game Assemblies**, and select `NuclearOption.exe`. Wait for compilation and domain reload to finish.
 3. Run **Baanish Armory > Import game assets with stable references** and choose the AssetRipper `ExportedProject/Assets` directory. `GameAssetSetup.Import` seeds 55 GUIDs before the Blueprinter import and verifies 56 object references afterward. A plain Blueprinter import can assign GUIDs that do not match the checked-in assets.
 4. Import TMP Essentials when prompted, then run **Refresh Op References**.
+
+If a fresh project cannot load the missile definition, repeat **Import Game Assemblies** and let Unity reload. That step registers the game types with Unity. Copying a generated `Packages/nuclearoption` folder into the project or reimporting the missile asset does not.
 
 Imported game assemblies, `_donotship/` placeholders, TMP resources, and Unity caches stay untracked.
 
@@ -82,6 +86,8 @@ The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `l
 - `baanish-armory_0.3.0-repository-source.zip`
 - Loose copies of `baanish-armory_0.3.0.nobp`, `baanish-armory_0.3.0.source.zip`, `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `Baanish.Karambit.dll`
 - `meta.json`, `release-manifest.json`, and `SHA256SUMS.txt`
+
+The build and packaging checks pin version `0.3.0`. For a new version, update the release metadata, runtime version, asset baseline, game reference map and matching validation checks together. Karambit's internal bundle name can stay `0.1.0`.
 
 `Publish-Release.ps1` automates clean-tree validation, both builds, and `Prepare-Release.ps1` locally; passing `-Publish -NotesFile <path>` tags the commit, uploads a draft GitHub prerelease, verifies uploaded SHA-256 digests, and publishes it.
 

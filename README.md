@@ -38,7 +38,7 @@ A 90 mm, 3.92 m laser-guided rocket based on the stock AGR-24 Kingpin.
   - CI-22 Cricket: fuselage pylons
 - **Cost:** $150,000 per round plus $30,000 empty pod ($630,000 per loaded pod).
 - **Mass and signature:** 116 kg rocket, 559 kg loaded pod (95 kg empty), drag 0.08 loaded and empty, RCS 0.005 loaded and empty.
-- **Propulsion and handling:** The motor produces 35.7 kN for 5.15 s and uses 72 kg of fuel. WeaponInfo sets a 4-degree launch alignment requirement and a targeting range of 1,000 to 12,000 m. The laser seeker's angle setting is 5 degrees.
+- **Propulsion and handling:** The motor produces 35.7 kN for 5.15 s and uses 72 kg of fuel. WeaponInfo sets a 4-degree launch alignment requirement and an AI firing range of 1,000 to 12,000 m. The laser seeker's angle setting is 5 degrees.
 - **Warhead and protection:** 3,000 pierce damage, blast yield 2, fire armor 6, and fire tolerance 0.3.
 
 ### SAAM-18 Karambit
@@ -56,10 +56,11 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
 
 ## Compatibility and known limits
 
-Multiplayer is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker, Mach 2.5 cutoff, and nose-down launch.
+All three weapons are experimental. Multiplayer is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker, Mach 2.5 cutoff, and nose-down launch.
 
 ## Development and licensing
 
 - Build, test, and architecture documentation: [docs/BUILD.md](docs/BUILD.md)
+- Why each weapon works the way it does: [docs/DESIGN.md](docs/DESIGN.md)
 - Contributions: [CONTRIBUTING.md](CONTRIBUTING.md)
 - License: [MIT](LICENSE) for original code and documentation; Blueprinter template under [unity/LICENSE](unity/LICENSE). Third-party and game asset notices live in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

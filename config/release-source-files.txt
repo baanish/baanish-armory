@@ -25,6 +25,7 @@ config/game-asset-references.json
 config/prototype-baseline-0.3.0.json
 config/release-source-files.txt
 docs/BUILD.md
+docs/DESIGN.md
 docs/INSTALL.md
 scripts/Build-Karambit.ps1
 scripts/Build-Prototype.ps1
