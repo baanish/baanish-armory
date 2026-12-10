@@ -1,59 +1,65 @@
 # baanish-armory
 
-A Nuclear Option mod with three weapons: Eyeball-XL for passive reconnaissance, AGK-4 Lance for killing armor and SPAAGs, and SAAM-18 Karambit for intercepting cruise missiles. It needs Nuclear Option 0.34.2 and Blueprinter 2.0.1.
+A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, and SAAM-18 Karambit intercepts cruise missiles and other airborne targets.
 
-Download the manual-install ZIP from [releases](https://github.com/baanish/baanish-armory/releases) and follow the [installation guide](docs/INSTALL.md).
+Requires Nuclear Option 0.34.2, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases).
 
-## Eyeball-XL
+## Install
 
-I wanted a bigger Eyeball with a real loadout trade-off. Eyeball-XL uses the ARAD-116's body and flight model, the Eyeball's optical guidance, and a custom nose with three downward-facing windows.
+Download `baanish-armory_0.3.0-manual-install.zip` from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep both `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
 
-It fits only on the Medusa's outer wing pylons, one missile per rack, so you get two XLs where you could carry four ARAD-116s. The inner pylons stay free, and XL can't go in an internal bay. Each missile costs $2.5 million.
+See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
-The passive sensor has a 12 km search setting at 1x magnification. How far it actually spots something depends on the target's visibility and terrain. It has no active radar.
+## Weapons
 
-I've considered giving enemy aircraft a brief optical-lock warning when an XL launches, without the missile homing on them. I can't tell yet whether that would be a fair drawback or a free decoy, especially if it warned everyone across the map, so it isn't in the mod.
+### Eyeball-XL
 
-## AGK-4 Lance
+A passive optical reconnaissance missile for the EW-25 Medusa. It uses the stock ARAD-116 airframe and motor and the stock Eyeball optical seeker.
 
-The Lance is an AGR-24 Kingpin stretched to twice the length with half the frontal area. Its motor burns for just over 5 seconds instead of 1.5, and it carries a small charge behind a kinetic penetrator. It kills tanks and SPAAGs, usually in one hit. Against a ship it only destroys the part it hits, such as a magazine, turret or radar, and barely scratches the hull.
+- **Carriage:** EW-25 Medusa outer wing pylons only, 1 round per pylon (2 rounds maximum). No internal bay mount.
+- **Cost:** $2,500,000 per round ($0 empty rack).
+- **Mass and signature:** 400 kg missile, 425 kg loaded rack (25 kg empty), drag 0.1 loaded / 0.01 empty, RCS 0.005 loaded / 0.001 empty.
+- **Propulsion:** Two-stage motor (50 kN for 2 s with 30 kg fuel, then 23 kN for 10 s with 120 kg fuel).
+- **Sensor and warhead:** The passive visual detector has a 12 km range setting, 1x magnification, and a 2 s scan interval. Spotting depends on visibility and line of sight. The missile has no active radar. It has 300 pierce damage on direct impact and zero blast yield.
 
-Fired from a helicopter, it covers 8 km in about 6 seconds, where a Kingpin takes about 21. In exchange, it turns half as well and its launch circle is half the size, so line up before you fire and keep the target lased. A helicopter's shot stays just under the speed where SPAAG spotters stop seeing it, while a supersonic jet's outruns them for most of a normal shot. Ground lasers can't burn it down.
+### AGK-4 Lance
 
-It comes in a four-round pod at $150,000 a round. The pod fits the Ifrit outer wing, Vortex inner wing, Revoker wing, Brawler inner and outer fuselage, Chicane stub tip, Ibis fuselage, Vagrant centre, Compass inner wing and Cricket fuselage pylons.
+A 90 mm, 3.92 m laser-guided rocket based on the stock AGR-24 Kingpin.
 
-The numbers, and the game-code findings behind them, are in the [Lance concept notes](docs/LANCE-CONCEPT.md).
+- **Carriage:** Four-round pod (`AGK-4 Lance x4`) on nine aircraft:
+  - KR-67 Ifrit: outer wing pylons
+  - FS-20 Vortex: inner wing pylons
+  - FS-12 Revoker: wing pylons
+  - A-19 Brawler: inner and outer fuselage pylons
+  - SAH-46 Chicane: left and right stub tip pylons
+  - UH-90 Ibis: left and right fuselage pylons
+  - VT-7 Vagrant: center pylon
+  - T/A-30 Compass: inner wing pylons
+  - CI-22 Cricket: fuselage pylons
+- **Cost:** $150,000 per round plus $30,000 empty pod ($630,000 per loaded pod).
+- **Mass and signature:** 60 kg rocket, 335 kg loaded pod (95 kg empty), drag 0.08 loaded and empty, RCS 0.005 loaded and empty.
+- **Propulsion and handling:** The motor produces 28 kN for 5.15 s and uses 16 kg of fuel. WeaponInfo sets a 4-degree launch alignment requirement and a targeting range of 1,000 to 12,000 m. The laser seeker's angle setting is 5 degrees.
+- **Warhead and protection:** 3,000 pierce damage, blast yield 2, fire armor 6, and fire tolerance 0.3.
 
-## SAAM-18 Karambit
+### SAAM-18 Karambit
 
-Karambit carries two small rounds in each stock Scythe lane, leaving more room for other weapons when you need to intercept a cruise-missile salvo. The Revoker carries 20, eight internally and twelve on two six-round wing racks, with no Karambit wingtip option. The Vortex carries 20 and the Ifrit 28.
+A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end on each modified AAM-29 Scythe rail. Select incoming tracks, switch to SAAM-18, and use the game's burst fire.
 
-Select incoming tracks, choose SAAM-18, and use the game's normal burst firing to spread shots across the selection. Its custom seeker prioritizes each missile's designated track, falls back to a qualifying radar return when needed, and returns to the designation when it can see it again. Low cruise missiles use a terrain-avoiding profile with a 10 ft clearance goal. Aircraft, SAMs, lofting missiles and ballistic missiles use air interception.
+- **Carriage:**
+  - FS-12 Revoker: 20 rounds max (8 internal across mirrored 4-round bay mounts, 12 external across two 6-round wing racks; no wingtip mount).
+  - FS-20 Vortex: 20 rounds max (8 internal across 2-round bay mounts, up to 12 external on inner 2- or 4-round racks and wingtip 2-round racks).
+  - KR-67 Ifrit: 28 rounds max (12 internal across 6-round bay mounts, up to 16 external on 2- or 4-round racks across four wing pylons).
+- **Cost:** $500,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
+- **Mass and signature:** 62.98 kg launch mass (43.75 kg dry). Internal mounts add 0 drag and 0 RCS. External racks add drag 0.175/0.06 (x2), 0.35/0.12 (x4), or 0.525/0.18 (x6) loaded/empty, and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
+- **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 4.88 kN for 6 s. Thrust cuts off at Mach 2.5, but launch speed or dives can still take the missile above that speed. The 12 nautical mile launch envelope is nominal, not a guaranteed interception range.
+- **Seeker and guidance:** The radar prefers the designated track and can fall back to another aircraft or missile near the last cue. Shots do not share target assignments and can lock onto the same fallback target. Karambit flies low against sea-skimming cruise missiles when terrain allows. It leads aircraft, anti-air and ballistic missiles, and climbing or higher targets. The prefab has a proximity fuse, blast yield 8, and pierce damage 400.
 
-The motor gives 900 m/s of ideal delta-v, split into a 300 m/s booster and 600 m/s sustainer. Launch mass is 62.98 kg, with 43.75 kg of dry hardware. Thrust cuts off at Mach 2.5, though launch velocity and gravity can exceed that speed. The nominal envelope is 12 nautical miles. Drag, steering and the speed cutoff mean that is not a guaranteed interception range. Each round costs $500,000, with blast yield 8 and pierce damage 400.
+## Compatibility and known limits
 
-The reference-based model is 1.8148 m long with a 120 mm body and two matte blue bands. See the [Karambit notes](docs/KARAMBIT-PROTOTYPE.md) for its guidance, racks, model and test evidence.
+Multiplayer is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker, Mach 2.5 cutoff, and nose-down launch.
 
-## Status
+## Development and licensing
 
-All three weapons are experimental. My single-player playtests went well, including Karambit's current 900 m/s balance, but I haven't tested multiplayer. Price, range and drag may still change. Earlier automated Karambit salvo checks used a previous motor balance and do not establish the current version's kill rate or cost per kill.
-
-I'd appreciate bug reports and balance feedback. For a bug, include your game, Blueprinter and mod versions, what happened and how to reproduce it.
-
-## Requirements
-
-- Nuclear Option 0.34.2.
-- BepInEx 5 for Windows x64.
-- [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases), enabled alongside this mod.
-
-The 0.3.0 manual-install ZIP contains one plugin folder with both weapon bundles and Karambit's guidance DLL. Keep those files together. NOMM catalog support for this package has not been verified. To build or modify the mod, see the [build guide](docs/BUILD.md), and read the [contribution notes](CONTRIBUTING.md) before sending changes.
-
-## AI art disclosure
-
-I used AI for all the custom art because I don't have the modeling or art skills to make it myself. GPT-6 Astra made the Eyeball-XL's nose and icon. Claude Opus 5.5 made the Lance's model, pod, icon and stencil, which the scripts in `art/source/lance` generate. Karambit's procedural model and icon are generated from `art/source/karambit` using supplied shape references. It uses the stock Weapons4 material and adapted Scythe rails and adapters.
-
-If you'd like to contribute human-made models or art, get in touch before putting a lot of work in so we can agree on the design. The reused Nuclear Option geometry and materials are the work of the game's creators.
-
-## Licensing
-
-I've licensed the original code and documentation under [MIT](LICENSE). Nuclear Option assets remain the property of their respective owners, and the Blueprinter template keeps its [own MIT license](unity/LICENSE). See [asset and dependency notices](THIRD-PARTY-NOTICES.md).
+- Build, test, and architecture documentation: [docs/BUILD.md](docs/BUILD.md)
+- Contributions: [CONTRIBUTING.md](CONTRIBUTING.md)
+- License: [MIT](LICENSE) for original code and documentation; Blueprinter template under [unity/LICENSE](unity/LICENSE). Third-party and game asset notices live in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
