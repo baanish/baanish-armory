@@ -51,7 +51,6 @@ internal static class KarambitPolicy
     public const float LoftMinimumClimbDegrees = 5f;
     public const float JamTolerance = 0.60f;
     public const float LockPersistence = 4f;
-    public const string TestMission = "SAAM-18 Karambit - Ignus Interception";
 
     // This stops motor acceleration at Mach 2.5; gravity and launch velocity can still exceed it.
     public static float MotorSpeedLimit(float speedOfSound) => CruiseMach * speedOfSound;
@@ -81,11 +80,6 @@ internal static class KarambitPolicy
         float.IsFinite(azimuthDegrees) && float.IsFinite(elevationDegrees) && float.IsFinite(maxAzimuthDegrees) &&
         Math.Abs(azimuthDegrees) <= maxAzimuthDegrees &&
         elevationDegrees >= SeekerMinimumElevationDegrees && elevationDegrees <= SeekerMaximumElevationDegrees;
-
-    public static bool WarmStartInbound(string missionName, string uniqueName, string missileKey, string targetName, bool hasTestIfrit) =>
-        missileKey == "AShM1" && uniqueName.StartsWith("Karambit_Inbound_", StringComparison.Ordinal) &&
-        targetName == "Karambit_Target" && (missionName == TestMission ||
-        hasTestIfrit && missionName.StartsWith("_agentic", StringComparison.Ordinal));
 
     // Ten feet keeps the seeker below 6-12 m sea-skimmers; terrain clearance still takes priority.
     public static float CruiseAltitude(float surfaceHeight, float targetAltitude = 0f) =>

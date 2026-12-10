@@ -1,13 +1,14 @@
 #Requires -Version 7.2
 [CmdletBinding()]
 param(
-    [string]$GameDir = 'D:/SteamLibrary/steamapps/common/Nuclear Option',
+    [string]$GameDir = $env:NUCLEAR_OPTION_DIR,
     [string]$MissionRoot = (Join-Path $env:USERPROFILE 'AppData/LocalLow/Shockfront/NuclearOption/Missions'),
     [switch]$Update
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 $workspace = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $workspace '.local/karambit-build'
 $missionName = 'SAAM-18 Karambit - Ignus Interception'

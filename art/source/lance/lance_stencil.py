@@ -14,7 +14,7 @@ TEXT = "AGK-4"
 PAINT = (99, 101, 99)   # stock pod body paint around the old stencil
 INK = (49, 51, 49)      # stock stencil text
 SIZE = (512, 96)
-FONT = "C:/Windows/Fonts/bahnschrift.ttf"
+FONT = "bahnschrift.ttf"  # Windows system font; Pillow finds it in the Windows font folder
 
 image = Image.new("RGB", SIZE, PAINT)
 draw = ImageDraw.Draw(image)

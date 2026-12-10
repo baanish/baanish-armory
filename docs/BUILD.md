@@ -9,7 +9,7 @@
 - `art/source/lance/` and `art/source/karambit/`: procedural mesh, pod, stencil, and icon generators.
 - `config/`: stock GUID map (`game-asset-references.json`), Armory asset hash baseline (`prototype-baseline-0.3.0.json`), and tracked public file manifest (`release-source-files.txt`).
 - `scripts/`: PowerShell 7 build, test, packaging, mission generation, and release scripts.
-- `tests/`: offline policy tests (`tests/Karambit`) and release packaging tests (`tests/Release`), plus local Karambit salvo test helpers (`tests/KarambitSalvoControl`, `tests/KarambitSalvoChecks`).
+- `tests/`: offline policy tests (`tests/Karambit`) and release packaging tests (`tests/Release`).
 
 ## Prerequisites
 
@@ -41,6 +41,8 @@ Close the Unity Editor before running batch builds. From the repository root in 
 ./scripts/Build-Prototype.ps1
 ./scripts/Build-Karambit.ps1 -GameDir '<path to Nuclear Option>'
 ```
+
+`Build-Karambit.ps1`, `Install-Karambit.ps1`, and `Publish-Release.ps1` read the game folder from the `NUCLEAR_OPTION_DIR` environment variable when `-GameDir` is omitted.
 
 Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
 
@@ -94,7 +96,7 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ```
 
 - `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 49 baseline hashes in `config/prototype-baseline-0.3.0.json` plus `modinfo.json` and Unity editor versions.
-- `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on Mach speed cutoffs, `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, `WarmStartInbound`, and a 2D cruise-capture model.
+- `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on Mach speed cutoffs, `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
 - `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 10-file release output, NOMM metadata, 8-entry manual ZIP, and rejection of missing, tampered, or stale inputs.
 
 ### Local development mission and install scripts
@@ -104,7 +106,6 @@ These scripts support local single-player testing. CI does not run them:
 - `scripts/New-KarambitMission.ps1`: builds the custom `SAAM-18 Karambit - Ignus Interception` mission (an Ifrit with 20 Karambits and 4 comparison Scythes, a friendly Medusa with Radome, a friendly patrol boat, and 20 inbound `AShM1` missiles) from a JsonVersion 6 airborne Ifrit template.
 - `scripts/New-KarambitStockMission.ps1`: patches a locally exported copy of the stock `04. Cruise Missile Interception` mission (verified by SHA-256) to arm the Revoker with 20 Karambits (`baanish_karambit_4_internal` and `baanish_karambit_6_external`).
 - `scripts/Install-Karambit.ps1`: installs `.local/karambit-build` into `BepInEx/plugins/baanish-karambit-prototype` alongside the generated mission. Do not install this development folder alongside the combined `baanish-armory` release folder.
-- `scripts/New-KarambitSalvoTest.ps1`: generates a 20-Karambit salvo mission variant. With `-BuildHelper` and `-GameDir` (or `NUCLEAR_OPTION_DIR`), it also builds the `tests/KarambitSalvoControl` helper DLL (`KarambitSalvoControlPlugin` for 20-target HUD selection and `KarambitTerrainFixturePlugin` for injecting a 90 m ridge or 320 m narrow box obstacle).
 
 ## Weapon assets and runtime
 
@@ -153,7 +154,6 @@ Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baan
 | `TopSpeedEstimatePatch` | `Missile.GetTopSpeed` | Clamps the stock top-speed estimate for `baanish_karambit` to `2.5 * LevelInfo.GetSpeedOfSound(...)` at mid-altitude. |
 | `KarambitMountPitchPatch` | `Hardpoint.SpawnMount` | Aligns external `baanish_karambit_*` mounts to the aircraft and sets each `MountedMissile` child to 5 degrees nose-down. |
 | `KarambitLaunchPitchPatch` | `Spawner.SpawnMissile` | Sets the rotation argument to `aircraft.transform.rotation * Euler(5, 0, 0)` when spawning a free `baanish_karambit` owned by an aircraft. |
-| `InboundWarmstartPatch` | `Spawner.SpawnSavedMissile` | In qualifying test missions, starts saved `Karambit_Inbound_*` `AShM1` missiles bound for `Karambit_Target` at cruise speed. They start armed and tangible with their fins deployed. |
 
 Inside `KarambitSeeker`:
 

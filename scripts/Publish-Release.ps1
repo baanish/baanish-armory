@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [string]$UnityPath,
-    [string]$GameDir = 'D:/SteamLibrary/steamapps/common/Nuclear Option',
+    [string]$GameDir = $env:NUCLEAR_OPTION_DIR,
     [string]$NotesFile,
     [switch]$Publish
 )
@@ -24,6 +24,7 @@ function Invoke-ReleaseGh([string[]]$Arguments) {
     $result
 }
 
+if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 $GameDir = [IO.Path]::GetFullPath($GameDir, $PWD.Path)
 Push-Location $workspacePath
 try {
