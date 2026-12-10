@@ -64,7 +64,7 @@ python art/source/lance/lance_stencil.py
 & '<path to Unity.exe>' -batchmode -quit -projectPath "$PWD/unity" -executeMethod BaanishArmory.Editor.LanceAssetBuild.Author
 ```
 
-The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `lance_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. Then update the affected SHA-256 entries in `config/prototype-baseline-0.3.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
+The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `lance_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.3.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
 
 ### Creating release packages
 
@@ -104,7 +104,7 @@ These scripts support local single-player testing. CI does not run them:
 - `scripts/New-KarambitMission.ps1`: builds the custom `SAAM-18 Karambit - Ignus Interception` mission (an Ifrit with 20 Karambits and 4 comparison Scythes, a friendly Medusa with Radome, a friendly patrol boat, and 20 inbound `AShM1` missiles) from a JsonVersion 6 airborne Ifrit template.
 - `scripts/New-KarambitStockMission.ps1`: patches a locally exported copy of the stock `04. Cruise Missile Interception` mission (verified by SHA-256) to arm the Revoker with 20 Karambits (`baanish_karambit_4_internal` and `baanish_karambit_6_external`).
 - `scripts/Install-Karambit.ps1`: installs `.local/karambit-build` into `BepInEx/plugins/baanish-karambit-prototype` alongside the generated mission. Do not install this development folder alongside the combined `baanish-armory` release folder.
-- `scripts/New-KarambitSalvoTest.ps1`: generates a 20-Karambit salvo mission variant and builds the `tests/KarambitSalvoControl` helper DLL (`KarambitSalvoControlPlugin` for 20-target HUD selection and `KarambitTerrainFixturePlugin` for injecting a 90 m ridge or 320 m narrow box obstacle).
+- `scripts/New-KarambitSalvoTest.ps1`: generates a 20-Karambit salvo mission variant. With `-BuildHelper` and `-GameDir` (or `NUCLEAR_OPTION_DIR`), it also builds the `tests/KarambitSalvoControl` helper DLL (`KarambitSalvoControlPlugin` for 20-target HUD selection and `KarambitTerrainFixturePlugin` for injecting a 90 m ridge or 320 m narrow box obstacle).
 
 ## Weapon assets and runtime
 

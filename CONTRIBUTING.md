@@ -14,7 +14,7 @@ Include:
 
 - **Eyeball-XL:** Keep the ARAD-116 body size and three recessed downward-facing windows on the lower nose (center facing straight down, side windows angled 45 degrees down and outward, upper nose clear).
 - **AGK-4 Lance:** Edit the scripts in `art/source/lance/` and rebuild with `LanceAssetBuild.Author` as described in [docs/BUILD.md](docs/BUILD.md#rebuilding-agk-4-lance-assets). Do not edit exported mesh assets by hand. Keep `3.92` m length and `0.09` m diameter synchronized across `lance_shape.py`, `lance_pod.py`, `LanceAssetBuild.cs`, and `PrototypeBuild.cs`.
-- **SAAM-18 Karambit:** Edit `art/source/karambit/build_karambit.py` and rebuild with `./scripts/Build-Karambit.ps1 -AuthorAssets`. Keep the 1.814801 m length, 120 mm body, and two matte blue bands unless a design change is agreed first.
+- **SAAM-18 Karambit:** Edit `art/source/karambit/build_karambit.py` and rebuild with `./scripts/Build-Karambit.ps1 -GameDir '<path to Nuclear Option>' -AuthorAssets`. Keep the 1.814801 m length, 120 mm body, and two matte blue bands unless a design change is agreed first.
 
 Submit editable source files for new art. Do not commit extracted game textures, game assemblies, asset dumps, or third-party reference photographs.
 
