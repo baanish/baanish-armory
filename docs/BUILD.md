@@ -1,114 +1,91 @@
-# Build baanish-armory 0.3.0
+# Build and test baanish-armory
 
-This project builds the Armory and Karambit Blueprinter bundles, Karambit's guidance DLL and source archives. Together they provide Eyeball-XL, AGK-4 Lance and SAAM-18 Karambit. You need a local game installation and an asset export, since the repository doesn't include extracted game assets.
+## Repository layout
 
-## Prepare the local dependencies
+- `unity/Assets/Blueprinter/Mods/baanish-armory/`: Blueprinter mod source (`0.3.0`) for Eyeball-XL and AGK-4 Lance.
+- `unity/Assets/Blueprinter/Mods/baanish-karambit-prototype/`: separate Blueprinter mod source (`0.1.0`) for SAAM-18 Karambit assets and mounts.
+- `unity/Assets/BaanishArmory/Editor/`: Unity Editor scripts for reference seeding, weapon authoring, dependency bundling, and asset validation.
+- `src/Karambit/`: `netstandard2.1` BepInEx 5 + Harmony plugin (`Baanish.Karambit.dll`, version `0.3.0`, GUID `dev.baanish.karambit`).
+- `art/source/lance/` and `art/source/karambit/`: procedural mesh, pod, stencil, and icon generators.
+- `config/`: stock GUID map (`game-asset-references.json`), Armory asset hash baseline (`prototype-baseline-0.3.0.json`), and tracked public file manifest (`release-source-files.txt`).
+- `scripts/`: PowerShell 7 build, test, packaging, mission generation, and release scripts.
+- `tests/`: offline policy tests (`tests/Karambit`) and release packaging tests (`tests/Release`), plus local Karambit salvo test helpers (`tests/KarambitSalvoControl`, `tests/KarambitSalvoChecks`).
 
-Use Windows, PowerShell 7, Git and Unity Editor **2022.3.62f2**. You need a purchased copy of Nuclear Option **0.34.2** to obtain the game assemblies and placeholder assets. The project pins Blueprinter Editor to commit `9a4a8e509480cbcde901a577985d5e9cbc570d91` through Unity's package manifest.
+## Prerequisites
 
-Karambit also requires the .NET SDK. Python 3 with Pillow is required only when authoring its assets. Install Pillow with `python -m pip install pillow`.
+- Windows, PowerShell 7.2+, Git, and the .NET 8 SDK.
+- Unity Editor `2022.3.62f2` (pinned in `unity/ProjectSettings/ProjectVersion.txt`).
+- A local copy of Nuclear Option `0.34.2` with BepInEx 5 installed. The plugin project references `Assembly-CSharp.dll` and `BepInEx.dll` without copying them into build output.
+- AssetRipper `2.0.0` (exporting with Script Content Level 1 and Script Export Format set to Decompilation) to extract stock assets for the Unity project.
+- Python 3 with Pillow (`python -m pip install pillow`) to regenerate Karambit meshes/icons or Lance icons/stencils.
+- Blender 4.2+ on `PATH` to regenerate Lance meshes.
 
-Keep the repository and export in plain local folders. The path checks reject symlinks, junctions and OneDrive Files On-Demand locations.
+Use regular directories for the repository and AssetRipper export. Source validation rejects symlinks, junctions, and other reparse points in tracked paths.
 
-1. Open this repository's `unity` folder in Unity Hub. Let Unity restore its packages.
-2. Export your game installation using **AssetRipper 2.0.0**, with Script Content Level **Level 1** and Script Export Format **Decompilation**. Keep the export path short enough for Unity's Windows path limit. I haven't checked other AssetRipper versions for compatible asset paths and object IDs.
-3. In Unity, open **Blueprinter > Project Setup**. Enter game version `0.34.2`.
-4. Choose **Import Game Assemblies** and select your `NuclearOption.exe`. Let Unity finish compilation and reload before continuing. Copying a generated `Packages/nuclearoption` directory into a fresh project does not replace this step.
-5. Use **Baanish Armory > Import game assets with stable references** and select the export's `ExportedProject/Assets` directory. This helper seeds the 55 game asset IDs the authored files need, then calls Blueprinter's importer. A plain Blueprinter import keeps AssetRipper's new IDs, which don't match these files.
-6. Import **TMP Essentials** when prompted, then choose **Refresh Op References**.
+## Unity project setup
 
-Build from this repository's Unity project, whose import helper and build script keep the mod's game references intact.
+The Unity project pins `com.nikkorap.blueprinter` to commit `9a4a8e509480cbcde901a577985d5e9cbc570d91` in `unity/Packages/manifest.json`.
 
-Imported game assets, assemblies, TMP resources and Unity caches stay local. Do not include them in a pull request or source archive.
+1. Open `unity/` in Unity `2022.3.62f2` and let Unity restore packages.
+2. Open **Blueprinter > Project Setup**, enter game version `0.34.2`, click **Import Game Assemblies**, and select `NuclearOption.exe`. Wait for compilation and domain reload to finish.
+3. Run **Baanish Armory > Import game assets with stable references** and choose the AssetRipper `ExportedProject/Assets` directory. `GameAssetSetup.Import` seeds 55 GUIDs before the Blueprinter import and verifies 56 object references afterward. A plain Blueprinter import can assign GUIDs that do not match the checked-in assets.
+4. Import TMP Essentials when prompted, then run **Refresh Op References**.
 
-If a fresh project cannot load the missile definition despite having the DLLs, repeat **Import Game Assemblies** through Project Setup and let Unity reload. This registers the game types with Unity; reimporting the missile asset alone does not fix missing type registration.
+Imported game assemblies, `_donotship/` placeholders, TMP resources, and Unity caches stay untracked.
 
-## Build the authored source
+## Build and package
 
-Close this project's Unity editor. From the repository root, run:
+Close the Unity Editor before running batch builds. From the repository root in PowerShell 7:
 
 ```powershell
 ./scripts/Build-Prototype.ps1
-./scripts/Build-Karambit.ps1
+./scripts/Build-Karambit.ps1 -GameDir '<path to Nuclear Option>'
 ```
 
-The script reads the required editor version from the project and looks for a matching Windows installation in the registry, the standard Unity Hub folder, then `PATH`. To select an executable explicitly, use:
+Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
+
+- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 49 baseline hashes, verifies stock references, and validates the Eyeball-XL and Lance prefabs. It writes `baanish-armory_0.3.0.nobp`, `baanish-armory_0.3.0.source.zip`, and `patch_manifest.json` under `.local/builds/prototype-<timestamp>/`.
+- `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` (`Baanish.Karambit.dll`), runs `BaanishArmory.Editor.KarambitAssetBuild.Build`, and writes `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `runtime/Baanish.Karambit.dll`, `patch_manifest.json`, `asset-validation.txt`, and `SHA256SUMS.txt` under `.local/karambit-build/`.
+  - Pass `-RuntimeOnly` to rebuild only `Baanish.Karambit.dll` against an already verified bundle.
+  - Pass `-AuthorAssets` to rerun `art/source/karambit/build_karambit.py` and `KarambitAssetBuild.AuthorAndBuild` before packaging.
+
+### Rebuilding AGK-4 Lance assets
+
+Run these steps only when changing Lance geometry, textures, icon, or authored stats:
 
 ```powershell
-./scripts/Build-Prototype.ps1 -UnityPath 'X:/Unity/2022.3.62f2/Editor/Unity.exe'
-```
-
-The Armory build writes a timestamped directory under `.local/builds` with the `.nobp` bundle, Blueprinter `.source.zip`, patch manifest, checksums and editor diagnostics. The Karambit build validates and builds the committed assets, then writes its separate bundle, Blueprinter source ZIP, runtime DLL and checksums under `.local/karambit-build`. Its internal bundle identity remains `baanish-karambit-prototype0.1.0`. The release runtime is version 0.3.0.
-
-After changing Karambit's shape, art or stats, regenerate and author its assets with:
-
-```powershell
-./scripts/Build-Karambit.ps1 -AuthorAssets
-```
-
-This runs `art/source/karambit/build_karambit.py` and Unity asset authoring before building. Review and commit the resulting asset changes before preparing a release. The default build does not reauthor assets.
-
-The baseline manifest pins the mod assets. If you change an asset, include its baseline update in the same change. Don't bypass validation to produce a release.
-
-Every build also verifies the 55 imported stock assets and 56 object references. Missing or remapped dependencies stop the build before it creates output, even when the authored files still match the baseline.
-
-A Blueprinter `.source.zip` contains the mod assets for importing into another prepared Blueprinter project. It is separate from the repository source archive, which includes this build code and documentation.
-
-`DependencyBundleBuild` limits Blueprinter's separate stock bundle to the mod's recursive game dependencies. The stock bundle stays local. This avoids compiling unrelated exported compute shaders and material variants. The helper calls private methods in the pinned Blueprinter editor revision, so upgrading that dependency requires checking the helper and rebuilding from a fresh cache.
-
-## Rebuild the AGK-4 Lance assets
-
-Scripts in `art/source/lance` generate the Lance's model, pod, icon and stencil, and `LanceAssetBuild.cs` authors the Unity assets from them. You only need these steps after changing the Lance's shape, art or stats.
-
-You need Blender 4.2 or later on `PATH` for the model scripts, and Python 3 with Pillow (`pip install pillow`) for the icon and stencil scripts. Run the commands from the repository root in PowerShell, after pointing these two variables at your AssetRipper export and a scratch folder for the preview renders:
-
-```powershell
-$export = 'X:/AssetRipper/ExportedProject/Assets'
+$export = '<path to AssetRipper ExportedProject/Assets>'
 $preview = '.local/lance-preview'
+
+blender --background --factory-startup --python art/source/lance/build_lance.py -- $preview $export
+blender --background --factory-startup "$preview/lance.blend" --python art/source/lance/export_lance_meshes.py -- .local/lance-export $export
+python art/source/lance/lance_icon.py
+python art/source/lance/lance_stencil.py
+& '<path to Unity.exe>' -batchmode -quit -projectPath "$PWD/unity" -executeMethod BaanishArmory.Editor.LanceAssetBuild.Author
 ```
 
-1. Build the model and render its previews:
-   ```powershell
-   blender --background --factory-startup --python art/source/lance/build_lance.py -- $preview $export
-   ```
-2. Export the meshes for Unity:
-   ```powershell
-   blender --background --factory-startup "$preview/lance.blend" --python art/source/lance/export_lance_meshes.py -- .local/lance-export $export
-   ```
-3. If the icon or stencil changed, redraw them:
-   ```powershell
-   python art/source/lance/lance_icon.py
-   python art/source/lance/lance_stencil.py
-   ```
-4. With the Unity project closed, author the assets. This is the **Baanish Armory > Author AGK-4 Lance** menu item, run in batch mode. It refreshes the Kingpin-based copies and keeps their GUIDs.
-   ```powershell
-   & 'X:/Unity/2022.3.62f2/Editor/Unity.exe' -batchmode -quit -projectPath "$PWD/unity" -executeMethod BaanishArmory.Editor.LanceAssetBuild.Author
-   ```
-5. Run `./scripts/Test-Source.ps1`. It stops at the first authored file whose hash no longer matches `config/prototype-baseline-0.3.0.json`. Update that file's `sha256`, hashing PNG files as raw bytes and every other file as UTF-8 text with LF line endings, and rerun until the check passes. Then build.
+The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `lance_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.3.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
 
-To review the result, `render_comparison.py` renders the Lance beside the stock AGRs and `render_vortex_loadout.py` renders it on an FS-20 Vortex. Both take the same arguments as step 2.
-
-## Prepare local release packages
-
-After both builds succeed, pass both output directories to:
+### Creating release packages
 
 ```powershell
-./scripts/Prepare-Release.ps1 -BuildDirectory '.local/builds/prototype-<timestamp>' -KarambitBuildDirectory '.local/karambit-build'
+./scripts/Prepare-Release.ps1 `
+  -BuildDirectory '.local/builds/prototype-<timestamp>' `
+  -KarambitBuildDirectory '.local/karambit-build'
 ```
 
-The command verifies both builds' hashes, exported source and runtime version, then creates ten files under `.local/releases`: two loose bundles, two Blueprinter source ZIPs, the guidance DLL, repository source ZIP, manual-install ZIP, local NOMM metadata, release manifest and checksums. Both build-directory arguments are required. Git's public file list must exactly match `config/release-source-files.txt`. Review changes to that list before packaging. The release manifest records a SHA-256 hash for every included source file.
+`Prepare-Release.ps1` verifies both build checksums, compares both exported `.source.zip` archives against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.3.0.0`, runs `Test-Source.ps1`, and writes 10 files under `.local/releases/0.3.0-<timestamp>/`:
 
-The manual-install ZIP has eight entries under one `baanish-armory` plugin folder, including both bundles and `Baanish.Karambit.dll`. Metadata declares a plugin with a Blueprinter 2.0.1 dependency, so the bundles and runtime stay together when the folder is disabled. NOMM catalog support remains unverified.
+- `baanish-armory_0.3.0-manual-install.zip` contains 8 entries under `baanish-armory/`: both `.nobp` bundles, `Baanish.Karambit.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files.
+- `baanish-armory_0.3.0-repository-source.zip`
+- Loose copies of `baanish-armory_0.3.0.nobp`, `baanish-armory_0.3.0.source.zip`, `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `Baanish.Karambit.dll`
+- `meta.json`, `release-manifest.json`, and `SHA256SUMS.txt`
 
-The script can package an uncommitted working tree. Before publishing, verify that the source package matches the release commit.
+`Publish-Release.ps1` automates clean-tree validation, both builds, and `Prepare-Release.ps1` locally; passing `-Publish -NotesFile <path>` tags the commit, uploads a draft GitHub prerelease, verifies uploaded SHA-256 digests, and publishes it.
 
-The script writes local packages. Use the [installation guide](INSTALL.md) to extract and install the manual ZIP.
+## Tests and checks
 
-## CI and releases
-
-I build releases on my own PC. Contributors need to build their releases on their own prepared machines too. GitHub Actions checks the public file list, PowerShell syntax, pinned asset hashes, Karambit seeker policy and release-packaging fixtures on pushes and pull requests. It does not run Unity or produce a playable download.
-
-To run those checks locally:
+GitHub Actions (`.github/workflows/ci.yml`) runs three offline checks on `windows-latest`:
 
 ```powershell
 ./scripts/Test-Source.ps1
@@ -116,34 +93,72 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ./tests/Release/PrepareRelease.Tests.ps1
 ```
 
-Commit your changes, then build and package a release in one command:
+- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 49 baseline hashes in `config/prototype-baseline-0.3.0.json` plus `modinfo.json` and Unity editor versions.
+- `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on Mach speed cutoffs, `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, `WarmStartInbound`, and a 2D cruise-capture model.
+- `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 10-file release output, NOMM metadata, 8-entry manual ZIP, and rejection of missing, tampered, or stale inputs.
 
-```powershell
-./scripts/Publish-Release.ps1
-```
+### Local development mission and install scripts
 
-That command uploads nothing. To build and publish a new version, install the GitHub CLI, sign in with `gh auth login`, and push the release commit to the repository's default branch. Save your release notes in an ignored file, then run:
+These scripts support local single-player testing. CI does not run them:
 
-```powershell
-./scripts/Publish-Release.ps1 -Publish -NotesFile '.local/release-notes.md'
-```
+- `scripts/New-KarambitMission.ps1`: builds the custom `SAAM-18 Karambit - Ignus Interception` mission (an Ifrit with 20 Karambits and 4 comparison Scythes, a friendly Medusa with Radome, a friendly patrol boat, and 20 inbound `AShM1` missiles) from a JsonVersion 6 airborne Ifrit template.
+- `scripts/New-KarambitStockMission.ps1`: patches a locally exported copy of the stock `04. Cruise Missile Interception` mission (verified by SHA-256) to arm the Revoker with 20 Karambits (`baanish_karambit_4_internal` and `baanish_karambit_6_external`).
+- `scripts/Install-Karambit.ps1`: installs `.local/karambit-build` into `BepInEx/plugins/baanish-karambit-prototype` alongside the generated mission. Do not install this development folder alongside the combined `baanish-armory` release folder.
+- `scripts/New-KarambitSalvoTest.ps1`: generates a 20-Karambit salvo mission variant. With `-BuildHelper` and `-GameDir` (or `NUCLEAR_OPTION_DIR`), it also builds the `tests/KarambitSalvoControl` helper DLL (`KarambitSalvoControlPlugin` for 20-target HUD selection and `KarambitTerrainFixturePlugin` for injecting a 90 m ridge or 320 m narrow box obstacle).
 
-The command builds with your local Unity installation, packages the output, uploads a draft, verifies every uploaded file's SHA-256 hash, then publishes it as a prerelease. It requires a clean working tree and a local commit matching the GitHub default branch. It refuses to replace an existing version tag. A failed upload stays in draft for inspection.
+## Weapon assets and runtime
 
-The current build and packaging checks pin version 0.3.0. For a new version, update the release metadata, runtime version, baseline, game reference map and matching validation checks together. Karambit's internal bundle identity can remain stable. Passing `-UnityPath` selects a specific editor installation. Repository visibility is never changed by these scripts.
+### Shared Blueprinter bundling (`DependencyBundleBuild.cs`, `GameAssetSetup.cs`)
 
-## Verify in game
+- `GameAssetSetup` seeds `.meta` files from `config/game-asset-references.json` so authored assets can find stock materials, audio, meshes, and sprites. It calls UniTask's `PlayerLoopHelper.Init` by reflection before import so stock UI validation can run in batch mode.
+- `DependencyBundleBuild.Build` calls `Blueprinter.ModBuilder` methods by reflection. It bundles the stock dependencies the mod references rather than the full game export. Check the signatures of `GetIncludedAssetPaths`, `BuildPatchManifest`, `BuildAssetBundles`, and `CopyBuiltMod` when upgrading Blueprinter Editor.
 
-With Blueprinter and the mod enabled, select **EW-25 Medusa > Outer Wing Pylons > Eyeball-XL**. Check one missile on each rack, two rounds total, usable inner pylons and no internal XL option. Confirm $2.5 million per missile and $5 million per pair. Launch both missiles and inspect the aircraft, missile model and loadout icon. Check spotting, rearming and the original Eyeball on an aircraft that normally carries it.
+### Eyeball-XL
 
-For the Lance, select **FS-20 Vortex > Inner wing pylons > AGK-4 Lance x4**. Check four rounds per pod at $150,000 each, the loadout icon, the AGK-4 stencil and the rocket noses in the tube mouths. Check that every listed hardpoint offers the pod and that the pod clears the VT-7 Vagrant's landing gear on the centre pylon. Fire at a lased tank and a lased SPAAG from a helicopter and from a supersonic jet, and check that the laser windows show the same purple as the Eyeball-XL's.
+Eyeball-XL uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-armory/`. It has no runtime plugin.
 
-For Karambit, check the Revoker's eight internal and twelve external rounds on two six-round wing racks, with no Karambit wingtip option. Check maximum capacities of 20 on Vortex and 28 on Ifrit. Select incoming missile tracks and fire a native burst. Inspect designated-track priority, fallback targeting, low-cruise terrain avoidance and air interception for aircraft, SAMs, lofting missiles and ballistic missiles. Keep both bundles and the guidance DLL enabled together.
+- `baanish_eyeball_xl_definition.asset` (`MissileDefinition`, key `baanish_eyeball_xl`), `baanish_eyeball_xl_info.asset` (`WeaponInfo`), and `baanish_eyeball_xl_single.asset` (`WeaponMount`, key `baanish_eyeball_xl_single`).
+- `baanish_eyeball_xl.prefab`: stock ARAD-116 body and two-stage `Missile` (`50 kN / 2 s / 30 kg`, `23 kN / 10 s / 120 kg`, `mass: 400`, `finArea: 0.5`, `blastYield: 0`, `pierceDamage: 300`), stock `OpticalSeeker` (`loftAmount: 0.4`, `terrainAvoidance: 1`, `useDatalink: 1`, `triggerMissileWarning: 1`), and stock `TargetDetector` (`visualRange: 12000`, `magnification: 1`, `checkInterval: 2`). Uses custom `baanish_eyeball_xl_mesh.asset` (5,059 vertices, 6,906 body triangles with `Missiles2.mat` and 96 window triangles with `Weapons5.mat`).
+- `baanish_eyeball_xl_single.prefab`: single external `MountedMissile` rail.
+- `OpAddWeaponToHardpoint.asset`: registers `baanish_eyeball_xl_single` on `EW1` hardpoint set `4`.
+- Validated by `PrototypeBuild.ValidatePrototypeSettings`, `PrototypeBuild.ValidateVisualModel`, and `EyeballVisualImport.ValidateAuthoredIcon`.
 
-The current 900 m/s Karambit balance, with 62.97749 kg launch mass, passed manual single-player playtesting. Earlier automated flight and full-salvo checks used a previous motor balance and do not validate the current balance or Revoker six-round rack. The XL's 12 km search setting isn't a measured detection radius, and Karambit's 12 nautical mile envelope isn't a guaranteed interception range. Multiplayer remains untested.
+### AGK-4 Lance
 
-## Validation scope
+Lance uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-armory/`. It has no runtime plugin.
 
-The build checks asset hashes and imported game references. For Eyeball-XL and Lance it checks display names, costs, hardpoint registrations and encyclopedia entries. For the Lance it also checks the motor, penetrator, seeker and fire armor, that the flame and trail last the whole burn, that the motor has a one-shot launch sound and one loop, and the launch rail, pod collider and LOD, materials and icon. Karambit's asset checks pin its 300 and 600 m/s stage allocations, 900 m/s total, dry and loaded masses, model budget and rack geometry. Packaging checks both exported sources and ZIP contents against the inputs and rejects files outside `config/release-source-files.txt`.
+- `LanceAssetBuild.Author` copies stock Kingpin (`Rocket2` / `Rocket2_4Pod`) placeholders while preserving `.meta` GUIDs, imports Blender JSON meshes (`lance.json`, `lance_folded.json`, `lance_4pod.json`, `seats.json`) from `.local/lance-export/`, copies the Pillow icon and stencil PNGs, builds `baanish_agk4_stencil.mat` from `Missiles4` (`ColorableAttachment` shader), and writes `OpAddWeaponToHardpoint_agk4_lance.asset`.
+- `baanish_agk4_lance.prefab`: `Missile` (`thrust: 28000`, `burnTime: 5.15`, `fuelMass: 16`, `mass: 60`, `finArea: 0.035`, `pierceDamage: 3000`, `blastYield: 2`, `fireArmor: 6`, `fireTolerance: 0.3`) and `LaserSeeker` (`maxSeekerAngle: 5`, `selfDestructAtSpeed: 200`). Motor particle durations and trail `emitLifetime` are stretched to match the 5.15 s burn, and a looping `rocket_fast_loop` `AudioSource` is added beside the stock one-shot `KingpinLaunch` clip.
+- `baanish_agk4_lance_4pod.prefab`: 4 `MountedMissile` seats with `railLength: 3.92`, `railSpeed: 20`, resized pod `CapsuleCollider` along Z, and updated `LODGroup.size`.
+- `OpAddWeaponToHardpoint_agk4_lance.asset` registers `baanish_agk4_lance_4pod` on `Multirole1` [5], `SmallFighter1` [3], `Fighter1` [2], `CAS1` [2,3], `AttackHelo1` [3,4], `UtilityHelo1` [0,1], `VTOLTrainer1` [0], `trainer` [1], and `COIN` [2].
+- Validated by `PrototypeBuild.ValidateLanceSettings` and `PrototypeBuild.ValidateLanceVisuals`.
 
-These checks catch missing dependencies and unintended asset changes, but they don't replace an in-game test. Bundle bytes and ZIP timestamps may differ between otherwise identical builds.
+### SAAM-18 Karambit assets
+
+Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baanish-karambit-prototype/` from stock AAM-29 Scythe (`AAM2`) placeholders and `.local/karambit-art/` outputs from `art/source/karambit/build_karambit.py`:
+
+- `baanish_karambit.prefab`: 1.814801 m custom mesh (2,096 triangles, 2,814 vertices, budget 2,106) with stock `Weapons4` material (submesh 0) and matte blue `baanish_karambit_blue_band.mat` (submesh 1). Sets `Missile` (`mass: 62.97749`, booster `8772.262 N / 2 s / 8.772262 kg`, sustainer `4879.1055 N / 6 s / 10.455226 kg`, static fallback `topSpeed: 850`, `finArea: 0.15`, `maxTurnRate: 10`, `gLimit: 15`, `blastYield: 8`, `pierceDamage: 400`) and `ARHSeeker` (`loftAmount: 0`, `jamTolerance: 0.6`, `homeOnJam: false`, `jinkEvasion.amount: 0`, inherited `maxRange: 15000`, `minSignal: 0.5`, `maxTrackingAngle: 60`, `terminalRange: 12000`).
+- Six mounts (`baanish_karambit_{2,4,6}_{internal,external}`) double each stock Scythe lane into front (`priority: 0`) and rear (`priority: 10`) tandem seats. External racks deform the stock `launchpylon1` mesh per lane to match the 5-degree nose-down tandem bodies while keeping the stock `pylon_double1` adapter on 4- and 6-round mounts.
+- Six `OpAddWeaponToHardpoint_*.asset` files register the mounts on `Fighter1` ([1] `4_internal`, [2] `6_external`), `SmallFighter1` ([1,2] `2_internal`, [3] `2_external`/`4_external`, [4] `2_external`), and `Multirole1` ([1,2] `6_internal`, [4,5] `2_external`/`4_external`).
+- Validated by `KarambitAssetBuild.Validate` (delta-v/mass math, material/icon checks, seat capsule clearances, external rail contact and 3 mm fin clearance, internal LOD coverage, and hardpoint capacities).
+
+### SAAM-18 Karambit runtime plugin (`src/Karambit/`)
+
+`KarambitPlugin` (`BepInPlugin` GUID `dev.baanish.karambit`, version `0.3.0`) patches six game methods via Harmony:
+
+| Harmony patch | Target method | Behavior |
+| --- | --- | --- |
+| `InitializePatch` | `ARHSeeker.Initialize` | For `baanish_karambit`, suppresses stock `ARHSeeker.Initialize` (`return false`) and creates a server-side `KarambitSeeker` instance when `IsServer && LocalSim`. |
+| `SeekPatch` | `ARHSeeker.Seek` | For registered `KarambitSeeker` instances, runs the custom seeker on the server and suppresses the stock seeker. |
+| `TopSpeedEstimatePatch` | `Missile.GetTopSpeed` | Clamps the stock top-speed estimate for `baanish_karambit` to `2.5 * LevelInfo.GetSpeedOfSound(...)` at mid-altitude. |
+| `KarambitMountPitchPatch` | `Hardpoint.SpawnMount` | Aligns external `baanish_karambit_*` mounts to the aircraft and sets each `MountedMissile` child to 5 degrees nose-down. |
+| `KarambitLaunchPitchPatch` | `Spawner.SpawnMissile` | Sets the rotation argument to `aircraft.transform.rotation * Euler(5, 0, 0)` when spawning a free `baanish_karambit` owned by an aircraft. |
+| `InboundWarmstartPatch` | `Spawner.SpawnSavedMissile` | In qualifying test missions, starts saved `Karambit_Inbound_*` `AShM1` missiles bound for `Karambit_Target` at cruise speed. They start armed and tangible with their fins deployed. |
+
+Inside `KarambitSeeker`:
+
+- **Motor speed cutoff:** `UpdateMotorSpeedLimit` updates each motor stage's `topSpeed` to `2.5 * LevelInfo.GetSpeedOfSound(alt)` on initialization and every `Seek` tick.
+- **Cue and radar acquisition:** `UpdateCue` checks faction tracking every second. Between updates, `Seek` advances the cue using its last known velocity. `CheckRadar` runs every 0.5 s. Without a lock, it scans within 1,500 m of the cue once the missile is within 12 km of it. The seeker checks range, radar horizon, line of sight, clutter, and angles relative to the missile nose: 60 degrees to either side, 10 degrees down, and 60 degrees up. `PickCandidate` prefers a detectable designated target, then the strongest qualifying return. Equal signals favor the lowest `persistentID`. A fallback lock returns to the designated track if it detects that track again inside the cue radius. The seeker can hold lock for up to 4 s without a return if the target is still eligible.
+- **Jamming and chaff:** `OnJam` accumulates jamming inside the seeker envelope and `OnChaff` adds interference during active lock. `DecayJam` decays accumulation using `JamTolerance = 0.60`. While `jam > 0.60`, `RadarReturn` returns `0` with no home-on-jam.
+- **Guidance and terrain:** `SelectProfile` updates every 0.1 s. It uses the air profile for aircraft, anti-air and ballistic missiles, and targets at or above 304.8 m above ground. Unknown altitude or a climb of at least 5 degrees and 5 m/s also calls for air guidance. The ground profile aims for 3.048 m above the surface or 20 m below the target, whichever is higher. The probe looks up to 6 s ahead with terrain samples at most 500 m apart and a turn-limited descent path of up to 24 segments. With a lock inside 1,250 m, the missile switches to terminal lead guidance and still avoids obstacles.
+- **Self-destruct:** Checks every 1 s and detonates after 120 s, or after 10 s (or 2 s with engine off) when `speed < 200`, `LosingGround()`, or `MissedTarget()`.
