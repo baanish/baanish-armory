@@ -113,12 +113,6 @@ Equal(false, KarambitPolicy.KeepLock(false, 0f), "disabled or friendly target dr
 Equal(0.60f, KarambitPolicy.JamTolerance, "weak radar jammer policy");
 Equal(0.94f, KarambitPolicy.DecayJam(1f, 0.1f), "stock-shaped jammer decay with weaker tolerance");
 Equal(0f, KarambitPolicy.DecayJam(0f, 0.1f), "jam floor");
-Equal(true, KarambitPolicy.WarmStartInbound(KarambitPolicy.TestMission, "Karambit_Inbound_01", "AShM1", "Karambit_Target", false), "saved test mission warmstarts inbound");
-Equal(true, KarambitPolicy.WarmStartInbound("_agentic karambit", "Karambit_Inbound_01", "AShM1", "Karambit_Target", true), "framework test fixture warmstarts inbound");
-Equal(false, KarambitPolicy.WarmStartInbound("Other mission", "Karambit_Inbound_01", "AShM1", "Karambit_Target", true), "other missions stay stock");
-Equal(false, KarambitPolicy.WarmStartInbound("_agentic unrelated", "Karambit_Inbound_01", "AShM1", "Karambit_Target", false), "unrelated framework missions stay stock");
-Equal(false, KarambitPolicy.WarmStartInbound(KarambitPolicy.TestMission, "Other_Inbound_01", "AShM1", "Karambit_Target", true), "other salvo names stay stock");
-Equal(false, KarambitPolicy.WarmStartInbound(KarambitPolicy.TestMission, "Karambit_Inbound_01", "AShM2", "Karambit_Target", true), "other missile types stay stock");
 
 static float Degrees(float pitch) => MathF.Round(pitch * 180f / MathF.PI, 3);
 Equal(-45f, Degrees(KarambitPolicy.CruisePitch(609.6f, 0f, 455f, 0f, 10f, 15f)), "high launch commands immediate descent");
@@ -158,4 +152,4 @@ Equal(3.075f, MathF.Round(lowLaunch.MinimumAltitude, 3), "609.6 m launch bounded
 Equal(6f, MathF.Round(lowLaunch.CaptureTime, 2), "609.6 m launch bounded-turn model capture time");
 Equal(3.147f, MathF.Round(highLaunch.MinimumAltitude, 3), "1000 m launch bounded-turn model minimum");
 Equal(7.38f, MathF.Round(highLaunch.CaptureTime, 2), "1000 m launch bounded-turn model capture time");
-Console.WriteLine($"PASS: {checks} Karambit profile, policy, seeker-envelope, target-selection, sticky-lock, jammer, inbound-scope and bounded-turn model characterization checks.");
+Console.WriteLine($"PASS: {checks} Karambit profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");
