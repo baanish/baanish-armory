@@ -1,0 +1,93 @@
+# Design notes
+
+This page explains why each weapon works the way it does. The [README](../README.md) lists the stats, and the [build guide](BUILD.md) describes the code and assets. Statements about stock behavior come from reading the game's code.
+
+## SAAM-18 Karambit
+
+### What it is for
+
+Karambit kills cruise missiles by volume. It is modeled on Raytheon's Peregrine: half an AMRAAM's length and under half its mass. A Revoker or Vortex carries 20 and an Ifrit 28, so one aircraft can answer a whole salvo.
+
+It is meant for holding airspace you already own, over a base or against cheap opponents. It turns badly, jams easily, and its external racks raise a stealth jet's radar cross-section. That makes it a poor weapon against real fighters.
+
+The AI rarely fires it. An AI pilot shoots at a missile only when the target's value times the kill probability exceeds the round's cost. At $500,000 a round, an AGM-99 worth $1.25 million needs a kill probability above 40%. Fighters also have an anti-missile role weight of 0, so AI fighters seldom pick cruise missiles. Karambit is a player's weapon.
+
+### Why it has its own seeker
+
+Stock missiles can kill a cruise missile once something tracks it. The problem is finding a sea-skimmer, and the stock radar seeker cannot do that job. Karambit replaces it with `KarambitSeeker` for five reasons.
+
+1. **A radar looking down at a sea-skimmer sees mostly clutter.** A radar above its target adds clutter of `min(S, 1000) * dH / (S * h)`, where `S` is slant range, `dH` is the radar's height above the target and `h` is the target's radar altitude. The signal is `maxRange / S * RCS^0.25` minus that clutter times the radar's clutter factor. With Karambit's radar and a cruise missile at 10 m with 0.005 RCS, a seeker 3 km above at 4 km range gets a signal of about -5 and cannot lock. From below it locks out to about 8 km. The stock seeker flies at the lead point, can only loft upward, and never drops below its target. Karambit flies 3.048 m above the surface, below the stock 6 to 12 m sea-skimmers, and looks up. Its radar math copies the stock formula. The gain comes from the flight path.
+2. **The stock seeker has no terrain avoidance.** It only keeps its aimpoint above sea level. Flying at 10 ft over land needs to look ahead, so Karambit probes terrain 6 s ahead and checks its turning path for obstacles, as the stock cruise missiles do.
+3. **Salvo shots would die with their targets.** The stock seeker detonates when its target is destroyed and drops a target whose datalink position is more than 2,000 m off. In a 20-round salvo, every shot whose target another shot already killed would self-destruct. Karambit keeps flying and takes the strongest qualifying return within 1,500 m of its cue. It switches back to its designated track if that track becomes visible again.
+4. **Low-level locks break often.** The stock seeker clears its target as soon as terrain or the horizon blocks the return, and it will not reacquire a weak target inside 250 m on the Scythe. At 3 m over waves and hills, short line-of-sight breaks are normal. Karambit holds an eligible target for 4 s without a return and has no reacquire limit.
+5. **The seeker field favors looking up.** The stock field is a circular cone. Karambit's field reaches 60 degrees to either side, 10 degrees down and 60 degrees up, because the missile flies under its targets.
+
+None of these can be reached by tuning the stock seeker's settings. The first three need a different `Seek`.
+
+### Cues
+
+A selected track tells the missile where to look. The stock seeker adds a random offset of up to 200 m to its first cue and replaces cues more than 80 degrees off the nose with a point ahead. Karambit does neither. It seeds the cue from faction tracking, refreshes it each second while the track holds, and extrapolates the last known velocity after that. A stale cue can drift away from its missile. Both differences are deliberate.
+
+### It turns badly on purpose
+
+Cruise missiles weave gently, so Karambit does not need to turn well. Its turn rate is capped at 10 degrees per second and 15 g. These caps keep it from being a dogfight missile.
+
+### Jamming
+
+Jam tolerance is 0.60, with no home-on-jam. A jamming aircraft can break its lock, and chaff adds interference during an active lock. Cruise missiles do not jam, so this only weakens it against aircraft.
+
+### External racks cost drag and RCS
+
+Internal bays add no drag or radar cross-section, as on every stock bay. External racks carry a penalty on purpose. An empty rack keeps its empty drag and RCS while mounted, and RCS adds straight to the aircraft's. Four empty four-round racks on an Ifrit add 0.12 RCS after the salvo is gone.
+
+### Range estimate
+
+Motor thrust stops at Mach 2.5. The stock pre-launch range estimate ignores that cutoff and would overstate the range, so the plugin caps the estimate's top speed at Mach 2.5 as well.
+
+## AGK-4 Lance
+
+### Speed, not warhead
+
+A stock Kingpin already kills every SPAAG in one hit. Its problem is flight time. From a hover it takes about 21 s to cover 8 km, while the SPAAG's 30 mm gun shoots down rockets and gives triple priority to one aimed at itself. The Lance covers the same distance in about a third of that time.
+
+The extra pierce is for heavy tanks. A Kingpin needs two square hits on a Spearhead's turret. A Lance kills it with one hit within about 53 degrees of square, and it kills the Spearhead hull and every Type-12 part at any angle. Speed does not add damage, because pierce is a flat number scaled only by impact angle.
+
+### Hidden from SPAAG spotters
+
+SPAAG and CIWS spotters ignore anything moving faster than 2,000 m/s, or 1,000 m/s for the CRAM truck. The motor is sized so a helicopter's shot peaks just under 2,000 m/s. A slow launcher's Lance stays visible, so a SPAAG gets a chance to shoot it. A fast jet's Lance passes the cutoff and stays hidden until it slows down. Thrust, burn time and mass all move the peak, so recheck the helicopter peak after any motor change.
+
+### Pierce stays at 3,000
+
+Ship hulls have damage tolerances of 250 to 2,000, against 3 or 4 for tanks. A Lance destroys the ship part it hits, such as a magazine, turret or radar, and barely scratches the hull. One-shotting a destroyer's bridge or radar would take about 10,500 pierce. That would also one-shot patrol boats and kill a corvette in three hits, which would make the Lance a ship weapon. Pierce stays at 3,000 to keep it an anti-armor rocket.
+
+### Listed max speed
+
+Laser guidance leads the target using the weapon's listed `maxSpeed`. That value must match the rocket's real top speed. The Lance lists 2,200 m/s. Recheck it with any motor change.
+
+### Range
+
+The HUD's MAX and OUT OF RANGE come from the game's flight-model estimate, which runs until the rocket drops below 200 m/s. For a Lance that is far beyond anything you can lase. A laser rocket only locks a lased target within 15 km, so the laser lock sets the effective range, not fuel.
+
+The hand-set `targetRequirements.maxRange` only tells the AI when to fire. It is 12,000 m, set by time of flight: a helicopter's shot at that range arrives in about 10 s.
+
+### Fire armor
+
+Every missile has 100 hit points, and lasers burn them down. The Lance uses the GPO-500's fire armor, 6 with tolerance 0.3, because a solid penetrator shrugs off heat. No ground laser can burn it down. Only the Medusa's laser can, and only at close range.
+
+### No radar cross-section penalty
+
+A larger RCS looked like a natural drawback, but no SPAAG or CIWS has a radar. They spot by sight. A pod's RCS adds to the carrying aircraft's, so a bigger one would mostly penalize stealth jets against SAM radars. The four-round pod, the price and the narrow 4-degree launch circle carry the drawback instead.
+
+### Pod drag and RCS
+
+The game does not derive drag or RCS from the pod's shape. Each mount has hand-set values. The Lance pod has about half the Kingpin pod's frontal area and a pointed front, but twice its length adds skin friction, so its drag is 0.08 against the Kingpin pod's 0.1. Its RCS is 0.005, like the Lynchpin pod: slimmer and pointier, but longer from the side.
+
+## Eyeball-XL
+
+### The loadout trade
+
+Eyeball-XL is a bigger Eyeball with a real loadout cost. It fits only the Medusa's outer wing pylons, one missile per rack, so you get two XLs where those pylons could carry four ARAD-116s. The inner pylons stay free, and it cannot go in an internal bay. Its sensor is passive optical only, with no active radar.
+
+### No launch warning
+
+Enemy aircraft get no warning when an XL launches. A brief optical-lock warning without homing was considered. It could be a fair drawback or a free decoy, especially if it warned every aircraft on the map, so it is not in the mod.
