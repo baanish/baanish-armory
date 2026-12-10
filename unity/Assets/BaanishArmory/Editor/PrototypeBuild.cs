@@ -258,10 +258,10 @@ namespace BaanishArmory.Editor
         private static void ValidateLanceSettings()
         {
             var mount = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(ModFolder + "/baanish_agk4_lance_4pod.asset"));
-            if (mount.FindProperty("ammo").intValue != 4 || mount.FindProperty("mass").floatValue != 335 ||
+            if (mount.FindProperty("ammo").intValue != 4 || mount.FindProperty("mass").floatValue != 559 ||
                 mount.FindProperty("emptyMass").floatValue != 95 || mount.FindProperty("drag").floatValue != 0.08f ||
                 mount.FindProperty("RCS").floatValue != 0.005f)
-                throw new InvalidDataException("Expected four Lance rounds per pod: 335 kg loaded, 95 kg empty, drag 0.08, RCS 0.005.");
+                throw new InvalidDataException("Expected four Lance rounds per pod: 559 kg loaded, 95 kg empty, drag 0.08, RCS 0.005.");
             var info = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(ModFolder + "/baanish_agk4_lance_info.asset"));
             var definition = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(ModFolder + "/baanish_agk4_lance_definition.asset"));
             if (info.FindProperty("weaponName").stringValue != "AGK-4 Lance" || info.FindProperty("shortName").stringValue != "AGK-4" ||
@@ -284,7 +284,7 @@ namespace BaanishArmory.Editor
                 {
                     flights++;
                     if (serialized.FindProperty("pierceDamage").floatValue != 3000 || serialized.FindProperty("blastYield").floatValue != 2 ||
-                        serialized.FindProperty("motors.Array.data[0].thrust").floatValue != 28000 ||
+                        serialized.FindProperty("motors.Array.data[0].thrust").floatValue != 35700 ||
                         serialized.FindProperty("motors.Array.data[0].burnTime").floatValue != 5.15f ||
                         serialized.FindProperty("finArea").floatValue != 0.035f ||
                         serialized.FindProperty("armorProperties.fireArmor").floatValue != 6 ||
