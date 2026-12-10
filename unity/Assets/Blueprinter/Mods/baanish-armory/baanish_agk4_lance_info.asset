@@ -49,7 +49,7 @@ MonoBehaviour:
   airburstHeight: 0
   visibilityWhenFired: 5000
   costPerRound: 0.15
-  massPerRound: 60
+  massPerRound: 116
   useWeaponDoors: 1
   boresight: 0
   laserGuided: 1

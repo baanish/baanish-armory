@@ -2679,9 +2679,9 @@ MonoBehaviour:
   - activated: 0
     delayTimer: 0
     thrustVectoring: 0
-    thrust: 28000
+    thrust: 35700
     burnTime: 5.15
-    fuelMass: 16
+    fuelMass: 72
     topSpeed: 299792450
     IR_intensity: 1
     particleSystems:
@@ -2696,7 +2696,7 @@ MonoBehaviour:
     lights:
     - {fileID: 108336590748365959}
     destructEffects: []
-  mass: 60
+  mass: 116
   finArea: 0.035
   uprightPreference: 0
   supersonicDrag: 0.3
