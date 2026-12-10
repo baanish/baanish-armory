@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 [CmdletBinding()]
 param(
-    [string]$GameDir = 'D:/SteamLibrary/steamapps/common/Nuclear Option',
+    [string]$GameDir = $env:NUCLEAR_OPTION_DIR,
     [string]$UnityPath,
     [string]$PythonPath = 'python',
     [switch]$AuthorAssets,
@@ -11,6 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 $GameDir = [IO.Path]::GetFullPath($GameDir, $PWD.Path)
 $workspace = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $workspace 'unity'

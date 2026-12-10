@@ -14,8 +14,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     public const string PluginGuid = "dev.baanish.karambit";
     private static readonly Dictionary<ARHSeeker, KarambitSeeker> Seekers = new();
     private static ManualLogSource log = null!;
-    private static int launches, locks, reacquires, inboundWarmstarts;
-    private static float inboundCruiseSpeed;
     private Harmony harmony = null!;
 
     private void Awake()
@@ -34,84 +32,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         harmony.UnpatchSelf();
     }
 
-    public Dictionary<string, object> AgenticState()
-    {
-        var active = new Dictionary<string, object>();
-        foreach (KarambitSeeker seeker in Seekers.Values)
-            if (!seeker.Missile.disabled)
-                active[seeker.Missile.persistentID.ToString()] = seeker.Telemetry();
-        return new Dictionary<string, object>
-        {
-            ["launches"] = launches,
-            ["locks"] = locks,
-            ["reacquires"] = reacquires,
-            ["inbound_warmstarts"] = inboundWarmstarts,
-            ["inbound_cruise_speed_mps"] = inboundCruiseSpeed,
-            ["active_count"] = active.Count,
-            ["missiles"] = active
-        };
-    }
-
-    [HarmonyPatch(typeof(Spawner), nameof(Spawner.SpawnSavedMissile))]
-    private static class InboundWarmstartPatch
-    {
-        private static void Prefix(Spawner __instance, GameObject prefab, GlobalPosition globalPosition, Quaternion rotation,
-            string targetName, string uniqueName, ref Vector3 startingVel, out bool __state)
-        {
-            Missile source = prefab.GetComponent<Missile>();
-            bool hasTestIfrit = UnitRegistry.allUnits.Exists(unit => unit.UniqueName == "Karambit_Ifrit" && unit is Aircraft);
-            __state = __instance.IsServer && source != null && KarambitPolicy.WarmStartInbound(
-                MissionManager.CurrentMission?.Name ?? "", uniqueName, source.definition.jsonKey, targetName, hasTestIfrit);
-            if (!__state || source == null)
-                return;
-            float speed = source.GetTopSpeed(globalPosition.y, globalPosition.y);
-            if (!float.IsFinite(speed) || speed <= 0f)
-                throw new InvalidOperationException("AShM-300 test inbound has no finite cruise speed.");
-            startingVel = rotation * Vector3.forward * speed;
-            inboundCruiseSpeed = speed;
-        }
-
-        private static void Postfix(Missile __result, bool __state, string targetName)
-        {
-            if (!__state)
-                return;
-            Missile missile = __result;
-            AccessTools.Property(typeof(Missile), nameof(Missile.timeSinceSpawn)).SetValue(missile, 10f);
-            missile.SetTangible(true);
-            missile.Arm();
-            var motors = (Array)AccessTools.Field(typeof(Missile), "motors").GetValue(missile);
-            foreach (object motor in motors)
-                AccessTools.Field(motor.GetType(), "delayTimer").SetValue(motor, 0f);
-            var fins = (Array)AccessTools.Field(typeof(Missile), "foldingFins").GetValue(missile);
-            foreach (object fin in fins)
-            {
-                Type type = fin.GetType();
-                AccessTools.Field(type, "deployedAmount").SetValue(fin, 1f);
-                Transform transform = (Transform)AccessTools.Field(type, "fin").GetValue(fin);
-                transform.localEulerAngles = (Vector3)AccessTools.Field(type, "deployAngle").GetValue(fin);
-            }
-            missile.DeployFins();
-            AccessTools.Field(typeof(Missile), "currentFinArea").SetValue(missile, missile.GetFinArea());
-            OpticalSeekerCruiseMissile optical = missile.GetComponent<OpticalSeekerCruiseMissile>();
-            if (optical != null)
-            {
-                Unit? target = UnitRegistry.allUnits.Find(unit => unit.UniqueName == targetName);
-                if (target != null)
-                {
-                    GlobalPosition destination = target.GlobalPosition();
-                    AccessTools.Field(typeof(OpticalSeekerCruiseMissile), "knownPos").SetValue(optical, destination);
-                    AccessTools.Field(typeof(OpticalSeekerCruiseMissile), "aimPos").SetValue(optical, destination);
-                }
-                AccessTools.Field(typeof(OpticalSeekerCruiseMissile), "finsDeployed").SetValue(optical, true);
-                AccessTools.Field(typeof(OpticalSeekerCruiseMissile), "guidance").SetValue(optical, true);
-                missile.UpdateRadarAlt();
-                optical.PreTerminalMode();
-            }
-            inboundWarmstarts++;
-            log.LogInfo($"Karambit inbound warmstart name={missile.UniqueName} speed_mps={inboundCruiseSpeed:F3} age_s=10 full_fin_area={missile.GetFinArea():F3}");
-        }
-    }
-
     [HarmonyPatch(typeof(ARHSeeker), nameof(ARHSeeker.Initialize))]
     private static class InitializePatch
     {
@@ -124,7 +44,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             if (Seekers.TryGetValue(__instance, out KarambitSeeker previous))
                 previous.Unsubscribe();
             Seekers[__instance] = new KarambitSeeker(__instance, ___missile, target, aimpoint);
-            launches++;
             return false;
         }
     }
@@ -198,12 +117,9 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         private bool terrainBlocked;
         private GuidanceProfile profile = GuidanceProfile.UnknownAltitude;
         private float targetAltitudeAgl;
-        private string targetAltitudeSource = "cue_terrain";
-        private string designatedRadarStatus = "not_checked", lockedRadarStatus = "not_checked";
         private float cruiseTrim, previousCruiseGoal;
-        private readonly float launchPitchDegrees, launchYawDegrees;
-        private float lastReturnTime, jam, signal, surfaceHeight, aimAltitude, commandPitchDegrees, nearestApproach = float.MaxValue;
-        private bool armed, guidance, terminal, everLocked, wasJammed;
+        private float lastReturnTime, jam, signal, nearestApproach = float.MaxValue;
+        private bool armed, guidance, terminal, wasJammed;
 
         public KarambitSeeker(ARHSeeker seeker, Missile missile, Unit? target, GlobalPosition aimpoint)
         {
@@ -212,9 +128,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             motors = (Array)AccessTools.Field(typeof(Missile), "motors").GetValue(missile);
             motorTopSpeed = AccessTools.Field(motors.GetType().GetElementType(), "topSpeed");
             UpdateMotorSpeedLimit();
-            Vector3 launchDirection = missile.owner != null ? missile.owner.transform.InverseTransformDirection(missile.transform.forward) : missile.transform.forward;
-            launchPitchDegrees = Mathf.Atan2(launchDirection.y, new Vector2(launchDirection.x, launchDirection.z).magnitude) * Mathf.Rad2Deg;
-            launchYawDegrees = Mathf.Atan2(launchDirection.x, launchDirection.z) * Mathf.Rad2Deg;
             designated = target;
             radar = seeker.GetRadarParams();
             trackingAngle = (float)AccessTools.Field(typeof(ARHSeeker), "maxTrackingAngle").GetValue(seeker);
@@ -233,49 +146,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             Missile.onDisableUnit += OnDisabled;
             log.LogInfo($"Karambit launch id={Missile.persistentID} designated={target?.persistentID.ToString() ?? "none"} cue={cue}");
         }
-
-        public Dictionary<string, object> Telemetry() => new()
-        {
-            ["target_id"] = locked?.persistentID.Id ?? 0u,
-            ["designated_id"] = designated?.persistentID.Id ?? 0u,
-            ["target_type"] = (locked ?? designated)?.definition.jsonKey ?? "none",
-            ["target_agl_m"] = targetAltitudeAgl,
-            ["target_agl_source"] = targetAltitudeSource,
-            ["target_vertical_speed_mps"] = knownVelocity.y,
-            ["guidance_profile"] = profile == GuidanceProfile.Ground ? "ground" : "air",
-            ["profile_reason"] = profile.ToString(),
-            ["designated_radar_status"] = designatedRadarStatus,
-            ["locked_radar_status"] = lockedRadarStatus,
-            ["seeker_mode"] = Missile.seekerMode.ToString(),
-            ["last_return_age_s"] = everLocked ? Time.timeSinceLevelLoad - lastReturnTime : -1f,
-            ["designated_eligibility"] = TargetEligibility(designated),
-            ["designated_cue_distance_m"] = designated == null ? -1f : (designated.GlobalPosition() - cue).magnitude,
-            ["designated_in_seeker"] = designated != null && SeekerCovers(designated.GlobalPosition() - Missile.GlobalPosition()),
-            ["cue_alt_m"] = cue.y,
-            ["known_alt_m"] = knownPosition.y,
-            ["launch_pitch_deg"] = launchPitchDegrees,
-            ["launch_yaw_deg"] = launchYawDegrees,
-            ["alt_m"] = Missile.GlobalPosition().y,
-            ["clearance_m"] = Missile.GlobalPosition().y - surfaceHeight,
-            ["terrain_ahead_m"] = terrainAheadHeight,
-            ["terrain_blocked"] = terrainBlocked,
-            ["cruise_alt_m"] = KarambitPolicy.CruiseAltitude(terrainAheadHeight, knownPosition.y),
-            ["aim_alt_m"] = aimAltitude,
-            ["speed_mps"] = Missile.speed,
-            ["mach"] = Missile.speed / LevelInfo.GetSpeedOfSound(Missile.GlobalPosition().y),
-            ["air_density"] = LevelInfo.GetAirDensity(Missile.GlobalPosition().y),
-            // EngineOn reports a burning motor even while its speed cutoff suppresses acceleration.
-            ["engine_on"] = Missile.EngineOn(),
-            ["motor_speed_limit_mps"] = KarambitPolicy.MotorSpeedLimit(LevelInfo.GetSpeedOfSound(Missile.GlobalPosition().y)),
-            ["time_since_spawn_s"] = Missile.timeSinceSpawn,
-            ["vertical_speed_mps"] = Missile.rb.velocity.y,
-            ["body_pitch_deg"] = Mathf.Asin(Mathf.Clamp(Missile.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg,
-            ["command_pitch_deg"] = commandPitchDegrees,
-            ["phase"] = terminal ? "terminal" : "cruise",
-            ["return_strength"] = signal,
-            ["jam_accumulation"] = jam,
-            ["range_m"] = (knownPosition - Missile.GlobalPosition()).magnitude
-        };
 
         public void Unsubscribe()
         {
@@ -348,23 +218,10 @@ public sealed class KarambitPlugin : BaseUnityPlugin
 
         private float RadarReturn(Unit target)
         {
-            float measured = RadarReturn(target, out string status);
-            if (target == designated)
-                designatedRadarStatus = status;
-            if (target == locked)
-                lockedRadarStatus = status;
-            return measured;
-        }
-
-        private float RadarReturn(Unit target, out string status)
-        {
-            status = TargetEligibility(target);
-            if (status != "eligible")
+            if (!EnemyAirborne(target))
                 return 0f;
-            status = "no_radar_return";
             if (target is not IRadarReturn radarReturn)
                 return 0f;
-            status = "jammed";
             if (jam > KarambitPolicy.JamTolerance)
                 return 0f;
             GlobalPosition source = Missile.GlobalPosition();
@@ -373,16 +230,12 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             float range = relative.magnitude;
             float horizon = Mathf.Sqrt(12742000f * Mathf.Max(source.y, 0f));
             float targetHorizon = Mathf.Sqrt(12742000f * Mathf.Max(destination.y, 0f));
-            status = "outside_radar_range";
             if (range > radar.maxRange)
                 return 0f;
-            status = "below_radar_horizon";
             if (range > horizon + targetHorizon)
                 return 0f;
-            status = "outside_seeker";
             if (!SeekerCovers(relative))
                 return 0f;
-            status = "terrain_occluded";
             if (!TargetCalc.LineOfSight(Missile.transform, target.transform, 10f))
                 return 0f;
             target.CheckRadarAlt();
@@ -392,9 +245,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             float clutter = target.maxRadius * target.maxRadius * 2f / (altitude * altitude);
             if (horizontalRange < horizon && destination.y < source.y * (1f - horizontalRange / horizon))
                 clutter += Mathf.Min(range, 1000f) * (source.y - destination.y) / Mathf.Max(range * altitude, 0.1f);
-            float measured = radarReturn.GetRadarReturn(Missile.transform.position, null, Missile, Mathf.Max(range, 0.1f), clutter, radar, triggerWarning: true);
-            status = float.IsFinite(measured) && measured > radar.minSignal ? "detectable" : "weak_return";
-            return measured;
+            return radarReturn.GetRadarReturn(Missile.transform.position, null, Missile, Mathf.Max(range, 0.1f), clutter, radar, triggerWarning: true);
         }
 
         private bool SeekerCovers(Vector3 direction)
@@ -408,10 +259,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         private void CheckRadar(float now)
         {
             nextRadarCheck = now + 0.5f;
-            designatedRadarStatus = TargetEligibility(designated);
-            if (designatedRadarStatus == "eligible")
-                designatedRadarStatus = (designated!.GlobalPosition() - cue).sqrMagnitude > KarambitPolicy.CueRadius * KarambitPolicy.CueRadius
-                    ? "outside_cue" : "not_scanned";
             if (locked != null && designated != null && locked != designated && EnemyAirborne(designated) &&
                 (designated.GlobalPosition() - cue).sqrMagnitude <= KarambitPolicy.CueRadius * KarambitPolicy.CueRadius)
             {
@@ -440,17 +287,12 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 log.LogInfo($"Karambit lost_lock id={Missile.persistentID} target={locked.persistentID} jam={jam:F2}");
                 locked.onAddRadarChaff -= OnChaff;
                 locked = null;
-                lockedRadarStatus = "no_lock";
                 terminal = false;
                 Missile.SetTarget(null);
                 Missile.SetProxyFuse(null, null);
             }
             if ((cue - Missile.GlobalPosition()).magnitude > activationRange)
-            {
-                if (designatedRadarStatus == "not_scanned")
-                    designatedRadarStatus = "outside_activation_range";
                 return;
-            }
             Missile.NetworkseekerMode = Missile.SeekerMode.activeSearch;
             candidates.Clear();
             foreach (Unit target in UnitRegistry.allUnits)
@@ -480,16 +322,11 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             knownPosition = acquired.GlobalPosition();
             knownVelocity = acquired.rb.velocity;
             signal = measuredSignal;
-            lockedRadarStatus = "detectable";
             acquired.onAddRadarChaff += OnChaff;
             Missile.SetTarget(acquired);
             if (seeker.proximityFuse)
                 Missile.SetProxyFuse(acquired.GetRandomPart().transform, acquired.rb);
             Missile.NetworkseekerMode = Missile.SeekerMode.activeLock;
-            locks++;
-            if (everLocked)
-                reacquires++;
-            everLocked = true;
             log.LogInfo($"Karambit lock id={Missile.persistentID} target={acquired.persistentID} source={(acquired == designated ? "designated" : "greedy")} type={acquired.definition.jsonKey} signal={signal:F3} range_m={(knownPosition - Missile.GlobalPosition()).magnitude:F1}");
         }
 
@@ -549,12 +386,10 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 nextTerrainCheck = now + 0.1f;
                 Unit? guidanceTarget = locked != null ? locked : designated != null ? designated : null;
                 targetAltitudeAgl = knownPosition.y - SurfaceHeight(knownPosition);
-                targetAltitudeSource = "cue_terrain";
                 if (locked != null && now - lastReturnTime <= 0.5f)
                 {
                     locked.CheckRadarAlt();
                     targetAltitudeAgl = Mathf.Max(locked.radarAlt + knownPosition.y - locked.GlobalPosition().y, 0f);
-                    targetAltitudeSource = "radar";
                 }
                 GuidanceProfile nextProfile = KarambitPolicy.SelectProfile(guidanceTarget is Aircraft,
                     guidanceTarget is Missile && guidanceTarget.definition.roleIdentity.antiAir > 0f,
@@ -566,11 +401,10 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     cruiseTrim = 0f;
                     log.LogInfo($"Karambit guidance_profile id={Missile.persistentID} target={guidanceTarget?.persistentID.ToString() ?? "none"} profile={(profile == GuidanceProfile.Ground ? "ground" : "air")} reason={profile} target_agl_m={targetAltitudeAgl:F1} target_vertical_speed_mps={knownVelocity.y:F1}");
                 }
-                surfaceHeight = SurfaceHeight(Missile.GlobalPosition());
+                terrainAheadHeight = SurfaceHeight(Missile.GlobalPosition());
                 Vector3 heading = Vector3.RotateTowards(new Vector3(Missile.rb.velocity.x, 0f, Missile.rb.velocity.z).normalized,
                     direction.normalized, 10f * Mathf.Deg2Rad, 0f);
                 GlobalPosition terrainAhead = Missile.GlobalPosition() + heading * KarambitPolicy.TerrainLookAhead(Missile.speed, direction.magnitude);
-                terrainAheadHeight = surfaceHeight;
                 int samples = Mathf.Max(1, Mathf.CeilToInt((terrainAhead - Missile.GlobalPosition()).magnitude / 500f));
                 for (int sample = 1; sample <= samples; sample++)
                     terrainAheadHeight = Mathf.Max(terrainAheadHeight, SurfaceHeight(Missile.GlobalPosition() +
@@ -636,9 +470,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     aimpoint.y = safeAltitude;
                 }
             }
-            aimAltitude = aimpoint.y;
-            Vector3 aimDirection = aimpoint - Missile.GlobalPosition();
-            commandPitchDegrees = Mathf.Atan2(aimDirection.y, new Vector2(aimDirection.x, aimDirection.z).magnitude) * Mathf.Rad2Deg;
             Missile.SetAimpoint(aimpoint, knownVelocity);
             if (now >= nextSlowCheck)
             {
