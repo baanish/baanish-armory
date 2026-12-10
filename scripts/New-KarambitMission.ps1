@@ -59,10 +59,10 @@ foreach ($faction in $factions) {
 
 $settings = $templateMission.missionSettings
 $settings.playerMode = 'Singleplayer'
-$settings.description = 'SAAM-18 Karambit prototype: Ifrit at 2,000 ft (609.6 m) over the western Ignus sea, heading north at 220 m/s, carrying 20 Karambits and four stock AAM-29 Scythes on two mirrored outer wing racks for comparison. A friendly EW-25 Medusa starts 5 km west and 2 km behind you at 750 m MSL, carrying a Radome and two ARAD-116s. It patrols around a point 5 km west and 2 km ahead while its radar shares contacts with Primeva. The incoming optical-guided missiles present no ARAD target. Twenty Boscali AShM-300s start 13 nautical miles (24.076 km) ahead at the stock maximum cruise speed and fly toward the friendly patrol boat 6 km behind you. A one-time initial datalink cue reveals the salvo after 3 seconds so you can designate incoming tracks. The prototype runtime initializes their cruise state; the native file carries 350 m/s as its fallback. Select incoming tracks and defend the boat. Restart Mission resets the salvo and ammunition. The patrol boat has short-range gun defenses.'
+$settings.description = 'SAAM-18 Karambit prototype: Ifrit at 2,000 ft (609.6 m) over the western Ignus sea, heading north at 220 m/s, carrying 20 Karambits and four stock AAM-29 Scythes on two mirrored outer wing racks for comparison. A friendly EW-25 Medusa starts 5 km west and 2 km behind you at 750 m MSL, carrying a Radome and two ARAD-116s. It patrols around a point 5 km west and 2 km ahead while its radar shares contacts with Primeva. The incoming optical-guided missiles present no ARAD target. Twenty Boscali AShM-300s start 13 nautical miles (24.076 km) ahead at 350 m/s and fly toward the friendly patrol boat 6 km behind you. A one-time initial datalink cue reveals the salvo after 3 seconds so you can designate incoming tracks. Select incoming tracks and defend the boat. Restart Mission resets the salvo and ammunition. The patrol boat has short-range gun defenses.'
 
 # Cruise guidance needs its faction to know the target before Initialize reads its position.
-# Native objectives preserve that order in the saved mission, without framework commands.
+# Native objectives preserve that order in the saved mission.
 $mission = [ordered]@{
     JsonVersion = 6
     MapKey = [ordered]@{ Type = 'GameWorldPrefab'; Path = 'Terrain_naval' }
@@ -127,14 +127,11 @@ if ($check.aircraft.Count -ne 2 -or @($check.aircraft | Where-Object playerContr
     throw 'Generated mission validation failed.'
 }
 
-$fixture = Join-Path $workspace 'tests/agentic/karambit.mission.json'
 $output = Join-Path $workspace '.local/karambit-mission'
 $humanMission = Join-Path $output $name
+$missionFile = Join-Path $humanMission ($name + '.json')
 $files = [ordered]@{
-    $fixture = $missionJson
-    (Join-Path $workspace 'tests/agentic/karambit-terrain.mission.json') = $missionJson
-    (Join-Path $workspace 'tests/agentic/karambit-terrain-narrow.mission.json') = $missionJson
-    (Join-Path $humanMission ($name + '.json')) = $missionJson
+    $missionFile = $missionJson
     (Join-Path $humanMission 'meta.json') = (([ordered]@{ FileName = $name } | ConvertTo-Json -Compress) + "`n")
 }
 foreach ($file in $files.GetEnumerator()) {
@@ -149,11 +146,11 @@ foreach ($file in $files.GetEnumerator()) {
 }
 if ([IO.File]::ReadAllText($Template) -cne $templateJson) { throw 'Source template changed during generation.' }
 [ordered]@{
-    name = $name; fixture = $fixture; missionFolder = $humanMission
+    name = $name; missionFolder = $humanMission
     destination = [IO.Path]::GetFullPath((Join-Path $MissionRoot $name), $PWD.Path)
-    altitudeFeet = 2000; altitudeMeters = 609.6; karambitCount = 20; scytheCount = 4; scytheRackCount = 2; incomingCount = 20; inboundDistanceNm = 13; inboundDistanceMeters = 24076; initialCueSeconds = 3; nativeFallbackSpeedMps = 350.0
+    altitudeFeet = 2000; altitudeMeters = 609.6; karambitCount = 20; scytheCount = 4; scytheRackCount = 2; incomingCount = 20; inboundDistanceNm = 13; inboundDistanceMeters = 24076; initialCueSeconds = 3; inboundSpeedMps = 350.0
     medusaName = 'Karambit_Medusa'; medusaAltitudeMeters = 750; medusaRadomeKey = 'Radome1'; medusaAradCount = 2
     sourceSha256 = (Get-FileHash -LiteralPath $Template -Algorithm SHA256).Hash
-    missionSha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash
+    missionSha256 = (Get-FileHash -LiteralPath $missionFile -Algorithm SHA256).Hash
     status = $(if ($CheckOnly) { 'verified' } else { 'generated' })
 } | ConvertTo-Json
