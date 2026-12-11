@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -22,7 +21,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         log = Logger;
         harmony = new Harmony(PluginGuid);
         harmony.PatchAll(typeof(KarambitPlugin).Assembly);
-        Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit motor_mach_limit=2.5 cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
+        Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
     }
 
     private void OnDestroy()
@@ -55,18 +54,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 return true;
             }
             return false;
-        }
-    }
-
-    // The stock range estimate ignores the Mach 2.5 motor cutoff; see docs/DESIGN.md.
-    [HarmonyPatch(typeof(Missile), nameof(Missile.GetTopSpeed))]
-    private static class TopSpeedEstimatePatch
-    {
-        private static void Postfix(Missile __instance, float launchAltitude, float targetAltitude, ref float __result)
-        {
-            if (__instance.definition?.jsonKey == KarambitPolicy.MissileKey)
-                __result = Mathf.Min(__result, KarambitPolicy.MotorSpeedLimit(
-                    LevelInfo.GetSpeedOfSound(Mathf.Lerp(launchAltitude, targetAltitude, 0.5f))));
         }
     }
 
@@ -126,8 +113,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         public readonly Missile Missile;
         private readonly ARHSeeker seeker;
         private readonly RadarParams radar;
-        private readonly Array motors;
-        private readonly FieldInfo motorTopSpeed;
         private readonly Unit? designated;
         private readonly float trackingAngle, activationRange, maxLead, minimumSpeed, turnRate, gLimit, armDelay, guidanceDelay;
         private readonly List<RadarCandidate> candidates = new();
@@ -147,9 +132,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         {
             this.seeker = seeker;
             Missile = missile;
-            motors = (Array)AccessTools.Field(typeof(Missile), "motors").GetValue(missile);
-            motorTopSpeed = AccessTools.Field(motors.GetType().GetElementType(), "topSpeed");
-            UpdateMotorSpeedLimit();
             designated = target;
             radar = seeker.GetRadarParams();
             trackingAngle = (float)AccessTools.Field(typeof(ARHSeeker), "maxTrackingAngle").GetValue(seeker);
@@ -370,7 +352,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
 
         public void Seek()
         {
-            UpdateMotorSpeedLimit();
             float now = Time.timeSinceLevelLoad;
             float dt = Time.fixedDeltaTime;
             cue += cueVelocity * dt;
@@ -520,14 +501,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     Missile.Detonate(Missile.rb.velocity, hitArmor: false, hitTerrain: false);
                 }
             }
-        }
-
-        private void UpdateMotorSpeedLimit()
-        {
-            // Native MotorThrust precedes Seek. Initialization covers its first tick; Seek sets the next tick's cutoff.
-            float limit = KarambitPolicy.MotorSpeedLimit(LevelInfo.GetSpeedOfSound(Missile.GlobalPosition().y));
-            foreach (object motor in motors)
-                motorTopSpeed.SetValue(motor, limit);
         }
 
         private static readonly int TerrainMask = (int)PhysicsLayers.StaticsMask | (int)PhysicsLayers.ExclusionZonesMask;
