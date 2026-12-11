@@ -71,10 +71,10 @@ try {
 
     $remoteCommit = Invoke-ReleaseGh -Arguments @('api', "repos/$repoName/commits/$branch", '--jq', '.sha')
     if ($remoteCommit -ne $commit) { throw 'The GitHub default branch changed while building. Nothing uploaded.' }
-    $manualName = "baanish-armory_$($modInfo.version)-manual-install.zip"
-    $assets = @((Get-Item -LiteralPath (Join-Path $releaseDirectory $manualName))) +
-        @(Get-ChildItem -LiteralPath $releaseDirectory -File | Where-Object Name -NE $manualName | Sort-Object Name)
-    if ($assets.Count -ne 10) { throw 'Expected exactly ten verified release files.' }
+    $nommName = "baanish-armory-v$($modInfo.version)-nomm.zip"
+    $assets = @((Get-Item -LiteralPath (Join-Path $releaseDirectory $nommName))) +
+        @(Get-ChildItem -LiteralPath $releaseDirectory -File | Where-Object Name -NE $nommName | Sort-Object Name)
+    if ($assets.Count -ne 12) { throw 'Expected exactly twelve verified release files.' }
     # Creating the ref fails atomically if another release claimed this version during the build.
     $createdTag = Invoke-ReleaseGh -Arguments @('api', '--method', 'POST', "repos/$repoName/git/refs",
         '-f', "ref=refs/tags/$tag", '-f', "sha=$commit") | ConvertFrom-Json
