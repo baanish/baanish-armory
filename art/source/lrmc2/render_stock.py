@@ -50,7 +50,7 @@ def label(text, x, y):
 
 
 labels = []
-lengths = {"LRMC-2 Interloper": 6.0}
+lengths = {"LRMC-2 Interloper": 5.0}
 for name, prefab, x in STOCK:
     collection = bpy.data.collections.new(name)
     scene.collection.children.link(collection)

@@ -4,7 +4,7 @@ Run: blender --background --factory-startup --python art/source/lrmc2/build_lrmc
 
 The Interloper is an air-launched carrier for two AAM-29 Scythes. Its body is a lifting body with a flat belly
 and a crowned top, lofted from superellipse sections so it renders smooth at any distance. A chin intake feeds
-a centreline turbojet. Each flank has a bay holding one Scythe, stowed slightly nose-up, behind a clamshell door
+a centreline turbojet. Each flank has a bay holding one Scythe, stowed level, behind a clamshell door
 pair split at the chine; two telescopic rams per bay push the Scythe straight out sideways. Scissor wings swing
 out from under the belly and two canted tail fins fold flat for carriage.
 
@@ -19,28 +19,29 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lance"))
 from cycles_gpu import enable_cycles_gpu  # noqa: E402
 
-LENGTH = 6.0          # nozzle exit to nose tip
+LENGTH = 5.0          # nozzle exit to nose tip
 TAIL_Y = 0.06         # the body ends here; the nozzle lip sticks out behind it
-HALF_WIDTH = 0.62
-TOP = 0.42            # domed crown above the chine line
-BOTTOM = 0.26         # broad flat belly below it
+HALF_WIDTH = 0.59
+TOP = 0.40            # domed crown above the chine line
+BOTTOM = 0.25         # broad flat belly below it
 N_TOP, N_BOTTOM = 2.2, 3.6   # across-the-section exponents: domed top, flat belly
 M_TOP, M_BOTTOM = 1.8, 1.8   # below 2 the top and belly meet in a soft chine instead of a round flank
-NOSE_START = 4.1      # planform ogive, so the nose spans the full width
-CROWN_START = 3.8     # the top line starts down earlier, for a pointed side profile
-CHIN_START = 4.8
+NOSE_START = 3.6      # planform ogive, so the nose spans the full width
+CROWN_START = 3.3     # the top line starts down earlier, for a pointed side profile
+CHIN_START = 4.25
 NOSE_BLUNT = 0.3      # share of an elliptical nose blended into the ogive, rounding the tip
 TIP_Z = -0.06         # the tip sits a little below the flank line, lifting-body style
-TAIL_START = 1.9
+TAIL_START = 1.2
 TAIL_SECTION = (0.4, 0.28, 0.25)   # half-width, top, bottom where the body meets the nozzle
 NOZZLE_RADIUS = 0.21
 NOZZLE_Z = 0.1        # the exhaust sits above the chine line, so the aft belly sweeps up into it
 
-BAY = (1.25, 5.0)     # each flank bay and its door run between these stations
+BAY = (0.85, 4.6)     # each flank bay and its door run between these stations
 DOOR_TOP, DOOR_BOTTOM = 0.32, 0.20   # doors cover the flank between z = -DOOR_BOTTOM and +DOOR_TOP
 SKIN = 0.012
 BAY_INNER_X = 0.11
@@ -50,17 +51,17 @@ SCYTHE_LENGTH = 3.65  # stock-size stand-in: 3.65 m, 160 mm body, X fins about 0
 SCYTHE_RADIUS = 0.08
 SCYTHE_FIN = 0.22
 SCYTHE_X = 0.29
-SCYTHE_PITCH = math.radians(1.8)   # nose-up in the bay
-RAM_Y = (1.95, 3.8)
+SCYTHE_PITCH = 0.0    # stowed level in the bay
+RAM_Y = (1.53, 3.38)
 RAM_STROKE = 0.62
 
-WING_PIVOT_Y = 3.1
+WING_PIVOT_Y = 2.6
 WING = dict(span=2.1, root_chord=0.7, tip_chord=0.32, sweep=0.3, thickness=0.08)
 WING_SWEEP = math.radians(20)
 FIN = dict(span=0.85, root_chord=0.95, tip_chord=0.36, sweep=0.62, thickness=0.06)
 FIN_X, FIN_Y = 0.13, 0.58
 FIN_CANT, FIN_STOWED = math.radians(35), math.radians(100)
-LUG_Y = (2.55, 3.31)   # 30 in suspension lugs
+LUG_Y = (2.08, 2.84)   # 30 in suspension lugs
 
 RING = 160
 
@@ -138,6 +139,13 @@ NOZZLE = material("nozzle", (0.05, 0.045, 0.04), metallic=0.8, roughness=0.45)
 SCYTHE = material("scythe", (0.62, 0.63, 0.62), roughness=0.4)
 PYLON = material("pylon", (0.16, 0.2, 0.27), roughness=0.5)
 INK = material("ink", (0.0, 0.0, 0.0), roughness=1.0)
+LINER = material("bay_liner", (0.1, 0.104, 0.11), roughness=0.65)
+PRIMER = material("tank_primer", (0.26, 0.29, 0.19), roughness=0.6)
+AVIONICS = material("avionics", (0.04, 0.042, 0.045), roughness=0.55)
+TUBE = material("tube", (0.56, 0.57, 0.59), metallic=1.0, roughness=0.3)
+LOOM = material("loom", (0.016, 0.016, 0.014), roughness=0.85)
+DIELECTRIC = material("antenna", (0.1, 0.104, 0.108), roughness=0.3)
+LIP = material("intake_lip", (0.36, 0.37, 0.38), metallic=0.8, roughness=0.35)
 
 
 def mesh_object(name, verts, faces, materials, smooth=True, mat_index=None, recalc=True):
@@ -172,6 +180,44 @@ def solidify(obj, thickness):
     mod.use_even_offset = True
 
 
+def box_mesh(x0, x1, y0, y1, z0, z1):
+    v = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    return v, [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
+
+
+def pipe_mesh(path, radius, segments=8, caps=True):
+    """A tube swept along path; radius is one value or one per path point. Frames are parallel-transported so the
+    tube never twists at a bend."""
+    path = [Vector(p) for p in path]
+    radii = radius if isinstance(radius, (list, tuple)) else [radius] * len(path)
+    pv, pf, n = [], [], None
+    for k, p in enumerate(path):
+        t = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized()
+        if n is None:
+            ref = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+            n = (ref - t * ref.dot(t)).normalized()
+        else:
+            n = (n - t * n.dot(t)).normalized()
+        b = t.cross(n)
+        pv += [tuple(p + radii[k] * (math.cos(a) * n + math.sin(a) * b))
+               for a in (2 * math.pi * q / segments for q in range(segments))]
+    for k in range(len(path) - 1):
+        for q in range(segments):
+            q1 = (q + 1) % segments
+            pf.append([k * segments + q, k * segments + q1, (k + 1) * segments + q1, (k + 1) * segments + q])
+    if caps:
+        pf += [list(reversed(range(segments))), list(range((len(path) - 1) * segments, len(path) * segments))]
+    return pv, pf
+
+
+body_detail = []   # fixed hardware exported as part of Body
+
+
+def detail(obj):
+    body_detail.append(obj)
+    return obj
+
+
 # ---- Body -----------------------------------------------------------------------------------------------
 def door_angles():
     """Ring angles where the door edges meet the mid-body flank at z = DOOR_TOP and -DOOR_BOTTOM."""
@@ -193,8 +239,8 @@ for key, angle in (("r_top", UP), ("r_bottom", 2 * math.pi - DOWN),
 def stations():
     ys = list(np.linspace(TAIL_Y, BAY[0], 34))
     ys += list(np.linspace(BAY[0], BAY[1], 130))[1:]
-    ys += list(np.linspace(BAY[1], 5.6, 34))[1:]
-    ys += [LENGTH - (LENGTH - 5.6) * (1 - u) ** 1.6 for u in np.linspace(0, 1, 46)[1:-1]][0:]
+    ys += list(np.linspace(BAY[1], LENGTH - 0.3, 34))[1:]
+    ys += [LENGTH - 0.3 * (1 - u) ** 1.6 for u in np.linspace(0, 1, 46)[1:-1]][0:]
     return ys
 
 
@@ -239,9 +285,15 @@ solidify(body, SKIN)
 # Doors: the skin patches cut out of the body, split at the chine into a clamshell pair. The upper panel hinges
 # on its top edge, the lower on its bottom edge, and each hangs from its own pivot whose local Z is the hinge axis.
 door_parts = []
+door_hinges, door_keys = {}, {}
 for side, top_key, bottom_key in ((1, "r_top", "r_bottom"), (-1, "l_top", "l_bottom")):
     for panel, hinge_j in (("Upper", DOOR_J[top_key]), ("Lower", DOOR_J[bottom_key])):
-        h0, h1 = Vector(rings[I0][hinge_j]), Vector(rings[I1][hinge_j])
+        # The hinge runs fore and aft through the edge's outermost point, so the curved panel only swings outward;
+        # a chord between the edge's end points sits inside mid-bay and would sweep the door into the fuselage.
+        edge = [rings[i][hinge_j] for i in range(I0, I1 + 1)]
+        hx = side * max(abs(p[0]) for p in edge)
+        hz = max(p[2] for p in edge) if panel == "Upper" else min(p[2] for p in edge)
+        h0, h1 = Vector((hx, YS[I0], hz)), Vector((hx, YS[I1], hz))
         z_axis = (h1 - h0).normalized()
         x_axis = (Vector((side, 0, 0)) - z_axis * side * z_axis.x).normalized()
         frame = Matrix((x_axis, z_axis.cross(x_axis), z_axis)).transposed().to_4x4()
@@ -266,6 +318,7 @@ for side, top_key, bottom_key in ((1, "r_top", "r_bottom"), (-1, "l_top", "l_bot
         seam = Vector(rings[(I0 + I1) // 2][0 if side > 0 else RING // 2])
         nudge = frame @ Matrix.Rotation(0.1, 4, "Z") @ to_local @ seam
         door_parts.append((door, 1 if side * (nudge.x - seam.x) > 0 else -1))
+        door_hinges[door.name], door_keys[door.name] = (h0, h1), sorted(index, key=index.get)
 
 # Bay liners: walls from each door edge in to the bay's inner wall, plus end walls.
 for side in (1, -1):
@@ -285,7 +338,7 @@ for side in (1, -1):
         arc = [len(lverts) + k for k in range(len(js))]
         lverts += [inset(rings[i][j]) for j in js]
         lfaces.append(arc + [base + 1, base + 2] if side > 0 else arc + [base + 2, base + 1])
-    mesh_object(f"Bay{'R' if side > 0 else 'L'}", lverts, lfaces, [DARK], smooth=False)
+    mesh_object(f"Bay{'R' if side > 0 else 'L'}", lverts, lfaces, [LINER], smooth=False)
 
 
 # ---- Lathed parts ----------------------------------------------------------------------------------------
@@ -313,11 +366,26 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
 lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (NOZZLE_RADIUS, 0.0),
                  (NOZZLE_RADIUS - 0.018, 0.0), (0.135, 0.2), (0.125, 0.42), (0.0, 0.42)], [NOZZLE], centre=(0, NOZZLE_Z))
 lathe("TailCone", [(0.0, 0.09), (0.03, 0.12), (0.07, 0.24), (0.075, 0.42)], [NOZZLE], centre=(0, NOZZLE_Z))
+# Liner ribs down the convergent section and four struts holding the tail cone.
+nv, nf = [], []
+for k in range(18):
+    a = 2 * math.pi * k / 18
+    path = [((NOZZLE_RADIUS - 0.02 - 0.285 * y) * math.cos(a), y, NOZZLE_Z + (NOZZLE_RADIUS - 0.02 - 0.285 * y)
+             * math.sin(a)) for y in (0.012, 0.19)]
+    pv_, pf_ = pipe_mesh(path, 0.004, segments=4)
+    nf += [[len(nv) + q for q in f] for f in pf_]
+    nv += pv_
+for k in range(4):
+    m = Matrix.Translation((0, 0, NOZZLE_Z)) @ Matrix.Rotation(math.pi / 4 + k * math.pi / 2, 4, "Y")
+    sv_, sf_ = box_mesh(0.06, 0.136, 0.28, 0.39, -0.006, 0.006)
+    nf += [[len(nv) + q for q in f] for f in sf_]
+    nv += [m @ Vector(v) for v in sv_]
+detail(mesh_object("NozzleLiner", nv, nf, [NOZZLE], smooth=False))
 
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 def intake():
-    lip_y, back_y, duct_y = 4.6, 3.5, 4.2
+    lip_y, back_y, duct_y = 4.05, 3.05, 3.65
     top = section(lip_y)[3] - section(lip_y)[2] + 0.035
     n = 2.6
     steps = 40
@@ -345,7 +413,7 @@ def intake():
         for k in range(ring_n):
             k1 = (k + 1) % ring_n
             iface.append([p * ring_n + k, p * ring_n + k1, (p + 1) * ring_n + k1, (p + 1) * ring_n + k])
-            imat.append(1 if p >= steps + 1 else 0)
+            imat.append(2 if p in (steps - 1, steps) else 1 if p >= steps + 1 else 0)
     iface.append(list(range((len(loops) - 1) * ring_n, len(loops) * ring_n)))
     imat.append(1)
     iface.append(list(reversed(range(ring_n))))
@@ -353,7 +421,22 @@ def intake():
     mouth = np.array([(x, z) for x, _, z in ring(lip_y, 0.86)])
     area = 0.5 * abs(np.dot(mouth[:, 0], np.roll(mouth[:, 1], 1)) - np.dot(mouth[:, 1], np.roll(mouth[:, 0], 1)))
     print(f"interloper: intake mouth {2 * mouth[:, 0].max():.3f} x {np.ptp(mouth[:, 1]):.3f} m, area {area:.4f} m2")
-    return mesh_object("ChinIntake", iv, iface, [PAINT, DARK], mat_index=imat)
+    # Engine face at the end of the duct: spinner and a ring of compressor blades.
+    face = ring(duct_y, 0.78)
+    mid = (max(v[2] for v in face) + min(v[2] for v in face)) / 2
+    tip = (max(v[2] for v in face) - min(v[2] for v in face)) / 2 - 0.006
+    y = duct_y + 0.012
+    detail(lathe("EngineSpinner", [(0.0, y + 0.075), (0.012, y + 0.068), (0.03, y + 0.04), (0.036, y + 0.012),
+                                   (0.036, y), (0.0, y)], [NOZZLE], segments=24, centre=(0, mid)))
+    bv, bf = [], []
+    blade_v, blade_f = box_mesh(0.03, tip, -0.0015, 0.0015, -0.013, 0.013)
+    for k in range(17):
+        m = (Matrix.Translation((0, y, mid)) @ Matrix.Rotation(2 * math.pi * k / 17, 4, "Y")
+             @ Matrix.Rotation(math.radians(35), 4, "X"))
+        bf += [[len(bv) + q for q in f] for f in blade_f]
+        bv += [m @ Vector(v) for v in blade_v]
+    detail(mesh_object("EngineBlades", bv, bf, [NOZZLE], smooth=False))
+    return mesh_object("ChinIntake", iv, iface, [PAINT, DARK, LIP], mat_index=imat)
 
 
 intake()
@@ -469,7 +552,9 @@ def shoe(name):
 rams = []
 for side in (1, -1):
     for y in RAM_Y:
-        barrel = tube("RamBarrel", 0.0, 0.07, 0.036, [RAM])
+        barrel = lathe("RamBarrel", [(0.0, 0.0), (0.05, 0.0), (0.05, 0.008), (0.036, 0.008), (0.036, 0.058),
+                                     (0.041, 0.058), (0.041, 0.075), (0.03, 0.075), (0.0, 0.075)], [RAM], segments=28,
+                       smooth=False)
         stages = [tube("RamStage", 0.0, 1.0, r, [CHROME]) for r in (0.026, 0.02, 0.014)]
         rams.append((side, y, barrel, stages, shoe("RamShoe")))
 
@@ -530,19 +615,203 @@ def set_ram(side, y, barrel, stages, shoe_obj, extension):
         SCYTHE_PITCH, 4, "X") @ (Matrix.Scale(-1, 4, (1, 0, 0)) if side < 0 else Matrix())
 
 
+# ---- Bay fill --------------------------------------------------------------------------------------------
+# Each bay carries a conformal fuel tank under its ceiling, an avionics rack on the inner wall between and ahead of
+# the pushers, a hydraulic accumulator and batteries on the floor, wall frames, looms and lines. All of it sits
+# inboard of the Scythe or above and below its fins; check_bay_fill() proves the push-out never meets it.
+BAY_YS = np.array(YS[I0:I1 + 1])
+
+
+def bay_edge(key, y):
+    """(x, z) of a door edge at station y, with x inset to the bay liner."""
+    j = DOOR_J[key]
+    x = np.interp(y, BAY_YS, [rings[i][j][0] for i in range(I0, I1 + 1)]) - SKIN
+    return float(x), float(np.interp(y, BAY_YS, [rings[i][j][2] for i in range(I0, I1 + 1)]))
+
+
+def ceiling(y):
+    return bay_edge("r_top", y)[1]
+
+
+def floor_z(y0, y1=None):
+    return max(bay_edge("r_bottom", y)[1] for y in np.linspace(y0, y0 if y1 is None else y1, 6))
+
+
+def merge(*meshes):
+    verts, faces = [], []
+    for mv, mf in meshes:
+        faces += [[k + len(verts) for k in f] for f in mf]
+        verts += [tuple(v) for v in mv]
+    return verts, faces
+
+
+def bay_part(name, mesh, mats, smooth=False):
+    for side in (1, -1):
+        verts, faces = mesh if side > 0 else mirrored(*mesh)
+        detail(mesh_object(f"{name}{'R' if side > 0 else 'L'}", verts, faces, mats, smooth=smooth))
+
+
+def rounded(points, r=0.02):
+    """The path with each inner corner cut back by r on both legs, so a pipe bends instead of pinching."""
+    pts = [Vector(p) for p in points]
+    out = [pts[0]]
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        out += [b + (a - b).normalized() * min(r, (a - b).length / 2), b + (c - b).normalized() * min(r, (c - b).length / 2)]
+    return out + [pts[-1]]
+
+
+def tank_mesh(y0, y1, x0, x1, bottom, ceiling_gap, scale=1.0, stations=None, segments=32, caps=True):
+    cx, half_w = (x0 + x1) / 2, (x1 - x0) / 2
+    ys = stations if stations is not None else [(y0 + y1) / 2 + (y1 - y0) / 2 * math.sin(p)
+                                                for p in np.linspace(-math.pi / 2, math.pi / 2, 43)[1:-1]]
+    tv, tf = [], []
+    for y in ys:
+        top = ceiling(y) - ceiling_gap
+        cz, half_h = (top + bottom) / 2, (top - bottom) / 2
+        u = abs(2 * (y - (y0 + y1) / 2) / (y1 - y0))
+        s = scale * (1 - min(u, 1.0) ** 6) ** (1 / 6)
+        for k in range(segments):
+            a = 2 * math.pi * k / segments
+            c, d = math.cos(a), math.sin(a)
+            z = cz + s * half_h * math.copysign(abs(d) ** 0.5, d)
+            tv.append((cx + s * half_w * math.copysign(abs(c) ** 0.5, c), y, min(z, ceiling(y) - 0.001)))
+    for k in range(len(ys) - 1):
+        for q in range(segments):
+            q1 = (q + 1) % segments
+            tf.append([k * segments + q, k * segments + q1, (k + 1) * segments + q1, (k + 1) * segments + q])
+    if caps:
+        for k, y in ((0, y0), (len(ys) - 1, y1)):
+            top = ceiling(y) - ceiling_gap
+            tv.append((cx, y, (top + bottom) / 2))
+            tf += [[len(tv) - 1, k * segments + (q + 1) % segments, k * segments + q] for q in range(segments)]
+    return tv, tf
+
+
+TANK = dict(y0=1.0, y1=3.64, x0=0.15, x1=0.33, bottom=0.215, ceiling_gap=0.008)
+FRAME_Y = (0.95, 1.3, 1.75, 2.15, 2.55, 2.95, 3.25, 3.6, 3.95, 4.3)
+STRAP_Y = (1.3, 1.75, 2.15, 2.55, 2.95, 3.25)
+bay_part("BayFuelTank", tank_mesh(**TANK), [PRIMER], smooth=True)
+bay_part("BayTankStraps", merge(*(tank_mesh(**TANK, scale=1.04, stations=(y - 0.014, y + 0.014), caps=False)
+                                  for y in STRAP_Y)), [NOZZLE])
+
+frames = []
+for y in FRAME_Y:
+    (xt, zt), (xb, zb) = bay_edge("r_top", y), bay_edge("r_bottom", y)
+    frames += [box_mesh(BAY_INNER_X, xt - 0.02, y - 0.011, y + 0.011, zt - 0.008, zt),
+               box_mesh(BAY_INNER_X, BAY_INNER_X + 0.01, y - 0.011, y + 0.011, zb, zt),
+               box_mesh(BAY_INNER_X, xb - 0.02, y - 0.011, y + 0.011, zb, zb + 0.008)]
+for y in RAM_Y:
+    z = SCYTHE_TAIL_Z
+    frames.append(box_mesh(BAY_INNER_X - 0.002, BAY_INNER_X + 0.005, y - 0.065, y + 0.065, z - 0.065, z + 0.065))
+bay_part("BayFrames", merge(*frames), [RAM])
+
+bolts = [box_mesh(BAY_INNER_X + 0.005, BAY_INNER_X + 0.011, y + dy - 0.006, y + dy + 0.006, SCYTHE_TAIL_Z + dz - 0.006,
+                  SCYTHE_TAIL_Z + dz + 0.006) for y in RAM_Y for dy in (-0.052, 0.052) for dz in (-0.052, 0.052)]
+
+# Line-replaceable units: (y start, width in y, depth out from the wall, stacked as two half-height units)
+RACK_Z = (-0.03, 0.095)
+LRUS = []
+for y, widths in ((1.66, (0.2, 0.15, 0.24, 0.12, 0.18, 0.22, 0.14, 0.2)), (3.47, (0.2, 0.26))):
+    for k, w in enumerate(widths):
+        LRUS.append((y, w, (0.05, 0.042, 0.05, 0.038, 0.046, 0.05, 0.042, 0.046)[k], k in (3, 6)))
+        y += w + 0.018
+rack, handles, plugs, looms = [], [], [], []
+for y0, y1 in ((1.645, 3.265), (3.455, 3.95)):
+    for z0, z1 in ((RACK_Z[0] - 0.012, RACK_Z[0]), (RACK_Z[1], RACK_Z[1] + 0.012)):
+        rack.append(box_mesh(BAY_INNER_X, BAY_INNER_X + 0.03, y0, y1, z0, z1))
+for y, w, depth, split in LRUS:
+    x0, x1 = BAY_INNER_X + 0.008, BAY_INNER_X + 0.008 + depth
+    tiers = ((RACK_Z[0], sum(RACK_Z) / 2 - 0.003), (sum(RACK_Z) / 2 + 0.003, RACK_Z[1])) if split else (RACK_Z,)
+    for z0, z1 in tiers:
+        rack += [box_mesh(x0, x1, y, y + w, z0 + 0.002, z1 - 0.002), box_mesh(x1, x1 + 0.004, y - 0.002, y + w + 0.002, z0, z1)]
+        zh = z1 - 0.018
+        handles.append(pipe_mesh(rounded([(x1 + 0.003, y + 0.03, zh), (x1 + 0.012, y + 0.03, zh),
+                                          (x1 + 0.012, y + w - 0.03, zh), (x1 + 0.003, y + w - 0.03, zh)], 0.006),
+                                 0.0028, segments=6))
+        for q in range(1 + int(w > 0.17)):
+            py = y + w * (q + 1) / (2 + int(w > 0.17))
+            plugs.append(pipe_mesh([(x1 + 0.003, py, z0 + 0.022), (x1 + 0.012, py, z0 + 0.022)], 0.009, segments=12))
+            plugs.append(pipe_mesh([(x1 + 0.012, py, z0 + 0.022), (x1 + 0.019, py, z0 + 0.022)], 0.006, segments=10))
+    looms.append(pipe_mesh(rounded([(BAY_INNER_X + 0.03, y + w / 2, RACK_Z[1] + 0.012), (BAY_INNER_X + 0.03, y + w / 2, RACK_Z[1] + 0.03),
+                                    (BAY_INNER_X + 0.012, y + w / 2, RACK_Z[1] + 0.05), (BAY_INNER_X + 0.012, y + w / 2, 0.255),
+                                    (BAY_INNER_X + 0.024, y + w / 2 - 0.03, 0.272)], 0.012), 0.0042, segments=6))
+
+loom_ys = np.linspace(0.93, 4.42, 60)
+loom_path = [(BAY_INNER_X + 0.024, y, min(0.272, ceiling(y) - 0.03)) for y in loom_ys]
+looms.append(pipe_mesh(loom_path, 0.01, segments=10))
+clamps = [box_mesh(BAY_INNER_X, BAY_INNER_X + 0.038, y - 0.007, y + 0.007, z - 0.013, z + 0.013)
+          for y in (0.95, *np.arange(1.2, 4.4, 0.26)) for z in [min(0.272, ceiling(y) - 0.03)]]
+
+# Floor: a hydraulic accumulator on two saddles feeding both pushers, a battery pair, a release unit aft and the
+# seeker and datalink electronics forward under the Scythe's nose.
+BOTTLE = (1.68, 2.24, 0.22, 0.034)
+by0, by1, bx, br = BOTTLE
+bz = floor_z(by0, by1) + 0.008 + br + 0.004
+bottle = lathe("_bottle", [(0.0, 0.0), (br * 0.55, 0.004), (br * 0.9, br * 0.45), (br, br), (br, by1 - by0 - br),
+                           (br * 0.9, by1 - by0 - br * 0.45), (br * 0.55, by1 - by0 - 0.004), (0.0, by1 - by0)], [NOZZLE],
+               segments=24, smooth=True)
+bottle_mesh = ([tuple(Matrix.Translation((bx, by0, bz)) @ v.co) for v in bottle.data.vertices],
+               [list(p.vertices) for p in bottle.data.polygons])
+bpy.data.objects.remove(bottle)
+bay_part("BayAccumulator", bottle_mesh, [NOZZLE], smooth=True)
+
+boxes = []
+for y0, y1, x0, x1, h in ((2.35, 2.6, 0.2, 0.33, 0.04), (2.7, 2.95, 0.2, 0.33, 0.04), (1.0, 1.4, 0.2, 0.3, 0.036),
+                          (3.98, 4.28, 0.15, 0.31, 0.08)):
+    z0 = floor_z(y0, y1) + 0.008
+    boxes += [box_mesh(x0, x1, y0, y1, z0, z0 + h - 0.006), box_mesh(x0 - 0.003, x1 + 0.003, y0 - 0.003, y1 + 0.003, z0 + h - 0.006, z0 + h)]
+for y in (by0 + 0.1, by1 - 0.1):
+    z0 = floor_z(y - 0.02, y + 0.02) + 0.008
+    boxes.append(box_mesh(bx - 0.04, bx + 0.04, y - 0.02, y + 0.02, z0, bz - br * 0.6))
+bay_part("BayBoxes", merge(*boxes, *rack), [AVIONICS])
+for y in (2.38, 2.56, 2.73, 2.91):
+    z0 = floor_z(y - 0.02, y + 0.02) + 0.048
+    plugs.append(pipe_mesh([(0.31, y, z0 - 0.001), (0.31, y, z0 + 0.008)], 0.008, segments=10))
+for y in (2.4, 2.92):
+    z0 = floor_z(y - 0.02, y + 0.02) + 0.048
+    looms.append(pipe_mesh(rounded([(0.31, y, z0 + 0.008), (0.31, y, z0 + 0.012), (0.18, y, z0 + 0.012),
+                                    (BAY_INNER_X + 0.012, y, z0 + 0.012), (BAY_INNER_X + 0.012, y, RACK_Z[0] - 0.012)], 0.015),
+                           0.0045, segments=6))
+bay_part("BayConnectors", merge(*plugs, *bolts), [NOZZLE])
+bay_part("BayLooms", merge(*looms), [LOOM], smooth=True)
+bay_part("BayClamps", merge(*clamps), [TUBE])
+
+lines = []
+for ram_y, toward, end_y in ((RAM_Y[0], 1, by0 + 0.03), (RAM_Y[1], -1, by1 - 0.03)):
+    for k, dx in enumerate((0.0, 0.018)):
+        rise_y = ram_y + toward * (0.072 + 0.016 * k)
+        fz = floor_z(min(rise_y, end_y), max(rise_y, end_y)) + 0.014
+        lines.append(pipe_mesh(rounded([(bx - 0.02 + dx, end_y, bz - br * 0.4), (bx - 0.02 + dx, end_y, fz),
+                                        (BAY_INNER_X + 0.04 + dx, end_y, fz), (BAY_INNER_X + 0.04 + dx, rise_y, fz),
+                                        (BAY_INNER_X + 0.012, rise_y, fz + 0.02), (BAY_INNER_X + 0.012, rise_y, SCYTHE_TAIL_Z - 0.02 + 0.02 * k),
+                                        (BAY_INNER_X + 0.045, rise_y, SCYTHE_TAIL_Z - 0.02 + 0.02 * k),
+                                        (BAY_INNER_X + 0.045, ram_y + toward * 0.034, SCYTHE_TAIL_Z - 0.02 + 0.02 * k)], 0.014),
+                               0.005, segments=8))
+fy = TANK["y1"] - 0.2
+lines.append(pipe_mesh(rounded([(0.2, fy, TANK["bottom"] + 0.006), (0.2, fy, TANK["bottom"] - 0.02),
+                                (BAY_INNER_X + 0.014, fy + 0.05, TANK["bottom"] - 0.02), (BAY_INNER_X + 0.014, fy + 0.05, 0.13),
+                                (BAY_INNER_X, fy + 0.05, 0.13)], 0.02), 0.007, segments=8))
+bay_part("BayLines", merge(*lines), [TUBE], smooth=True)
+
+
 # ---- Carriage: suspension lugs and a stand-in pylon --------------------------------------------------------
+# Each lug is a forged eye on a base pad, its hole across the body, its top where the rack hooks expect it.
 for y in LUG_Y:
     z = top_z(0, y)
-    lathe("Lug", [(0.0, -0.02), (0.035, -0.02), (0.035, 0.02), (0.0, 0.02)], [NOZZLE], segments=24,
-          smooth=False).matrix_world = Matrix.Translation((0, y, z + 0.012)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+    lathe("Lug", [(0.013, -0.01), (0.027, -0.01), (0.027, 0.01), (0.013, 0.01), (0.013, -0.01)], [NOZZLE],
+          segments=24, smooth=False).matrix_world = Matrix.Translation((0, y, z + 0.02)) @ Matrix.Rotation(
+        -math.pi / 2, 4, "Z")
+    base = mesh_object("LugBase", *box_mesh(-0.024, 0.024, y - 0.05, y + 0.05, z - 0.012, z + 0.008), [NOZZLE],
+                       smooth=False)
+    base.modifiers.new("round", "BEVEL").width = 0.004
 
 pylon_parts = []
 pv, pf = [], []
-py = np.linspace(1.85, 4.05, 40)
+py = np.linspace(1.46, 3.46, 40)
 for y in py:
-    u = (y - 2.95) / 1.1
+    u = (y - 2.46) / 1.0
     w = 0.075 * math.sqrt(max(1 - u ** 4, 0.0)) + 0.002
-    z0 = top_z(0, 2.93) + 0.04
+    z0 = top_z(0, 2.46) + 0.04
     pv += [(w * math.cos(a), y, z0 + 0.17 + 0.17 * math.copysign(abs(math.sin(a)) ** 0.5, math.sin(a)) * (1 if math.sin(a) > 0 else max(1 - u ** 6, 0.05)))
            for a in (2 * math.pi * k / 32 for k in range(32))]
 for k in range(len(py) - 1):
@@ -551,12 +820,73 @@ for k in range(len(py) - 1):
         pf.append([k * 32 + p, k * 32 + p1, (k + 1) * 32 + p1, (k + 1) * 32 + p])
 pf += [list(reversed(range(32))), list(range((len(py) - 1) * 32, len(py) * 32))]
 pylon_parts.append(mesh_object("PylonStandIn", pv, pf, [PYLON]))
-wz = top_z(0, 2.93) + 0.04 + 0.34
-wing_slab = mesh_object("AircraftWingStandIn", [(sx * 1.6, y, wz + dz) for sx in (-1, 1) for y in (1.7, 4.2) for dz in (0, 0.07)],
+wz = top_z(0, 2.46) + 0.04 + 0.34
+wing_slab = mesh_object("AircraftWingStandIn", [(sx * 1.6, y, wz + dz) for sx in (-1, 1) for y in (1.2, 3.7) for dz in (0, 0.07)],
                         [[0, 2, 6, 4], [1, 5, 7, 3], [0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6]], [PYLON], smooth=False)
 bevel = wing_slab.modifiers.new("round", "BEVEL")
 bevel.width, bevel.segments = 0.03, 3
 pylon_parts.append(wing_slab)
+
+
+# ---- Skin hardware ---------------------------------------------------------------------------------------
+def skin_pad(name, xc, yc, w, l, proud=0.003, mats=(RAM,), steps=4):
+    """A thin doubler plate that follows the top skin, its underside buried just below it."""
+    xs, ys = np.linspace(xc - w / 2, xc + w / 2, steps), np.linspace(yc - l / 2, yc + l / 2, steps)
+    pv = [(x, y, top_z(x, y) + dz) for dz in (proud, -0.004) for y in ys for x in xs]
+    g = lambda k, i, j: k * steps * steps + i * steps + j
+    pf = []
+    for i in range(steps - 1):
+        for j in range(steps - 1):
+            pf.append([g(0, i, j), g(0, i, j + 1), g(0, i + 1, j + 1), g(0, i + 1, j)])
+            pf.append([g(1, i, j), g(1, i + 1, j), g(1, i + 1, j + 1), g(1, i, j + 1)])
+    rim = [(0, j) for j in range(steps)] + [(i, steps - 1) for i in range(1, steps)]
+    rim += [(steps - 1, j) for j in range(steps - 2, -1, -1)] + [(i, 0) for i in range(steps - 2, 0, -1)]
+    for (i, j), (i1, j1) in zip(rim, rim[1:] + rim[:1]):
+        pf.append([g(0, i, j), g(1, i, j), g(1, i1, j1), g(0, i1, j1)])
+    return detail(mesh_object(name, pv, pf, list(mats), smooth=False))
+
+
+# Sway-brace pads where the rack's braces bear either side of each lug.
+for y in LUG_Y:
+    for side in (1, -1):
+        skin_pad("SwayBracePad", side * 0.2, y, 0.08, 0.1)
+
+# Datalink blade on the forward spine, lower than the lug eyes.
+DATALINK_Y = 3.95
+blade = [(DATALINK_Y + 0.07, -0.006), (DATALINK_Y - 0.06, -0.006), (DATALINK_Y - 0.075, 0.042),
+         (DATALINK_Y - 0.03, 0.042)]
+z0 = top_z(0, DATALINK_Y)
+pv = [(x, y, z0 + z) for x in (-0.004, 0.004) for y, z in blade]
+detail(mesh_object("DatalinkBlade", pv, [[0, 1, 2, 3], [7, 6, 5, 4]] + [[k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k]
+                                                                       for k in range(4)], [DIELECTRIC], smooth=False))
+
+# SARH rear reference antenna: an aft-looking dielectric blister on the spine ahead of the fins.
+ref_path = [(0, y, top_z(0, y) - 0.006) for y in np.linspace(1.12, 1.3, 7)]
+rv, rf = pipe_mesh(ref_path, [0.024, 0.026, 0.025, 0.022, 0.017, 0.01, 0.002], segments=16)
+centres = [p[2] for p in ref_path for _ in range(16)]
+detail(mesh_object("SarhReferenceAntenna", [(x, y, c + 0.6 * (z - c)) for (x, y, z), c in zip(rv, centres)], rf,
+                   [DIELECTRIC]))
+
+# Fin hinge fairings: a barrel along each fin's hinge line, wrapping the fin root as it folds.
+for side in (1, -1):
+    hinge = Vector((side * FIN_X, FIN_Y, top_z(FIN_X, FIN_Y) - 0.008))
+    axis = Vector((0, math.cos(FIN_PITCH), math.sin(FIN_PITCH)))
+    ts = np.linspace(fin_back - FIN_Y - 0.03, fin_front - FIN_Y + 0.04, 8)
+    radii = [0.006, 0.026, 0.032, 0.032, 0.032, 0.032, 0.026, 0.006]
+    fv2, ff2 = pipe_mesh([hinge + float(t) * axis for t in ts], radii, segments=20)
+    detail(mesh_object("FinHingeFairing", fv2, ff2, [PAINT]))
+
+# Door hinge knuckles ride on each door's hinge axis (its pivot's local Z), so they turn in place as it opens.
+for side, top_key, bottom_key in ((1, "r_top", "r_bottom"), (-1, "l_top", "l_bottom")):
+    for panel, hinge_j in (("Upper", DOOR_J[top_key]), ("Lower", DOOR_J[bottom_key])):
+        door = bpy.data.objects[f"BayDoor{'R' if side > 0 else 'L'}{panel}"]
+        h0, _ = door_hinges[door.name]
+        near = [YS[i] for i in range(I0, I1 + 1)
+                if math.hypot(abs(rings[i][hinge_j][0]) - abs(h0.x), rings[i][hinge_j][2] - h0.z) < 0.006]
+        for yc in map(float, np.linspace(near[0] + 0.12, near[-1] - 0.12, 4)):
+            kv, kf = pipe_mesh([(0, 0, yc - YS[I0] - 0.05), (0, 0, yc - YS[I0] + 0.05)], 0.011, segments=12)
+            knuckle = mesh_object(f"{door.name}Hinge", kv, kf, [NOZZLE])
+            knuckle.parent = door
 
 
 # ---- States ----------------------------------------------------------------------------------------------
@@ -570,8 +900,8 @@ def set_state(wings, fins, doors, rams_out, pylon):
         obj.matrix_world = (Matrix.Translation(hinge) @ Matrix.Rotation(FIN_PITCH, 4, "X")
                             @ Matrix.Rotation(side * (cant - math.pi / 2), 4, "Y"))
     for door, sign in door_parts:
-        door.matrix_basis = Matrix.Rotation(sign * DOOR_OPEN if doors else 0.0, 4, "Z")
-    ext = RAM_STROKE if rams_out else 0.0
+        door.matrix_basis = Matrix.Rotation(sign * DOOR_OPEN * doors, 4, "Z")
+    ext = RAM_STROKE * rams_out
     for side, y, barrel, stages, shoe_obj in rams:
         set_ram(side, y, barrel, stages, shoe_obj, ext)
     for side, obj in scythes.items():
@@ -581,12 +911,225 @@ def set_state(wings, fins, doors, rams_out, pylon):
         obj.hide_render = not pylon
 
 
+def world_points(objs):
+    """Evaluated vertices of objs in world space, their polygons for a BVH tree, and each polygon's object name."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    verts, polys, names = [], [], []
+    for obj in objs:
+        ev = obj.evaluated_get(deps)
+        mesh = ev.to_mesh()
+        polys += [[len(verts) + k for k in p.vertices] for p in mesh.polygons]
+        names += [obj.name] * len(mesh.polygons)
+        verts += [obj.matrix_world @ v.co for v in mesh.vertices]
+        ev.to_mesh_clear()
+    return verts, polys, names
+
+
+def check_bay_fill(margin=0.004):
+    """The fixed hardware must keep clear of every moving part: the doors through their swing, then the ram stages,
+    shoes and Scythes along the whole push-out."""
+    moving = [o for s in scythes.values() for o in (s, *s.children)]
+    moving += [o for _, _, _, stages, shoe_obj in rams for o in (*stages, shoe_obj)] + [d for d, _ in door_parts]
+    set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
+    bpy.context.view_layer.update()
+    fv, fp, fixed_names = world_points(body_detail)
+    fixed = BVHTree.FromPolygons(fv, fp)
+    for doors, push in [(k / 10, 0.0) for k in range(11)] + [(1.0, k / 31) for k in range(1, 32)]:
+        set_state(wings=True, fins=True, doors=doors, rams_out=push, pylon=False)
+        bpy.context.view_layer.update()
+        verts, polys, names = world_points(moving)
+        hits = {(fixed_names[i], names[j]) for i, j in fixed.overlap(BVHTree.FromPolygons(verts, polys))}
+        hits |= {(fixed_names[n[2]], "a vertex") for n in (fixed.find_nearest(v, margin) for v in verts) if n[0]}
+        assert not hits, f"bay hardware meets a moving part at doors {doors:.1f}, push-out {push:.2f}: {sorted(hits)}"
+
+
+check_bay_fill()
+
+
 # ---- Report the numbers the renders are judged on ----------------------------------------------------------
 mid = [v for v in rings[YS.index(min(YS, key=lambda y: abs(y - 3.0)))]]
 WIDTH = max(v[0] for v in mid) - min(v[0] for v in mid)
 HEIGHT = max(v[2] for v in mid) - min(v[2] for v in mid)
 RATIO = WIDTH / HEIGHT
 print(f"interloper: length {LENGTH:.2f} m, section {WIDTH:.3f} x {HEIGHT:.3f} m, ratio {RATIO:.2f}:1")
+
+
+# ---- Panel skin (renders only) ----------------------------------------------------------------------------
+# Panel lines, fasteners and the radome joint drawn into an image over the loft's own surface coordinates: station
+# y along it, and s round each ring by arc length, a quarter of the turn per quadrant so the spine sits at s = 0.25,
+# the belly at 0.75 and the chines at 0 and 0.5. Each skin vertex carries (cos 2 pi s, y, sin 2 pi s), which
+# interpolates smoothly across the seam and rides along with the doors as they open.
+def ring_s(ring):
+    p = np.array(ring)[:, [0, 2]]
+    seg = np.linalg.norm(np.roll(p, -1, axis=0) - p, axis=1)
+    s = np.zeros(RING)
+    for q in range(4):
+        js = range(q * RING // 4, (q + 1) * RING // 4)
+        cum = np.concatenate([[0], np.cumsum(seg[list(js)])])
+        s[list(js)] = 0.25 * q + 0.25 * cum[:-1] / cum[-1]
+    return s
+
+
+RING_S = [ring_s(r) for r in rings]
+
+
+def skin_attribute(obj, coords):
+    flat = [c for y, s in coords for c in (math.cos(2 * math.pi * s), y, math.sin(2 * math.pi * s))]
+    obj.data.attributes.new("skin", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", flat)
+
+
+body_coords = [(YS[i], RING_S[i][j]) for i in range(len(YS)) for j in range(RING)]
+body_coords += [(LENGTH, 0.25)] + [(TAIL_Y, RING_S[0][j]) for j in range(RING)] * 2
+assert len(body_coords) == len(body.data.vertices)
+skin_attribute(body, body_coords)
+for door, _ in door_parts:
+    skin_attribute(door, [(YS[i], RING_S[i][j]) for i, j in door_keys[door.name]])
+
+W, H = 4096, 2048
+grooves, rivets, tint = (np.zeros((H, W), np.float32) for _ in range(3))
+tint += 0.5
+mid_ring = np.array(rings[YS.index(min(YS, key=lambda y: abs(y - 3.0)))])[:, [0, 2]]
+quarter = [np.linalg.norm(np.diff(mid_ring[q * RING // 4:(q + 1) * RING // 4 + 1], axis=0), axis=1).sum() for q in range(3)]
+top_m, bottom_m = 4 * quarter[0], 4 * quarter[2]   # metres of skin per unit s on the upper and lower halves
+px_u = lambda y: y / LENGTH * W
+px_v = lambda s: s * H
+RIVET = np.array([[0.2, 0.6, 0.2], [0.6, 1, 0.6], [0.2, 0.6, 0.2]], np.float32)
+
+
+def ds(m, s):
+    return m / (top_m if (s % 1) < 0.5 else bottom_m)
+
+
+def rivet(y, s):
+    u, v = int(round(px_u(y))), int(round(px_v(s % 1))) % H
+    rows = [(v + k) % H for k in (-1, 0, 1)]
+    rivets[rows, u - 1:u + 2] = np.maximum(rivets[rows, u - 1:u + 2], RIVET)
+
+
+def joint(y, s0=0.0, s1=1.0, pitch=0.035):
+    u = int(round(px_u(y)))
+    rows = np.arange(int(px_v(s0)), int(px_v(s1))) % H
+    grooves[rows, u - 1:u + 2] = 1
+    s = s0
+    while s < s1:
+        for off in (-0.012, 0.012):
+            rivet(y + off, s)
+        s += ds(pitch, s)
+
+
+def seam(s, y0, y1, pitch=0.035, row=0.012):
+    v = int(round(px_v(s % 1))) % H
+    grooves[[(v - 1) % H, v, (v + 1) % H], int(px_u(y0)):int(px_u(y1))] = 1
+    for y in np.arange(y0 + row, y1 - row / 2, pitch):
+        for sign in (-1, 1):
+            rivet(y, s + sign * ds(row, s))
+
+
+def access(y0, y1, s0, s1, shade):
+    for y in (y0, y1):
+        joint(y, s0, s1)
+    for s in (s0, s1):
+        seam(s, y0, y1)
+    u0, u1, v0, v1 = int(px_u(y0)) + 2, int(px_u(y1)) - 1, int(px_v(s0)) + 2, int(px_v(s1)) - 1
+    tint[v0:v1, u0:u1] = shade
+
+
+def mirror(s0, s1):
+    return (0.5 - s1) % 1, (0.5 - s0) % 1
+
+
+for y in (0.5, BAY[0], BAY[1], 4.72):   # tail cone, bay section ends, radome joint
+    joint(y)
+SPINE = ds(0.13, 0.25)
+for k, (y0, y1) in enumerate([(0.9, 1.08), (1.36, 1.98), (2.16, 2.76), (2.92, 3.5), (3.58, 3.86), (4.06, 4.52)]):
+    access(y0, y1, 0.25 - SPINE, 0.25 + SPINE, 0.47 + 0.02 * (k % 3))
+door_top = np.interp(YS[I0:I1 + 1], YS[I0:I1 + 1], [RING_S[i][DOOR_J["r_top"]] for i in range(I0, I1 + 1)])
+door_bottom = [RING_S[i][DOOR_J["r_bottom"]] for i in range(I0, I1 + 1)]
+s_top, s_bottom = float(min(door_top)), float(max(door_bottom))
+for y0, y1 in ((1.0, 2.0), (2.2, 3.3), (3.5, 4.3)):
+    for lo, hi in ((s_top + ds(0.03, 0.2), 0.25 - SPINE - ds(0.02, 0.2)), (s_bottom + ds(0.03, 0.9), 1 - ds(0.03, 0.9))):
+        if hi - lo > ds(0.06, lo):
+            for a, b in ((lo, hi), mirror(lo, hi)):
+                access(y0, y1, a, b, 0.53)
+BELLY = ds(0.14, 0.75)
+for y0, y1 in ((1.0, 2.3), (2.9, 4.1)):
+    access(y0, y1, 0.75 - BELLY, 0.75 + BELLY, 0.46)
+for q in range(4):
+    access(0.56, 0.82, q * 0.25 + ds(0.05, q * 0.25 + 0.1), (q + 1) * 0.25 - ds(0.05, q * 0.25 + 0.1), 0.52)
+# Door fastener rows: just inside the hinge and keyed edges and the chine seam.
+for i in range(I0 + 2, I1 - 1, 2):
+    y = YS[i]
+    for s in (RING_S[i][DOOR_J["r_top"]] - ds(0.014, 0.1), ds(0.014, 0.1), 1 - ds(0.014, 0.9),
+              RING_S[i][DOOR_J["r_bottom"]] + ds(0.014, 0.9)):
+        rivet(y, s)
+        rivet(y, 0.5 - s)
+# Fuel filler cap beside the spine.
+cap_u, cap_v = px_u(2.46), px_v(0.25 + SPINE + ds(0.07, 0.2))
+yy, xx = np.mgrid[0:H, 0:W]
+ring_px = np.abs(np.hypot((xx - cap_u) * (LENGTH / W), (yy - cap_v) * (top_m / H)) - 0.035) < 0.002
+grooves[ring_px] = 1
+del yy, xx
+
+
+def soften(a):
+    return (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
+
+
+pixels = np.stack([soften(grooves), soften(rivets), tint, np.ones_like(tint)], axis=-1)
+skin_image = bpy.data.images.new("skin_panels", W, H, alpha=False)
+skin_image.colorspace_settings.name = "Non-Color"   # set before the pixels: it regenerates the buffer
+skin_image.pixels.foreach_set(np.clip(pixels, 0, 1).astype(np.float32).ravel())
+skin_image.filepath_raw = os.path.join(OUT, "skin_panels.png")
+skin_image.file_format = "PNG"
+skin_image.save()
+skin_image.source = "FILE"
+skin_image.pack()
+del pixels, grooves, rivets, tint
+
+PANELS = material("paint_panels", (0.2, 0.215, 0.235), roughness=0.42)
+skin_nodes, skin_links = PANELS.node_tree.nodes, PANELS.node_tree.links
+
+
+def node_op(kind, a, b=None, vector=False):
+    n = skin_nodes.new("ShaderNodeVectorMath" if vector else "ShaderNodeMath")
+    n.operation = kind
+    for k, v in enumerate((a, b)):
+        if v is None:
+            continue
+        if isinstance(v, bpy.types.NodeSocket):
+            skin_links.new(v, n.inputs[3 if vector and kind == "SCALE" and k == 1 else k])
+        else:
+            n.inputs[3 if vector and kind == "SCALE" and k == 1 else k].default_value = v
+    return n.outputs["Vector" if vector else "Value"]
+
+
+skin_attr = skin_nodes.new("ShaderNodeAttribute")
+skin_attr.attribute_name = "skin"
+skin_xyz = skin_nodes.new("ShaderNodeSeparateXYZ")
+skin_links.new(skin_attr.outputs["Vector"], skin_xyz.inputs[0])
+skin_uv = skin_nodes.new("ShaderNodeCombineXYZ")
+skin_links.new(node_op("DIVIDE", skin_xyz.outputs["Y"], LENGTH), skin_uv.inputs[0])
+skin_links.new(node_op("FRACT", node_op("ADD", node_op("DIVIDE", node_op("ARCTAN2", skin_xyz.outputs["Z"], skin_xyz.outputs["X"]), 2 * math.pi), 1.0)),
+          skin_uv.inputs[1])
+skin_tex = skin_nodes.new("ShaderNodeTexImage")
+skin_tex.image, skin_tex.interpolation = skin_image, "Linear"
+skin_links.new(skin_uv.outputs[0], skin_tex.inputs["Vector"])
+skin_rgb = skin_nodes.new("ShaderNodeSeparateColor")
+skin_links.new(skin_tex.outputs["Color"], skin_rgb.inputs[0])
+groove, fastener, shade = skin_rgb.outputs
+radome = node_op("GREATER_THAN", skin_xyz.outputs["Y"], 4.72)
+paint_rgb = node_op("ADD", node_op("SCALE", (0.04, 0.012, -0.03), radome, vector=True), (0.2, 0.215, 0.235), vector=True)
+lightness = node_op("ADD", node_op("ADD", node_op("MULTIPLY", groove, -0.7), node_op("MULTIPLY", shade, 0.6)), node_op("MULTIPLY", fastener, 0.2))
+bsdf = skin_nodes["Principled BSDF"]
+skin_links.new(node_op("SCALE", paint_rgb, node_op("ADD", lightness, 0.7), vector=True), bsdf.inputs["Base Color"])
+skin_links.new(node_op("ADD", node_op("MULTIPLY", groove, 0.2), node_op("SUBTRACT", 0.42, node_op("MULTIPLY", radome, 0.08))), bsdf.inputs["Roughness"])
+skin_bump = skin_nodes.new("ShaderNodeBump")
+skin_bump.inputs["Strength"].default_value = 1.0
+skin_bump.inputs["Distance"].default_value = 0.0015
+skin_links.new(node_op("SUBTRACT", node_op("MULTIPLY", fastener, 0.5), groove), skin_bump.inputs["Height"])
+skin_links.new(skin_bump.outputs["Normal"], bsdf.inputs["Normal"])
+for obj in [body] + [door for door, _ in door_parts]:
+    obj.data.materials[0] = PANELS
 
 
 # ---- Renders ---------------------------------------------------------------------------------------------
@@ -642,16 +1185,29 @@ def backdrop(color, strength):
 
 backdrop((0.42, 0.5, 0.6), 0.9)
 set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
-look("cam_flight", (-5.5, 10.3, -7.8), (0, 2.9, -0.1))
+look("cam_flight", (-5.5, 9.8, -7.8), (0, 2.4, -0.1))
 shoot("1-flight-three-quarter", (1920, 1080))
 
 set_state(wings=True, fins=True, doors=True, rams_out=True, pylon=False)
-look("cam_release", (-7.4, 7.6, 1.2), (-0.3, 2.85, 0.0))
+look("cam_release", (-7.4, 7.1, 1.2), (-0.3, 2.35, 0.0))
 shoot("2-release", (1920, 1080))
 
 set_state(wings=False, fins=False, doors=False, rams_out=False, pylon=True)
-look("cam_pylon", (6.4, 9.6, -1.7), (0, 2.85, 0.15))
+look("cam_pylon", (6.4, 9.1, -1.7), (0, 2.35, 0.15))
 shoot("3-stowed-on-pylon", (1920, 1080))
+
+set_state(wings=True, fins=True, doors=True, rams_out=False, pylon=False)
+look("cam_bay", (-1.9, 3.3, 0.42), (-0.24, 2.45, 0.02), lens=28)
+shoot("5-bay-loaded", (1920, 1080))
+for obj in (o for s in scythes.values() for o in (s, *s.children)):
+    obj.hide_render = True
+shoot("6-bay-empty", (1920, 1080))
+for obj in (o for s in scythes.values() for o in (s, *s.children)):
+    obj.hide_render = False
+
+set_state(wings=False, fins=True, doors=False, rams_out=False, pylon=False)
+look("cam_top", (1.7, 4.9, 1.6), (0.0, 2.7, 0.25), lens=35)
+shoot("7-top-close-up", (1920, 1080))
 
 
 # ---- Orthographic sheet ------------------------------------------------------------------------------------
@@ -701,15 +1257,15 @@ text("side", f"length {LENGTH:.2f} m", (1.6, LENGTH / 2, z_lo - 0.78), size=0.17
 set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
 bpy.context.view_layer.update()
 SPAN = 2 * max((wing_r.matrix_world @ Vector(c)).x for c in wing_r.bound_box)
-dimension("top", (-SPAN / 2, 1.6, 2.0), (SPAN / 2, 1.6, 2.0), (0, 0.06, 0))
-text("top", f"span {SPAN:.2f} m, wings out", (-SPAN / 2 - 0.22, 1.6, 2.0), size=0.17)
+dimension("top", (-SPAN / 2, 1.1, 2.0), (SPAN / 2, 1.1, 2.0), (0, 0.06, 0))
+text("top", f"span {SPAN:.2f} m, wings out", (-SPAN / 2 - 0.22, 1.1, 2.0), size=0.17)
 
 backdrop((1.0, 1.0, 1.0), 1.0)
 scene.view_settings.view_transform = "Standard"
 set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
 views = []
-for name, loc, scale, res in (("side", (25, 3.0, -0.25), 7.0, (1800, 900)),
-                              ("top", (0, 3.0, 25), 7.0, (1800, 900)),
+for name, loc, scale, res in (("side", (25, 2.5, -0.25), 7.0, (1800, 900)),
+                              ("top", (0, 2.5, 25), 7.0, (1800, 1350)),
                               ("front", (0, LENGTH + 20, 0.2), 3.5, (900, 900))):
     for view, obj in annotations:
         obj.hide_render = view != name
@@ -719,17 +1275,17 @@ for _, obj in annotations:
     obj.hide_render = True
 
 w = 1800 * SCALE // 100
-h = 900 * SCALE // 100
-sheet = np.ones((3 * h, w, 4), dtype=np.float32)
-for row, path in enumerate(views):
-    img = bpy.data.images.load(path)
+images = [bpy.data.images.load(path) for path in views]
+sheet = np.ones((sum(img.size[1] for img in images), w, 4), dtype=np.float32)
+row_top = sheet.shape[0]
+for img, path in zip(images, views):
     iw, ih = img.size
-    px = np.array(img.pixels[:], dtype=np.float32).reshape(ih, iw, 4)
+    row_top -= ih
     x0 = (w - iw) // 2
-    sheet[(2 - row) * h:(2 - row) * h + ih, x0:x0 + iw] = px
+    sheet[row_top:row_top + ih, x0:x0 + iw] = np.array(img.pixels[:], dtype=np.float32).reshape(ih, iw, 4)
     bpy.data.images.remove(img)
     os.remove(path)
-out = bpy.data.images.new("ortho", w, 3 * h, alpha=True)
+out = bpy.data.images.new("ortho", w, sheet.shape[0], alpha=True)
 out.pixels[:] = sheet.ravel()
 out.filepath_raw = os.path.join(OUT, "4-ortho-sheet.png")
 out.file_format = "PNG"
