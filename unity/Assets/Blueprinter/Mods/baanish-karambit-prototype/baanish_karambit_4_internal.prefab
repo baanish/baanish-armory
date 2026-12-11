@@ -275,7 +275,7 @@ MonoBehaviour:
   attachedUnit: {fileID: 0}
   info: {fileID: 11400000, guid: 5076ae611090c3046bd2df3e9b360fb6, type: 2}
   ammo: 0
-  priority: 0
+  priority: 20
   Rearmable: 1
   RequestRearmLevel: 0.5
   Safety: 0
@@ -532,7 +532,7 @@ MonoBehaviour:
   attachedUnit: {fileID: 0}
   info: {fileID: 11400000, guid: 5076ae611090c3046bd2df3e9b360fb6, type: 2}
   ammo: 0
-  priority: 0
+  priority: 20
   Rearmable: 1
   RequestRearmLevel: 0.5
   Safety: 0
@@ -789,7 +789,7 @@ MonoBehaviour:
   attachedUnit: {fileID: 0}
   info: {fileID: 11400000, guid: 5076ae611090c3046bd2df3e9b360fb6, type: 2}
   ammo: 0
-  priority: 10
+  priority: 30
   Rearmable: 1
   RequestRearmLevel: 0.5
   Safety: 0
@@ -1046,7 +1046,7 @@ MonoBehaviour:
   attachedUnit: {fileID: 0}
   info: {fileID: 11400000, guid: 5076ae611090c3046bd2df3e9b360fb6, type: 2}
   ammo: 0
-  priority: 10
+  priority: 30
   Rearmable: 1
   RequestRearmLevel: 0.5
   Safety: 0
