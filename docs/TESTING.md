@@ -117,8 +117,8 @@ Latest result. A SAH-46 Chicane at 500 m above ground fired one Lance at a time 
 | 4 km | 4,013 m | Locked at launch, hit the ground 66 m short. Tank lived | Observed |
 | 6 km | 5,972 m | Locked at launch, hit after 5.58 s. Tank killed | Observed |
 | 8 km | 7,969 m | Locked at launch, hit after 6.8 s. Tank killed | Observed |
-| 10 km | not recorded | Flown by hand. Hit the tank | Observed |
-| 12 km | not recorded | Flown by hand. Hit the tank | Observed |
+| 10 km | not recorded | Flown by hand, hit. Tank killed | Observed |
+| 12 km | not recorded | Flown by hand, hit. Tank killed | Observed |
 
 No Lance self-destructed. The cause of the ground hits at 1 and 4 km is not known. The 4 km tank sits lower than its neighbours. The full range mission was then flown by hand, with every tank revealed at the start, and the Lance's behaviour was accepted. That flight recorded the hits at 10 and 12 km and no other per-range results.
 
