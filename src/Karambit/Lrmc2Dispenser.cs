@@ -61,6 +61,7 @@ internal static class Lrmc2Dispenser
         await UniTask.WaitForSeconds(1);
         if (!cancel.IsCancellationRequested && !carrier.disabled && carrier.IsServer)
         {
+            carrier.SetTarget(null);
             carrier.Networkdisabled = true;
             Object.Destroy(carrier.gameObject, 5f);
         }

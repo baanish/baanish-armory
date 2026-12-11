@@ -1,3 +1,5 @@
+using System;
+
 namespace Baanish.Karambit;
 
 internal enum Lrmc2GuidanceSource
@@ -15,7 +17,8 @@ internal static class Lrmc2Policy
     // An ambush weapon: the target's missile warning stays silent until the carrier is inside 15 statute miles.
     public const float WarningRange = 24140.16f;
 
-    // The Scythes leave inside 5 statute miles of a hostile within 60 degrees of the nose, where they cannot be outrun.
+    // Without an accurately tracked live target, the Scythes leave inside 5 statute miles of a hostile within 60 degrees of
+    // the nose, where they cannot be outrun. A tracked target keeps the stock release, which ignores where it is off the nose.
     public const float ReleaseRange = 8046.72f;
     public const float ReleaseConeDegrees = 60f;
 
@@ -35,6 +38,19 @@ internal static class Lrmc2Policy
         radarTrack ? Lrmc2GuidanceSource.Radar : datalinkTrack ? Lrmc2GuidanceSource.Datalink : Lrmc2GuidanceSource.DeadReckoning;
 
     public static bool WarningAllowed(float distance) => distance <= WarningRange;
+
+    // The stock SARH radar horizon: a source and target see each other while the distance between them is inside the sum of
+    // their horizon distances on a 6,371 km Earth.
+    public static bool WithinRadarHorizon(float sourceAltitude, float targetAltitude, float distance) =>
+        (float)Math.Sqrt(12742000f * sourceAltitude) + (float)Math.Sqrt(12742000f * targetAltitude) > distance;
+
+    // The stock SARH jam decay per tick, which runs on whatever source the carrier guides on so a jam it shrugs off on the
+    // datalink no longer blinds the radar once it is back in view.
+    public static float JamAfterDecay(float jam, float tolerance, float deltaTime)
+    {
+        float decayed = jam - Math.Max(jam, 0.2f) * Math.Max(tolerance, 0.1f) * deltaTime;
+        return decayed < 0f ? 0f : decayed > 1f ? 1f : decayed;
+    }
 
     public static bool InZone(float distance, float offNoseDegrees, float range, float coneDegrees) =>
         distance <= range && offNoseDegrees <= coneDegrees;
