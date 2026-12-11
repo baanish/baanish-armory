@@ -51,12 +51,12 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - KR-67 Ifrit: 28 rounds max (12 internal across 6-round bay mounts, up to 16 external on 2- or 4-round racks across four wing pylons).
 - **Cost:** $500,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
 - **Mass and signature:** 62.98 kg launch mass (43.75 kg dry). Internal mounts add 0 drag and 0 RCS. External racks add drag 0.175/0.06 (x2), 0.35/0.12 (x4), or 0.525/0.18 (x6) loaded/empty, and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
-- **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 4.88 kN for 6 s. Thrust cuts off at Mach 2.5, but launch speed or dives can still take the missile above that speed. The 12 nautical mile launch envelope is nominal, not a guaranteed interception range.
+- **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 3.25 kN for 6 s. A low-altitude shot from a subsonic launcher peaks near Mach 2.5. Faster or higher launches go faster. The 12 nautical mile launch envelope is nominal, not a guaranteed interception range.
 - **Seeker and guidance:** The radar prefers the designated track and can fall back to another aircraft or missile near the last cue. Shots do not share target assignments and can lock onto the same fallback target. Karambit flies low against sea-skimming cruise missiles when terrain allows. It leads aircraft, anti-air and ballistic missiles, and climbing or higher targets. The prefab has a proximity fuse, blast yield 8, and pierce damage 400.
 
 ## Compatibility and known limits
 
-All three weapons are experimental. Multiplayer is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker, Mach 2.5 cutoff, and nose-down launch.
+All three weapons are experimental. Multiplayer is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch.
 
 ## Development and licensing
 

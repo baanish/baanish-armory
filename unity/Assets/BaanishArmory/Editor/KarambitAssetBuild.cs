@@ -18,7 +18,7 @@ namespace BaanishArmory.Editor
         private const string WeaponName = "SAAM-18 Karambit";
         private const string Description = "Small active-radar interceptor for airborne targets. Prototype nominal envelope: 12 nautical miles. Requires the Karambit guidance plugin.";
         private const float Mass = 62.97749f, Cost = 0.5f, MaxRange = 22224f;
-        private const float BoosterThrust = 8772.262f, SustainerThrust = 4879.1055f;
+        private const float BoosterThrust = 8772.262f, SustainerThrust = 3252.737f;
         private const float BoosterFuelMass = 8.772262f, SustainerFuelMass = 10.455226f;
         private const float TurnRate = 10f, ManeuverGLimit = 15f;
         private const float LaunchPitchDegrees = 5f;
@@ -158,8 +158,6 @@ namespace BaanishArmory.Editor
                         Set(so, "motors.Array.data[0].burnTime", 2f);
                         Set(so, "motors.Array.data[1].thrust", SustainerThrust);
                         Set(so, "motors.Array.data[1].burnTime", 6f);
-                        Set(so, "motors.Array.data[0].topSpeed", 850f);
-                        Set(so, "motors.Array.data[1].topSpeed", 850f);
                         Set(so, "motors.Array.data[0].fuelMass", BoosterFuelMass);
                         Set(so, "motors.Array.data[1].fuelMass", SustainerFuelMass);
                         Set(so, "finArea", .15f);
@@ -236,10 +234,10 @@ namespace BaanishArmory.Editor
                 File.Copy(manifestPath, Path.Combine(output, "patch_manifest.json"));
                 File.WriteAllText(Path.Combine(output, "asset-validation.txt"),
                     "SAAM-18 Karambit: reference-shaped 1.814801 m missile, 120 mm body, long strakes and compact tail fins.\n" +
-                    "62.97749 kg wet, 43.75 kg dry; motors 8772.262 N/2 s and 4879.1055 N/6 s.\n" +
-                    "Fuel 8.772262 kg booster and 10.455226 kg sustainer; stock exhaust speeds 2000/2800 m/s.\n" +
-                    "Ideal stage delta-v 300 and 600 m/s; total 900 m/s.\n" +
-                    "Stock aerodynamic curves; native motor cutoff at Mach 2.5 through runtime guidance.\n" +
+                    "62.97749 kg wet, 43.75 kg dry; motors 8772.262 N/2 s and 3252.737 N/6 s.\n" +
+                    "Fuel 8.772262 kg booster and 10.455226 kg sustainer; exhaust speeds 2000/1866.667 m/s.\n" +
+                    "Ideal stage delta-v 300 and 400 m/s; total 700 m/s.\n" +
+                    "Stock aerodynamic curves; no motor speed cutoff.\n" +
                     "Fin .15; turn 10; g 15; blast 8; price .5 million; nominal range 22224 m.\n" +
                     "Revoker 20; Vortex 20; Ifrit 28. Internal drag/RCS zero.\n" +
                     "Every physical seat matches ammo and uses the authored missile info.\n" +
@@ -601,7 +599,6 @@ namespace BaanishArmory.Editor
                 ("mass", Mass), ("finArea", .15f), ("maxTurnRate", TurnRate), ("gLimit", ManeuverGLimit), ("blastYield", 8f),
                 ("motors.Array.data[0].thrust", BoosterThrust), ("motors.Array.data[0].burnTime", 2f),
                 ("motors.Array.data[1].thrust", SustainerThrust), ("motors.Array.data[1].burnTime", 6f),
-                ("motors.Array.data[0].topSpeed", 850f), ("motors.Array.data[1].topSpeed", 850f),
                 ("motors.Array.data[0].fuelMass", BoosterFuelMass), ("motors.Array.data[1].fuelMass", SustainerFuelMass),
             }) RequireFloat(so, value.Item1, value.Item2);
             var stockMissile = Components(Load<GameObject>(Stock("GameObject/AAM2_PLACEHOLDER.prefab"))).Single(c => c.GetType().FullName == "Missile");
@@ -609,17 +606,17 @@ namespace BaanishArmory.Editor
             var authoredDrag = so.FindProperty("dragCurve").animationCurveValue.keys;
             if (!authoredDrag.SequenceEqual(stockDrag))
                 throw new InvalidDataException("Karambit must retain the stock aerodynamic drag curve.");
-            // Allocate 300/600 m/s at Scythe's exhaust speeds while retaining 43.75 kg of dry hardware.
+            // Allocate 300/400 m/s while retaining 43.75 kg of dry hardware; 400 m/s peaks a low subsonic launch near Mach 2.5.
             double DeltaV(double thrust, double seconds, double fuelMass, double wetMass) =>
                 thrust * seconds / fuelMass * Math.Log(wetMass / (wetMass - fuelMass));
             var boosterDeltaV = DeltaV(BoosterThrust, 2, BoosterFuelMass, Mass);
             var sustainerDeltaV = DeltaV(SustainerThrust, 6, SustainerFuelMass, (double)Mass - BoosterFuelMass);
-            if (Math.Abs(boosterDeltaV - 300) > .0001 || Math.Abs(sustainerDeltaV - 600) > .0001 ||
-                Math.Abs(boosterDeltaV + sustainerDeltaV - 900) > .0001 ||
+            if (Math.Abs(boosterDeltaV - 300) > .0001 || Math.Abs(sustainerDeltaV - 400) > .0001 ||
+                Math.Abs(boosterDeltaV + sustainerDeltaV - 700) > .0001 ||
                 Math.Abs((double)Mass - BoosterFuelMass - SustainerFuelMass - 43.75) > .0001 ||
                 Math.Abs((double)BoosterThrust * 2 / BoosterFuelMass - 2000) > .0001 ||
-                Math.Abs((double)SustainerThrust * 6 / SustainerFuelMass - 2800) > .0001)
-                throw new InvalidDataException("Motor balance must retain 43.75 kg dry mass and stock 2000/2800 m/s exhaust speeds for 300/600 m/s ideal delta-v.");
+                Math.Abs((double)SustainerThrust * 6 / SustainerFuelMass - 1866.667) > .001)
+                throw new InvalidDataException("Motor balance must retain 43.75 kg dry mass and 2000/1866.667 m/s exhaust speeds for 300/400 m/s ideal delta-v.");
             var seeker = new SerializedObject(Components(missile.gameObject).Single(c => c.GetType().FullName == "ARHSeeker"));
             RequireFloat(seeker, "loftAmount", 0);
             RequireFloat(seeker, "jamTolerance", .6f);

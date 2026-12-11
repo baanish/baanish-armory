@@ -11,11 +11,6 @@ void Equal<T>(T expected, T actual, string name)
     }
 }
 
-Equal(2.5f, KarambitPolicy.CruiseMach, "motor acceleration deliberately stops at Mach 2.5");
-Equal(850f, KarambitPolicy.MotorSpeedLimit(340f), "sea-level motor speed limit");
-Equal(842.38f, KarambitPolicy.MotorSpeedLimit(336.952f), "2000 ft atmospheric sound speed changes the motor cutoff");
-Equal(725f, KarambitPolicy.MotorSpeedLimit(290f), "cold-altitude motor speed limit");
-
 Equal(304.8f, KarambitPolicy.GroundProfileMaximumAgl, "1000 ft AGL ground boundary is exactly 304.8 m");
 Equal(GuidanceProfile.Ground, KarambitPolicy.SelectProfile(false, false, false, 0f, 0f, 350f), "sea-level ground profile");
 Equal(GuidanceProfile.Ground, KarambitPolicy.SelectProfile(false, false, false, 304.799f, 0f, 350f), "missile below 1000 ft AGL remains ground");

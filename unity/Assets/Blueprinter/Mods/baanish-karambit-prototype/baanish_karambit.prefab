@@ -9784,7 +9784,7 @@ MonoBehaviour:
     thrust: 8772.262
     burnTime: 2
     fuelMass: 8.772262
-    topSpeed: 850
+    topSpeed: 299792450
     IR_intensity: 1
     particleSystems:
     - {fileID: 198621510681728303}
@@ -9800,10 +9800,10 @@ MonoBehaviour:
   - activated: 0
     delayTimer: 0
     thrustVectoring: 0
-    thrust: 4879.1055
+    thrust: 3252.737
     burnTime: 6
     fuelMass: 10.455226
-    topSpeed: 850
+    topSpeed: 299792450
     IR_intensity: 1
     particleSystems:
     - {fileID: 198017697238300914}
