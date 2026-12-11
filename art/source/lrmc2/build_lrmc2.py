@@ -392,11 +392,12 @@ detail(mesh_object("NozzleLiner", nv, nf, [NOZZLE], smooth=False))
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 def intake():
-    """A flat U under the belly: the body's own underside is the roof of the mouth and the sidewalls run up into it,
-    so the mouth keeps its area while hanging lower than a closed scoop would."""
+    """A rounded U under the belly with no diverter, since the carrier is subsonic: the body's own underside is the
+    roof of the mouth and the sidewalls run up into it, so the mouth stays wide while hanging lower than a closed
+    scoop would."""
     lip_y, back_y, duct_y = 4.05, 3.05, 3.65
-    half_width, depth, wall = 0.46, 0.195, 0.025
-    n = 5.0
+    half_width, depth, wall = 0.46, 0.21, 0.025
+    n = 2.4
     steps = 40
     ring_n = 64
     angles = [2 * math.pi * k / ring_n for k in range(ring_n)]
