@@ -4,9 +4,9 @@ Run: blender --background --factory-startup --python art/source/lrmc2/build_lrmc
 
 The Interloper is an air-launched carrier for two AAM-29 Scythes. Its body is a lifting body with a flat belly
 and a crowned top, lofted from superellipse sections so it renders smooth at any distance. A chin intake feeds
-a centreline turbojet. Each flank has a bay holding one Scythe behind a top-hinged door; two telescopic rams per
-bay push the Scythe straight out sideways. Scissor wings swing out from under the belly and two small canted
-tail fins fold flat for carriage.
+a centreline turbojet. Each flank has a bay holding one Scythe, stowed slightly nose-up, behind a clamshell door
+pair split at the chine; two telescopic rams per bay push the Scythe straight out sideways. Scissor wings swing
+out from under the belly and two canted tail fins fold flat for carriage.
 
 The missile points along +Y with the nozzle exit at Y=0, Z up. Units are metres. The Scythes here are
 stand-ins of stock size; render_stock.py sets the stock Scythe beside the Interloper for scale.
@@ -26,36 +26,38 @@ from cycles_gpu import enable_cycles_gpu  # noqa: E402
 LENGTH = 6.0          # nozzle exit to nose tip
 TAIL_Y = 0.06         # the body ends here; the nozzle lip sticks out behind it
 HALF_WIDTH = 0.62
-TOP = 0.40            # crown above the flank line
-BOTTOM = 0.30         # flat belly below it
-N_TOP, N_BOTTOM = 2.3, 3.2   # superellipse exponents: rounded top, flat belly
+TOP = 0.42            # domed crown above the chine line
+BOTTOM = 0.26         # broad flat belly below it
+N_TOP, N_BOTTOM = 2.2, 3.6   # across-the-section exponents: domed top, flat belly
+M_TOP, M_BOTTOM = 1.8, 1.8   # below 2 the top and belly meet in a soft chine instead of a round flank
 NOSE_START = 4.1      # planform ogive, so the nose spans the full width
 CROWN_START = 3.8     # the top line starts down earlier, for a pointed side profile
 CHIN_START = 4.8
+NOSE_BLUNT = 0.3      # share of an elliptical nose blended into the ogive, rounding the tip
 TIP_Z = -0.06         # the tip sits a little below the flank line, lifting-body style
-TAIL_START = 1.05
-TAIL_SECTION = (0.22, 0.19, 0.19)   # half-width, top, bottom where the body meets the nozzle
+TAIL_START = 1.5
+TAIL_SECTION = (0.27, 0.22, 0.21)   # half-width, top, bottom where the body meets the nozzle
 NOZZLE_RADIUS = 0.165
+NOZZLE_Z = 0.1        # the exhaust sits above the chine line, so the aft belly sweeps up into it
 
-BAY = (1.0, 4.75)     # each flank bay and its door run between these stations
-DOOR_Z = 0.21         # doors cover the flank between z = -DOOR_Z and +DOOR_Z
+BAY = (1.25, 5.0)     # each flank bay and its door run between these stations
+DOOR_TOP, DOOR_BOTTOM = 0.32, 0.20   # doors cover the flank between z = -DOOR_BOTTOM and +DOOR_TOP
 SKIN = 0.012
-BAY_INNER_X = 0.16
-DOOR_OPEN = math.radians(115)
+BAY_INNER_X = 0.11
+DOOR_OPEN = math.radians(100)
 
 SCYTHE_LENGTH = 3.65  # stock-size stand-in: 3.65 m, 160 mm body, X fins about 0.44 m tip to tip
 SCYTHE_RADIUS = 0.08
 SCYTHE_FIN = 0.22
-SCYTHE_X = 0.34
-SCYTHE_TAIL_Y = 1.05
+SCYTHE_X = 0.29
 RAM_Y = (1.95, 3.8)
 RAM_STROKE = 0.62
 
-WING_PIVOT_Y = 3.25
-WING = dict(span=1.3, root_chord=0.32, tip_chord=0.2, sweep=0.06, thickness=0.075, tip_round=0.1)
+WING_PIVOT_Y = 3.1
+WING = dict(span=1.75, root_chord=0.52, tip_chord=0.3, sweep=0.12, thickness=0.08, tip_round=0.14)
 WING_SWEEP = math.radians(20)
-FIN = dict(span=0.3, root_chord=0.45, tip_chord=0.18, sweep=0.22, thickness=0.06, tip_round=0.05)
-FIN_X, FIN_Y = 0.13, 0.4
+FIN = dict(span=0.55, root_chord=0.75, tip_chord=0.3, sweep=0.38, thickness=0.07, tip_round=0.08)
+FIN_X, FIN_Y = 0.13, 0.5
 FIN_CANT, FIN_STOWED = math.radians(35), math.radians(100)
 LUG_Y = (2.55, 3.31)   # 30 in suspension lugs
 
@@ -84,31 +86,33 @@ def ogive(y, start, radius):
     if x >= length:
         return radius
     rho = (radius ** 2 + length ** 2) / (2 * radius)
-    return max(math.sqrt(max(rho ** 2 - (length - x) ** 2, 0.0)) + radius - rho, 0.0)
+    pointed = max(math.sqrt(max(rho ** 2 - (length - x) ** 2, 0.0)) + radius - rho, 0.0)
+    return lerp(pointed, radius * math.sqrt(max(1 - (1 - x / length) ** 2, 0.0)), NOSE_BLUNT)
 
 
 def section(y):
     """Half-width, top and bottom extents, flank-line height and the two exponents at station y."""
     tail = smoothstep(TAIL_START, TAIL_Y, y)
-    zc = TIP_Z * smoothstep(NOSE_START, LENGTH, y)
+    zc = TIP_Z * smoothstep(NOSE_START, LENGTH, y) + NOZZLE_Z * tail
     a = lerp(ogive(y, NOSE_START, HALF_WIDTH), TAIL_SECTION[0], tail)
-    z_top = lerp(TIP_Z + ogive(y, CROWN_START, TOP - TIP_Z), TAIL_SECTION[1], tail)
-    z_bottom = lerp(TIP_Z - ogive(y, CHIN_START, BOTTOM + TIP_Z), -TAIL_SECTION[2], tail)
+    z_top = lerp(TIP_Z + ogive(y, CROWN_START, TOP - TIP_Z), NOZZLE_Z + TAIL_SECTION[1], tail)
+    z_bottom = lerp(TIP_Z - ogive(y, CHIN_START, BOTTOM + TIP_Z), NOZZLE_Z - TAIL_SECTION[2], tail)
     return (max(a, 0.002), max(z_top - zc, 0.002), max(zc - z_bottom, 0.002), zc,
-            lerp(N_TOP, 2.0, tail), lerp(N_BOTTOM, 2.0, tail))
+            lerp(N_TOP, 2.0, tail), lerp(N_BOTTOM, 2.0, tail), lerp(M_TOP, 2.0, tail), lerp(M_BOTTOM, 2.0, tail))
 
 
-def superellipse_point(theta, a, t, b, zc, n_top, n_bottom):
+def superellipse_point(theta, a, t, b, zc, n_top, n_bottom, m_top, m_bottom):
+    """Point on (|x|/a)^n + (|z - zc|/h)^m = 1, with n and m set separately for the top and the belly."""
     c, s = math.cos(theta), math.sin(theta)
-    n = n_top if s >= 0 else n_bottom
+    n, m = (n_top, m_top) if s >= 0 else (n_bottom, m_bottom)
     x = a * math.copysign(abs(c) ** (2 / n), c)
-    z = zc + (t if s >= 0 else b) * math.copysign(abs(s) ** (2 / n), s)
+    z = zc + (t if s >= 0 else b) * math.copysign(abs(s) ** (2 / m), s)
     return x, z
 
 
 def top_z(x, y):
-    a, t, _, zc, n, _ = section(y)
-    return zc + t * max(1 - abs(x / a) ** n, 0) ** (1 / n)
+    a, t, _, zc, n, _, m, _ = section(y)
+    return zc + t * max(1 - abs(x / a) ** n, 0) ** (1 / m)
 
 
 def material(name, color, metallic=0.0, roughness=0.5):
@@ -169,9 +173,9 @@ def solidify(obj, thickness):
 
 # ---- Body -----------------------------------------------------------------------------------------------
 def door_angles():
-    """Ring angles where the door edges meet the mid-body flank at z = +-DOOR_Z."""
-    up = math.asin((DOOR_Z / TOP) ** (N_TOP / 2))
-    down = math.asin((DOOR_Z / BOTTOM) ** (N_BOTTOM / 2))
+    """Ring angles where the door edges meet the mid-body flank at z = DOOR_TOP and -DOOR_BOTTOM."""
+    up = math.asin((DOOR_TOP / TOP) ** (M_TOP / 2))
+    down = math.asin((DOOR_BOTTOM / BOTTOM) ** (M_BOTTOM / 2))
     return up, down
 
 
@@ -225,28 +229,42 @@ for j in range(RING):
     faces.append([vid(last, j), tip, vid(last, j + 1)])
 cap = len(verts)  # tail cap: its own vertices, so the cap edge stays sharp under smooth shading
 verts += rings[0]
-verts += [(NOZZLE_RADIUS * math.cos(th), TAIL_Y, NOZZLE_RADIUS * math.sin(th)) for th in thetas]
+verts += [(NOZZLE_RADIUS * math.cos(th), TAIL_Y, NOZZLE_Z + NOZZLE_RADIUS * math.sin(th)) for th in thetas]
 for j in range(RING):
     faces.append([cap + j, cap + (j + 1) % RING, cap + RING + (j + 1) % RING, cap + RING + j])
 body = mesh_object("Interloper", verts, faces, [PAINT])
 solidify(body, SKIN)
 
-# Doors: the skin patches cut out of the body, hinged along their top edge.
-door_objs = {}
-for side, top_key in ((1, "r_top"), (-1, "l_top")):
-    used = sorted({(i, j) for i, j in DOORS[side]})
-    index, dverts, dfaces = {}, [], []
-    for i, j in used:
-        quad = [(i, j), (i + 1, j), (i + 1, (j + 1) % RING), (i, (j + 1) % RING)]
-        for key in quad:
-            if key not in index:
-                index[key] = len(dverts)
-                dverts.append(rings[key[0]][key[1]])
-        dfaces.append([index[k] for k in quad])
-    door = mesh_object(f"Door{'R' if side > 0 else 'L'}", dverts, dfaces, [PAINT], recalc=False)
-    solidify(door, SKIN)
-    hinge = (Vector(rings[I0][DOOR_J[top_key]]), Vector(rings[I1][DOOR_J[top_key]]))
-    door_objs[side] = (door, hinge)
+# Doors: the skin patches cut out of the body, split at the chine into a clamshell pair. The upper panel hinges
+# on its top edge, the lower on its bottom edge, and each hangs from its own pivot whose local Z is the hinge axis.
+door_parts = []
+for side, top_key, bottom_key in ((1, "r_top", "r_bottom"), (-1, "l_top", "l_bottom")):
+    for panel, hinge_j in (("Upper", DOOR_J[top_key]), ("Lower", DOOR_J[bottom_key])):
+        h0, h1 = Vector(rings[I0][hinge_j]), Vector(rings[I1][hinge_j])
+        z_axis = (h1 - h0).normalized()
+        x_axis = (Vector((side, 0, 0)) - z_axis * side * z_axis.x).normalized()
+        frame = Matrix((x_axis, z_axis.cross(x_axis), z_axis)).transposed().to_4x4()
+        frame.translation = h0
+        to_local = frame.inverted()
+        used = sorted((i, j) for i, j in DOORS[side] if (j < RING // 2) == (panel == "Upper"))
+        index, dverts, dfaces = {}, [], []
+        for i, j in used:
+            quad = [(i, j), (i + 1, j), (i + 1, (j + 1) % RING), (i, (j + 1) % RING)]
+            for key in quad:
+                if key not in index:
+                    index[key] = len(dverts)
+                    dverts.append(to_local @ Vector(rings[key[0]][key[1]]))
+            dfaces.append([index[k] for k in quad])
+        name = f"{'R' if side > 0 else 'L'}{panel}"
+        pivot = bpy.data.objects.new(f"BayDoorPivot{name}", None)
+        scene.collection.objects.link(pivot)
+        pivot.matrix_world = frame
+        door = mesh_object(f"BayDoor{name}", dverts, dfaces, [PAINT], recalc=False)
+        solidify(door, SKIN)
+        door.parent = pivot
+        seam = Vector(rings[(I0 + I1) // 2][0 if side > 0 else RING // 2])
+        nudge = frame @ Matrix.Rotation(0.1, 4, "Z") @ to_local @ seam
+        door_parts.append((door, 1 if side * (nudge.x - seam.x) > 0 else -1))
 
 # Bay liners: walls from each door edge in to the bay's inner wall, plus end walls.
 for side in (1, -1):
@@ -292,14 +310,14 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
 
 
 lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (NOZZLE_RADIUS, 0.0),
-                 (NOZZLE_RADIUS - 0.018, 0.0), (0.135, 0.2), (0.125, 0.42), (0.0, 0.42)], [NOZZLE])
-lathe("TailCone", [(0.0, 0.09), (0.03, 0.12), (0.07, 0.24), (0.075, 0.42)], [NOZZLE])
+                 (NOZZLE_RADIUS - 0.018, 0.0), (0.135, 0.2), (0.125, 0.42), (0.0, 0.42)], [NOZZLE], centre=(0, NOZZLE_Z))
+lathe("TailCone", [(0.0, 0.09), (0.03, 0.12), (0.07, 0.24), (0.075, 0.42)], [NOZZLE], centre=(0, NOZZLE_Z))
 
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 def intake():
     lip_y, back_y, duct_y = 4.6, 3.3, 4.2
-    top = -0.265
+    top = section(lip_y)[3] - section(lip_y)[2] + 0.035
     n = 2.6
     steps = 40
     ring_n = 48
@@ -308,8 +326,8 @@ def intake():
     def ring(y, scale=1.0):
         u = smoothstep(back_y, lip_y - 0.25, y)
         belly = section(y)[3] - section(y)[2]
-        bottom = belly - 0.135 * u
-        half_w = 0.19 * (0.45 + 0.55 * u) * scale
+        bottom = belly - 0.2 * u
+        half_w = 0.27 * (0.45 + 0.55 * u) * scale
         mid, half_h = (top + bottom) / 2, (top - bottom) / 2 * scale
         return [(half_w * math.copysign(abs(math.cos(a)) ** (2 / n), math.cos(a)), y,
                  mid + half_h * math.copysign(abs(math.sin(a)) ** (2 / n), math.sin(a))) for a in angles]
@@ -331,6 +349,9 @@ def intake():
     imat.append(1)
     iface.append(list(reversed(range(ring_n))))
     imat.append(0)
+    mouth = np.array([(x, z) for x, _, z in ring(lip_y, 0.86)])
+    area = 0.5 * abs(np.dot(mouth[:, 0], np.roll(mouth[:, 1], 1)) - np.dot(mouth[:, 1], np.roll(mouth[:, 0], 1)))
+    print(f"interloper: intake mouth {2 * mouth[:, 0].max():.3f} x {np.ptp(mouth[:, 1]):.3f} m, area {area:.4f} m2")
     return mesh_object("ChinIntake", iv, iface, [PAINT, DARK], mat_index=imat)
 
 
@@ -374,7 +395,7 @@ wv, wf = panel(**WING)
 belly_z = section(WING_PIVOT_Y)[3] - section(WING_PIVOT_Y)[2]
 wing_r = mesh_object("WingR", wv, wf, [PAINT])
 wing_l = mesh_object("WingL", *mirrored(wv, wf), [PAINT])
-WING_Z = {1: belly_z - 0.022, -1: belly_z - 0.05}
+WING_Z = {1: belly_z - 0.025, -1: belly_z - 0.07}
 lathe("WingPivot", [(0.0, -0.035), (0.075, -0.035), (0.075, 0.035), (0.0, 0.035)], [NOZZLE], segments=40,
       smooth=False).matrix_world = Matrix.Translation((0, WING_PIVOT_Y, belly_z - 0.035)) @ Matrix.Rotation(
     math.pi / 2, 4, "X")
@@ -453,6 +474,52 @@ for side in (1, -1):
         rams.append((side, y, barrel, stages, shoe("RamShoe")))
 
 
+def fit_scythe():
+    """Steepest nose-up pitch at which a Scythe sits inside its bay and still leaves through the door opening on a
+    straight sideways push, trying fin rolls from + to X. Returns the pitch, the roll and the tail position (y, z)."""
+    obj = scythes[1]
+    unrolled = np.array([v.co[:] for o in (obj, *obj.children) for v in o.data.vertices])
+    ys = np.array(YS[I0:I1 + 1])
+    door_hi = np.array([rings[i][DOOR_J["r_top"]][2] for i in range(I0, I1 + 1)]) - 0.01
+    door_lo = np.array([rings[i][DOOR_J["r_bottom"]][2] for i in range(I0, I1 + 1)]) + 0.01
+    sec = np.array([section(y) for y in ys]).T
+    best = None
+    for roll, deg in ((r, d) for r in np.radians(np.arange(-45, 1, 5)) for d in np.arange(0.0, 20.0, 0.1)):
+        pts = unrolled @ np.array(Matrix.Rotation(roll, 3, "Y")).T
+        x = SCYTHE_X + pts[:, 0]
+        if x.min() < BAY_INNER_X + 0.01:
+            continue
+        th = math.radians(deg)
+        y_rel = pts[:, 1] * math.cos(th) - pts[:, 2] * math.sin(th)
+        z_rel = pts[:, 1] * math.sin(th) + pts[:, 2] * math.cos(th)
+        found = None
+        for tail_y in np.arange(BAY[0] + 0.02 - y_rel.min(), BAY[1] - 0.02 - y_rel.max() + 1e-9, 0.005):
+            y = tail_y + y_rel
+            a, t, b, zc, nt, nb, mt, mb = (np.interp(y, ys, row) for row in sec)
+            u = (x + SKIN + 0.01) / a
+            if u.max() >= 1:
+                continue
+            top = zc + t * (1 - u ** nt) ** (1 / mt) - SKIN - 0.01
+            bottom = zc - b * (1 - u ** nb) ** (1 / mb) + SKIN + 0.01
+            lo = (np.maximum(np.interp(y, ys, door_lo), bottom) - z_rel).max()
+            hi = (np.minimum(np.interp(y, ys, door_hi), top) - z_rel).min()
+            if lo <= hi and (found is None or hi - lo > found[0]):
+                found = (hi - lo, tail_y, (lo + hi) / 2)
+        if found and (best is None or th > best[0]):
+            best = (th, roll, found[1], found[2])
+    assert best, "no Scythe pitch fits the bay"
+    return best
+
+
+SCYTHE_PITCH, SCYTHE_ROLL, SCYTHE_TAIL_Y, SCYTHE_TAIL_Z = fit_scythe()
+print(f"interloper: Scythe pitch {math.degrees(SCYTHE_PITCH):.1f} deg nose-up, fin roll {math.degrees(SCYTHE_ROLL):.0f} deg, "
+      f"tail at y {SCYTHE_TAIL_Y:.2f} z {SCYTHE_TAIL_Z:.3f} m")
+
+
+def scythe_z(y):
+    return SCYTHE_TAIL_Z + (y - SCYTHE_TAIL_Y) * math.tan(SCYTHE_PITCH)
+
+
 def along_x(x0, x1, y, side, z=0.0):
     """Matrix placing a unit-length X-axis part between x0 and x1 (body-side distances) on a flank."""
     m = Matrix.Translation((side * x0, y, z)) @ Matrix.Rotation(-side * math.pi / 2, 4, "Z")
@@ -461,14 +528,14 @@ def along_x(x0, x1, y, side, z=0.0):
 
 # lathe() revolves about Y, so ram parts are built along Y and turned onto X here.
 def set_ram(side, y, barrel, stages, shoe_obj, extension):
-    contact = SCYTHE_X - SCYTHE_RADIUS + extension
-    barrel.matrix_world = Matrix.Translation((side * BAY_INNER_X, y, 0)) @ Matrix.Rotation(-side * math.pi / 2, 4, "Z")
+    contact, z = SCYTHE_X - SCYTHE_RADIUS + extension, scythe_z(y)
+    barrel.matrix_world = Matrix.Translation((side * BAY_INNER_X, y, z)) @ Matrix.Rotation(-side * math.pi / 2, 4, "Z")
     start, rod = BAY_INNER_X + 0.05, contact - (BAY_INNER_X + 0.05)
     for k, st in enumerate(stages):
         a, b = start + rod * k / 3 - (0.01 if k else 0), start + rod * (k + 1) / 3
-        st.matrix_world = along_x(a, max(b, a + 0.012), y, side)
-    shoe_obj.matrix_world = Matrix.Translation((side * (SCYTHE_X + extension), y, 0)) @ (
-        Matrix.Scale(-1, 4, (1, 0, 0)) if side < 0 else Matrix())
+        st.matrix_world = along_x(a, max(b, a + 0.012), y, side, z)
+    shoe_obj.matrix_world = Matrix.Translation((side * (SCYTHE_X + extension), y, z)) @ Matrix.Rotation(
+        SCYTHE_PITCH, 4, "X") @ (Matrix.Scale(-1, 4, (1, 0, 0)) if side < 0 else Matrix())
 
 
 # ---- Carriage: suspension lugs and a stand-in pylon --------------------------------------------------------
@@ -510,15 +577,14 @@ def set_state(wings, fins, doors, rams_out, pylon):
         hinge = (side * FIN_X, FIN_Y, top_z(FIN_X, FIN_Y) - 0.008)
         obj.matrix_world = (Matrix.Translation(hinge) @ Matrix.Rotation(FIN_PITCH, 4, "X")
                             @ Matrix.Rotation(side * (cant - math.pi / 2), 4, "Y"))
-    for side, (door, (h0, h1)) in door_objs.items():
-        angle = -side * DOOR_OPEN if doors else 0.0
-        door.matrix_world = (Matrix.Translation(h0) @ Matrix.Rotation(angle, 4, (h1 - h0).normalized())
-                             @ Matrix.Translation(-h0))
+    for door, sign in door_parts:
+        door.matrix_basis = Matrix.Rotation(sign * DOOR_OPEN if doors else 0.0, 4, "Z")
     ext = RAM_STROKE if rams_out else 0.0
     for side, y, barrel, stages, shoe_obj in rams:
         set_ram(side, y, barrel, stages, shoe_obj, ext)
     for side, obj in scythes.items():
-        obj.matrix_world = Matrix.Translation((side * (SCYTHE_X + ext), SCYTHE_TAIL_Y, 0))
+        obj.matrix_world = Matrix.Translation((side * (SCYTHE_X + ext), SCYTHE_TAIL_Y, SCYTHE_TAIL_Z)) @ Matrix.Rotation(
+            SCYTHE_PITCH, 4, "X") @ Matrix.Rotation(side * SCYTHE_ROLL, 4, "Y")
     for obj in pylon_parts:
         obj.hide_render = not pylon
 
