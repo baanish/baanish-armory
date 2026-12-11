@@ -30,10 +30,10 @@ Push-Location $workspacePath
 try {
     if (Invoke-ReleaseGit -Arguments @('status', '--porcelain')) { throw 'Commit or remove public working-tree changes before preparing a release.' }
     & (Join-Path $PSScriptRoot 'Test-Source.ps1')
+    $commit = Invoke-ReleaseGit -Arguments @('rev-parse', 'HEAD')
     & dotnet run --project (Join-Path $workspacePath 'tests/Karambit/Karambit.Tests.csproj') -c Release | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'Karambit unit tests failed.' }
     & (Join-Path $workspacePath 'tests/Release/PrepareRelease.Tests.ps1')
-    $commit = Invoke-ReleaseGit -Arguments @('rev-parse', 'HEAD')
     $modInfo = Get-Content -LiteralPath (Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json') -Raw | ConvertFrom-Json
     $tag = 'v' + $modInfo.version
 
