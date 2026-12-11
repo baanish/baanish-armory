@@ -153,7 +153,7 @@ Equal(24140.16f, Lrmc2Policy.WarningRange, "LRMC-2 warning starts at 15 statute 
 Equal(true, Lrmc2Policy.WarningAllowed(24140f), "LRMC-2 inside 15 miles warns");
 Equal(false, Lrmc2Policy.WarningAllowed(24141f), "LRMC-2 beyond 15 miles stays silent");
 Equal(8046.72f, Lrmc2Policy.ReleaseRange, "LRMC-2 releases at 5 statute miles");
-Equal(25000f, Lrmc2Policy.AiLaunchRange, "AI shooters hold LRMC-2s until a target is inside 25 km");
+Equal(45000f, Lrmc2Policy.AiLaunchRange, "AI shooters hold LRMC-2s until a target is inside 45 km");
 Equal(true, Lrmc2Policy.InZone(8000f, 59f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile 8 km out, 59 degrees off the nose is in the no-escape zone");
 Equal(false, Lrmc2Policy.InZone(8000f, 61f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile 61 degrees off the nose is outside the no-escape zone");
 Equal(false, Lrmc2Policy.InZone(8100f, 0f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile dead ahead past 5 miles is outside the no-escape zone");

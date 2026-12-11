@@ -43,7 +43,7 @@ MonoBehaviour:
   captureCapacity: 0
   captureStrength: 0
   captureDefense: 0
-  length: 6
+  length: 5
   width: 3.2
   height: 0.6
   value: 1.5
