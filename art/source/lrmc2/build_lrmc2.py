@@ -35,9 +35,9 @@ CROWN_START = 3.8     # the top line starts down earlier, for a pointed side pro
 CHIN_START = 4.8
 NOSE_BLUNT = 0.3      # share of an elliptical nose blended into the ogive, rounding the tip
 TIP_Z = -0.06         # the tip sits a little below the flank line, lifting-body style
-TAIL_START = 1.5
-TAIL_SECTION = (0.27, 0.22, 0.21)   # half-width, top, bottom where the body meets the nozzle
-NOZZLE_RADIUS = 0.165
+TAIL_START = 1.9
+TAIL_SECTION = (0.4, 0.28, 0.25)   # half-width, top, bottom where the body meets the nozzle
+NOZZLE_RADIUS = 0.21
 NOZZLE_Z = 0.1        # the exhaust sits above the chine line, so the aft belly sweeps up into it
 
 BAY = (1.25, 5.0)     # each flank bay and its door run between these stations
@@ -50,14 +50,15 @@ SCYTHE_LENGTH = 3.65  # stock-size stand-in: 3.65 m, 160 mm body, X fins about 0
 SCYTHE_RADIUS = 0.08
 SCYTHE_FIN = 0.22
 SCYTHE_X = 0.29
+SCYTHE_PITCH = math.radians(1.8)   # nose-up in the bay
 RAM_Y = (1.95, 3.8)
 RAM_STROKE = 0.62
 
 WING_PIVOT_Y = 3.1
-WING = dict(span=1.75, root_chord=0.52, tip_chord=0.3, sweep=0.12, thickness=0.08, tip_round=0.14)
+WING = dict(span=2.1, root_chord=0.7, tip_chord=0.32, sweep=0.3, thickness=0.08)
 WING_SWEEP = math.radians(20)
-FIN = dict(span=0.55, root_chord=0.75, tip_chord=0.3, sweep=0.38, thickness=0.07, tip_round=0.08)
-FIN_X, FIN_Y = 0.13, 0.5
+FIN = dict(span=0.85, root_chord=0.95, tip_chord=0.36, sweep=0.62, thickness=0.06)
+FIN_X, FIN_Y = 0.13, 0.58
 FIN_CANT, FIN_STOWED = math.radians(35), math.radians(100)
 LUG_Y = (2.55, 3.31)   # 30 in suspension lugs
 
@@ -316,7 +317,7 @@ lathe("TailCone", [(0.0, 0.09), (0.03, 0.12), (0.07, 0.24), (0.075, 0.42)], [NOZ
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 def intake():
-    lip_y, back_y, duct_y = 4.6, 3.3, 4.2
+    lip_y, back_y, duct_y = 4.6, 3.5, 4.2
     top = section(lip_y)[3] - section(lip_y)[2] + 0.035
     n = 2.6
     steps = 40
@@ -326,8 +327,8 @@ def intake():
     def ring(y, scale=1.0):
         u = smoothstep(back_y, lip_y - 0.25, y)
         belly = section(y)[3] - section(y)[2]
-        bottom = belly - 0.2 * u
-        half_w = 0.27 * (0.45 + 0.55 * u) * scale
+        bottom = belly - 0.24 * u
+        half_w = 0.43 * (0.6 + 0.4 * u) * scale
         mid, half_h = (top + bottom) / 2, (top - bottom) / 2 * scale
         return [(half_w * math.copysign(abs(math.cos(a)) ** (2 / n), math.cos(a)), y,
                  mid + half_h * math.copysign(abs(math.sin(a)) ** (2 / n), math.sin(a))) for a in angles]
@@ -368,17 +369,14 @@ def airfoil(chord, thickness, m=18):
     return upper + lower
 
 
-def panel(span, root_chord, tip_chord, sweep, thickness, tip_round, stations=30):
-    """A tapered panel with a rounded tip: span along +X from the root, leading edge toward +Y, root centred on
-    mid-chord at the origin."""
+def panel(span, root_chord, tip_chord, sweep, thickness, stations=4):
+    """A straight tapered panel with a clipped tip: span along +X from the root, leading edge toward +Y, root
+    centred on mid-chord at the origin."""
     pv, pf, loop = [], [], None
     for k in range(stations + 1):
-        s = (span - 0.003) * math.sin(math.pi / 2 * k / stations)
-        full = lerp(root_chord, tip_chord, s / span)
-        over = s - (span - tip_round)
-        f = math.sqrt(max(1 - (over / tip_round) ** 2, 0.0)) if over > 0 else 1.0
-        chord = max(full * f, 0.004)
-        le = root_chord / 2 - sweep * s / span - (full - chord) / 2
+        s = span * k / stations
+        chord = lerp(root_chord, tip_chord, k / stations)
+        le = root_chord / 2 - sweep * k / stations
         pts = airfoil(chord, thickness)
         loop = len(pts)
         pv += [(s, le + dy, dz) for dy, dz in pts]
@@ -403,6 +401,8 @@ lathe("WingPivot", [(0.0, -0.035), (0.075, -0.035), (0.075, 0.035), (0.0, 0.035)
 fv, ff = panel(**FIN)
 fin_r = mesh_object("FinR", fv, ff, [PAINT])
 fin_l = mesh_object("FinL", *mirrored(fv, ff), [PAINT])
+for surface in (wing_r, wing_l, fin_r, fin_l):
+    surface.data.set_sharp_from_angle(angle=math.radians(40))
 fin_front, fin_back = FIN_Y + FIN["root_chord"] / 2, FIN_Y - FIN["root_chord"] / 2
 FIN_PITCH = math.atan2(top_z(FIN_X, fin_front) - top_z(FIN_X, fin_back), fin_front - fin_back)
 
@@ -475,45 +475,37 @@ for side in (1, -1):
 
 
 def fit_scythe():
-    """Steepest nose-up pitch at which a Scythe sits inside its bay and still leaves through the door opening on a
-    straight sideways push, trying fin rolls from + to X. Returns the pitch, the roll and the tail position (y, z)."""
+    """Tail position (y, z) that sits a Scythe at SCYTHE_PITCH inside its bay with the most room, so it still leaves
+    through the door opening on a straight sideways push."""
     obj = scythes[1]
-    unrolled = np.array([v.co[:] for o in (obj, *obj.children) for v in o.data.vertices])
+    pts = np.array([v.co[:] for o in (obj, *obj.children) for v in o.data.vertices])
     ys = np.array(YS[I0:I1 + 1])
     door_hi = np.array([rings[i][DOOR_J["r_top"]][2] for i in range(I0, I1 + 1)]) - 0.01
     door_lo = np.array([rings[i][DOOR_J["r_bottom"]][2] for i in range(I0, I1 + 1)]) + 0.01
     sec = np.array([section(y) for y in ys]).T
-    best = None
-    for roll, deg in ((r, d) for r in np.radians(np.arange(-45, 1, 5)) for d in np.arange(0.0, 20.0, 0.1)):
-        pts = unrolled @ np.array(Matrix.Rotation(roll, 3, "Y")).T
-        x = SCYTHE_X + pts[:, 0]
-        if x.min() < BAY_INNER_X + 0.01:
+    x = SCYTHE_X + pts[:, 0]
+    assert x.min() >= BAY_INNER_X + 0.01, "Scythe hits the bay inner wall"
+    y_rel = pts[:, 1] * math.cos(SCYTHE_PITCH) - pts[:, 2] * math.sin(SCYTHE_PITCH)
+    z_rel = pts[:, 1] * math.sin(SCYTHE_PITCH) + pts[:, 2] * math.cos(SCYTHE_PITCH)
+    found = None
+    for tail_y in np.arange(BAY[0] + 0.02 - y_rel.min(), BAY[1] - 0.02 - y_rel.max() + 1e-9, 0.005):
+        y = tail_y + y_rel
+        a, t, b, zc, nt, nb, mt, mb = (np.interp(y, ys, row) for row in sec)
+        u = (x + SKIN + 0.01) / a
+        if u.max() >= 1:
             continue
-        th = math.radians(deg)
-        y_rel = pts[:, 1] * math.cos(th) - pts[:, 2] * math.sin(th)
-        z_rel = pts[:, 1] * math.sin(th) + pts[:, 2] * math.cos(th)
-        found = None
-        for tail_y in np.arange(BAY[0] + 0.02 - y_rel.min(), BAY[1] - 0.02 - y_rel.max() + 1e-9, 0.005):
-            y = tail_y + y_rel
-            a, t, b, zc, nt, nb, mt, mb = (np.interp(y, ys, row) for row in sec)
-            u = (x + SKIN + 0.01) / a
-            if u.max() >= 1:
-                continue
-            top = zc + t * (1 - u ** nt) ** (1 / mt) - SKIN - 0.01
-            bottom = zc - b * (1 - u ** nb) ** (1 / mb) + SKIN + 0.01
-            lo = (np.maximum(np.interp(y, ys, door_lo), bottom) - z_rel).max()
-            hi = (np.minimum(np.interp(y, ys, door_hi), top) - z_rel).min()
-            if lo <= hi and (found is None or hi - lo > found[0]):
-                found = (hi - lo, tail_y, (lo + hi) / 2)
-        if found and (best is None or th > best[0]):
-            best = (th, roll, found[1], found[2])
-    assert best, "no Scythe pitch fits the bay"
-    return best
+        top = zc + t * (1 - u ** nt) ** (1 / mt) - SKIN - 0.01
+        bottom = zc - b * (1 - u ** nb) ** (1 / mb) + SKIN + 0.01
+        lo = (np.maximum(np.interp(y, ys, door_lo), bottom) - z_rel).max()
+        hi = (np.minimum(np.interp(y, ys, door_hi), top) - z_rel).min()
+        if lo <= hi and (found is None or hi - lo > found[0]):
+            found = (hi - lo, tail_y, (lo + hi) / 2)
+    assert found, "the Scythe does not fit the bay at SCYTHE_PITCH"
+    return found[1], found[2]
 
 
-SCYTHE_PITCH, SCYTHE_ROLL, SCYTHE_TAIL_Y, SCYTHE_TAIL_Z = fit_scythe()
-print(f"interloper: Scythe pitch {math.degrees(SCYTHE_PITCH):.1f} deg nose-up, fin roll {math.degrees(SCYTHE_ROLL):.0f} deg, "
-      f"tail at y {SCYTHE_TAIL_Y:.2f} z {SCYTHE_TAIL_Z:.3f} m")
+SCYTHE_TAIL_Y, SCYTHE_TAIL_Z = fit_scythe()
+print(f"interloper: Scythe pitch {math.degrees(SCYTHE_PITCH):.1f} deg nose-up, tail at y {SCYTHE_TAIL_Y:.2f} z {SCYTHE_TAIL_Z:.3f} m")
 
 
 def scythe_z(y):
@@ -584,7 +576,7 @@ def set_state(wings, fins, doors, rams_out, pylon):
         set_ram(side, y, barrel, stages, shoe_obj, ext)
     for side, obj in scythes.items():
         obj.matrix_world = Matrix.Translation((side * (SCYTHE_X + ext), SCYTHE_TAIL_Y, SCYTHE_TAIL_Z)) @ Matrix.Rotation(
-            SCYTHE_PITCH, 4, "X") @ Matrix.Rotation(side * SCYTHE_ROLL, 4, "Y")
+            SCYTHE_PITCH, 4, "X")
     for obj in pylon_parts:
         obj.hide_render = not pylon
 
