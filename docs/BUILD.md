@@ -80,9 +80,11 @@ The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `l
   -KarambitBuildDirectory '.local/karambit-build'
 ```
 
-`Prepare-Release.ps1` verifies both build checksums, compares both exported `.source.zip` archives against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.3.0.0`, runs `Test-Source.ps1`, and writes 10 files under `.local/releases/0.3.0-<timestamp>/`:
+`Prepare-Release.ps1` verifies both build checksums, compares both exported `.source.zip` archives against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.3.0.0`, runs `Test-Source.ps1`, and writes 12 files under `.local/releases/0.3.0-<timestamp>/`:
 
-- `baanish-armory_0.3.0-manual-install.zip` contains 8 entries under `baanish-armory/`: both `.nobp` bundles, `Baanish.Karambit.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files.
+- `baanish-armory-v0.3.0-nomm.zip` contains the 8 install entries at the archive root, since NOMM supplies the install folder: both `.nobp` bundles, `Baanish.Karambit.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files. Its name sorts first among the release assets, since the NOMM catalog imports the first asset.
+- `baanish-armory-v0.3.0-plugin-only.zip` contains the same entries under `BepInEx/plugins/baanish-armory/`, to extract into the game folder.
+- `baanish-armory_0.3.0-manual-install.zip` contains the same entries under `baanish-armory/`.
 - `baanish-armory_0.3.0-repository-source.zip`
 - Loose copies of `baanish-armory_0.3.0.nobp`, `baanish-armory_0.3.0.source.zip`, `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `Baanish.Karambit.dll`
 - `meta.json`, `release-manifest.json`, and `SHA256SUMS.txt`
@@ -103,7 +105,7 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 
 - `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 49 baseline hashes in `config/prototype-baseline-0.3.0.json` plus `modinfo.json` and Unity editor versions.
 - `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
-- `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 10-file release output, NOMM metadata, 8-entry manual ZIP, and rejection of missing, tampered, or stale inputs.
+- `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 12-file release output, NOMM metadata, the 8 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
 
 ### Local development mission and install scripts
 
