@@ -396,7 +396,7 @@ def intake():
     roof of the mouth and the sidewalls run up into it, so the mouth stays wide while hanging lower than a closed
     scoop would."""
     lip_y, back_y, duct_y = 4.05, 3.05, 3.65
-    half_width, depth, wall = 0.46, 0.21, 0.025
+    half_width, depth, wall = 0.375, 0.21, 0.025
     n = 2.4
     steps = 40
     ring_n = 64
