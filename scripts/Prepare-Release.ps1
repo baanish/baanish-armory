@@ -153,17 +153,26 @@ function Write-ReleaseArchive([string]$Name, [System.Collections.IDictionary]$Fi
     } finally { $archive.Dispose() }
 }
 
-$manualFiles = [ordered]@{
-    "baanish-armory/$bundleName" = Join-Path $buildPath $bundleName
-    "baanish-armory/$karambitBundleName" = Join-Path $karambitBuildPath $karambitBundleName
-    "baanish-armory/$runtimeName" = $runtimePath
-    'baanish-armory/meta.json' = $metadataPath
-    'baanish-armory/README.md' = Join-Path $workspacePath 'docs/INSTALL.md'
-    'baanish-armory/LICENSE' = Join-Path $workspacePath 'LICENSE'
-    'baanish-armory/THIRD-PARTY-NOTICES.md' = Join-Path $workspacePath 'THIRD-PARTY-NOTICES.md'
-    'baanish-armory/unity/LICENSE' = Join-Path $workspacePath 'unity/LICENSE'
+$payloadFiles = [ordered]@{
+    $bundleName = Join-Path $buildPath $bundleName
+    $karambitBundleName = Join-Path $karambitBuildPath $karambitBundleName
+    $runtimeName = $runtimePath
+    'meta.json' = $metadataPath
+    'README.md' = Join-Path $workspacePath 'docs/INSTALL.md'
+    'LICENSE' = Join-Path $workspacePath 'LICENSE'
+    'THIRD-PARTY-NOTICES.md' = Join-Path $workspacePath 'THIRD-PARTY-NOTICES.md'
+    'unity/LICENSE' = Join-Path $workspacePath 'unity/LICENSE'
 }
-Write-ReleaseArchive "baanish-armory_$version-manual-install.zip" $manualFiles
+$installArchives = [ordered]@{
+    "baanish-armory-v$version-nomm.zip" = ''
+    "baanish-armory-v$version-plugin-only.zip" = 'BepInEx/plugins/baanish-armory/'
+    "baanish-armory_$version-manual-install.zip" = 'baanish-armory/'
+}
+foreach ($archiveName in $installArchives.Keys) {
+    $archiveFiles = [ordered]@{}
+    foreach ($name in $payloadFiles.Keys) { $archiveFiles[$installArchives[$archiveName] + $name] = $payloadFiles[$name] }
+    Write-ReleaseArchive $archiveName $archiveFiles
+}
 $repositoryFiles = [ordered]@{}
 foreach ($name in $sourceFiles) { $repositoryFiles["baanish-armory/$name"] = Join-Path $workspacePath $name }
 Write-ReleaseArchive "baanish-armory_$version-repository-source.zip" $repositoryFiles
@@ -184,6 +193,6 @@ $sourceSnapshot = @($sourceFiles | ForEach-Object { [ordered]@{ path = $_; sha25
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outputPath 'release-manifest.json') -Encoding utf8NoBOM
 Get-ChildItem -LiteralPath $outputPath -File | Sort-Object Name | ForEach-Object { (Get-ReleaseHash $_.FullName) + '  ' + $_.Name } |
     Set-Content -LiteralPath (Join-Path $outputPath 'SHA256SUMS.txt') -Encoding utf8NoBOM
-if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 10) { throw 'Expected exactly ten verified release files.' }
+if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 12) { throw 'Expected exactly twelve verified release files.' }
 Write-Host "Verified local release package: $outputPath"
 if ($PassThru) { $outputPath }

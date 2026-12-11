@@ -80,13 +80,14 @@ $prepareScript = Join-Path $fixturePath 'scripts/Prepare-Release.ps1'
 $releasePath = & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -PassThru
 Assert-ReleaseTest ($releasePath -is [string] -and (Test-Path -LiteralPath $releasePath -PathType Container)) 'Packaging did not return one release directory.'
 $expectedFiles = @(
+    'baanish-armory-v0.3.0-nomm.zip', 'baanish-armory-v0.3.0-plugin-only.zip',
     'baanish-armory_0.3.0-manual-install.zip', 'baanish-armory_0.3.0-repository-source.zip',
     'baanish-armory_0.3.0.nobp', 'baanish-armory_0.3.0.source.zip',
     'baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip',
     'Baanish.Karambit.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
-Assert-ReleaseTest ($actualFiles.Count -eq 10 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the ten-file contract.'
+Assert-ReleaseTest ($actualFiles.Count -eq 12 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the twelve-file contract.'
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
@@ -94,20 +95,27 @@ Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -
     $artifact.gameVersion -ceq '0.34.2' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
-$manualArchive = [IO.Compression.ZipFile]::OpenRead((Join-Path $releasePath 'baanish-armory_0.3.0-manual-install.zip'))
-try {
-    $expectedEntries = @('baanish-armory/Baanish.Karambit.dll', 'baanish-armory/baanish-armory_0.3.0.nobp',
-        'baanish-armory/baanish-karambit-prototype_0.1.0.nobp', 'baanish-armory/meta.json', 'baanish-armory/README.md',
-        'baanish-armory/LICENSE', 'baanish-armory/THIRD-PARTY-NOTICES.md', 'baanish-armory/unity/LICENSE')
-    $actualEntries = @($manualArchive.Entries | Select-Object -ExpandProperty FullName)
-    Assert-ReleaseTest ($actualEntries.Count -eq 8 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) 'Manual ZIP must contain exactly the coupled payload and notices.'
-    foreach ($entry in $manualArchive.Entries | Where-Object FullName -Match '\.(dll|nobp)$') {
-        $stream = $entry.Open()
-        try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
-        finally { $stream.Dispose() }
-        Assert-ReleaseTest ($hash -ceq (Get-TestHash (Join-Path $releasePath (Split-Path -Leaf $entry.FullName)))) 'Manual ZIP payload bytes differ from verified exports.'
-    }
-} finally { $manualArchive.Dispose() }
+$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.3.0.nobp', 'baanish-karambit-prototype_0.1.0.nobp', 'meta.json',
+    'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
+$installArchives = [ordered]@{
+    'baanish-armory-v0.3.0-nomm.zip' = ''
+    'baanish-armory-v0.3.0-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
+    'baanish-armory_0.3.0-manual-install.zip' = 'baanish-armory/'
+}
+foreach ($archiveName in $installArchives.Keys) {
+    $installArchive = [IO.Compression.ZipFile]::OpenRead((Join-Path $releasePath $archiveName))
+    try {
+        $expectedEntries = @($payloadEntries | ForEach-Object { $installArchives[$archiveName] + $_ })
+        $actualEntries = @($installArchive.Entries | Select-Object -ExpandProperty FullName)
+        Assert-ReleaseTest ($actualEntries.Count -eq 8 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
+        foreach ($entry in $installArchive.Entries | Where-Object FullName -Match '\.(dll|nobp)$') {
+            $stream = $entry.Open()
+            try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
+            finally { $stream.Dispose() }
+            Assert-ReleaseTest ($hash -ceq (Get-TestHash (Join-Path $releasePath (Split-Path -Leaf $entry.FullName)))) "$archiveName payload bytes differ from verified exports."
+        }
+    } finally { $installArchive.Dispose() }
+}
 
 function Assert-RejectedInput([string]$ExpectedError) {
     $before = @(Get-ChildItem -LiteralPath (Join-Path $fixturePath '.local/releases') -Directory).Count
@@ -143,4 +151,4 @@ Write-TestChecksums $karambitBuild $karambitNames
 Assert-RejectedInput 'Build source differs from the working copy:'
 [IO.File]::WriteAllBytes($karambitSource, $savedSource)
 Write-TestChecksums $karambitBuild $karambitNames
-Write-Host "PASS: coupled payload, NOMM dependency metadata, ten exports, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"
+Write-Host "PASS: coupled payload, NOMM dependency metadata, twelve exports, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"
