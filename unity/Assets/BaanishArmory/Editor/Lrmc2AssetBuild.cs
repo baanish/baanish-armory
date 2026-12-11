@@ -22,7 +22,10 @@ namespace BaanishArmory.Editor
 
         private const string Name = "LRMC-2 Interloper", ShortName = "LRMC-2";
         private const string Description = "Long range missile carrier. Rides the launching jet's radar to its target and releases two AAM-29 Scythes at 8 km.";
-        private const float StockLength = 4.4f, Length = 6f, Mass = 1300, StockMass = 900, RadarSize = 0.02f;
+        private const float StockLength = 4.4f, Length = 5f, Section = 0.9f, Mass = 1300, StockMass = 900, RadarSize = 0.02f;
+        // The jet sustainer holds a subsonic cruise for its whole 600 s burn. The C450 airframe stalls past about 3 g at
+        // altitude, so the carrier turns no harder than CruiseGLimit and keeps its speed through the turn.
+        private const float CruiseSpeed = 300, CruiseGLimit = 2.5f, CruiseTurnRate = 10;
         private const string ScytheMountKey = "AAM2_single";
         private const float DispenseDistance = 8047, EjectSpeed = 3, EjectInterval = 0.3f, MountMass = 30;
 
@@ -109,6 +112,7 @@ namespace BaanishArmory.Editor
                 Set(so, "effectiveness.antiAir", 1f);
                 Set(so, "targetRequirements.maxAltitude", 100000f);
                 Set(so, "targetRequirements.maxSpeed", 100000f);
+                Set(so, "maxSpeed", CruiseSpeed);
             });
             foreach (var mount in Mounts)
                 EditAsset(Prefix + mount.suffix + ".asset", remap, so =>
@@ -123,8 +127,8 @@ namespace BaanishArmory.Editor
             EditPrefab(Prefix + ".prefab", remap, root =>
             {
                 root.name = Path.GetFileNameWithoutExtension(Prefix);
-                // The C450 body scaled to the LRMC-2's length; mass and thrust scale together to keep its cruise speed.
-                root.transform.localScale = Vector3.one * (Length / StockLength);
+                // The C450 body scaled to the LRMC-2's length and slimmed in section; mass and thrust scale together.
+                root.transform.localScale = new Vector3(Section, Section, 1) * (Length / StockLength);
                 var missile = root.GetComponents<Component>().Single(c => c != null && c.GetType().Name == "Missile");
                 var so = new SerializedObject(missile);
                 Set(so, "mass", Mass);
@@ -132,6 +136,9 @@ namespace BaanishArmory.Editor
                 thrust.floatValue *= Mass / StockMass;
                 var fuel = so.FindProperty("motors.Array.data[0].fuelMass");
                 fuel.floatValue *= Mass / StockMass;
+                Set(so, "motors.Array.data[0].topSpeed", CruiseSpeed);
+                Set(so, "gLimit", CruiseGLimit);
+                Set(so, "maxTurnRate", CruiseTurnRate);
                 Set(so, "seekerMode", 3);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 AddSarhSeeker(root, missile);
