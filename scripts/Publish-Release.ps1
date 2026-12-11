@@ -31,6 +31,9 @@ try {
     if (Invoke-ReleaseGit -Arguments @('status', '--porcelain')) { throw 'Commit or remove public working-tree changes before preparing a release.' }
     & (Join-Path $PSScriptRoot 'Test-Source.ps1')
     $commit = Invoke-ReleaseGit -Arguments @('rev-parse', 'HEAD')
+    & dotnet run --project (Join-Path $workspacePath 'tests/Karambit/Karambit.Tests.csproj') -c Release | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Karambit unit tests failed.' }
+    & (Join-Path $workspacePath 'tests/Release/PrepareRelease.Tests.ps1')
     $modInfo = Get-Content -LiteralPath (Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json') -Raw | ConvertFrom-Json
     $tag = 'v' + $modInfo.version
 
@@ -53,6 +56,8 @@ try {
     if ($UnityPath) { $karambitArgs.UnityPath = $UnityPath }
     $karambitBuild = & (Join-Path $PSScriptRoot 'Build-Karambit.ps1') @karambitArgs
     if (-not $karambitBuild -or $karambitBuild -is [array]) { throw 'Karambit build did not return exactly one output directory.' }
+    $karambitVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $karambitBuild 'runtime/Baanish.Karambit.dll')).ProductVersion
+    if ($karambitVersion -notlike "*$commit*") { throw "Baanish.Karambit.dll version '$karambitVersion' does not identify commit $commit." }
     $releaseDirectory = & (Join-Path $PSScriptRoot 'Prepare-Release.ps1') -BuildDirectory $buildDirectory -KarambitBuildDirectory $karambitBuild -PassThru
     if (-not $releaseDirectory -or $releaseDirectory -is [array]) { throw 'Packaging did not return exactly one output directory.' }
     if ((Invoke-ReleaseGit -Arguments @('status', '--porcelain')) -or (Invoke-ReleaseGit -Arguments @('rev-parse', 'HEAD')) -ne $commit) {
