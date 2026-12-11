@@ -6,12 +6,12 @@ local transform in Unity axes and its mesh in its own space. Axes convert from B
 to Unity (X right, Y up, Z forward); that swap is a reflection, so triangle winding is reversed.
 
     LRMC2_Interloper          root at the nozzle exit, nose along +Z
-      Body                    fuselage, intake, nozzle, tail cone, bay liners, lugs and wing post
+      Body                    fuselage, intake, nozzle, tail cone, bay liners and fill, lugs, wing post and skin hardware
       WingR, WingL            pivot on the wing post
       FinR, FinL              pivot on the fin hinge
       BayDoorPivot{R,L}{Upper,Lower}/BayDoor{R,L}{Upper,Lower}   doors open about the pivot's Y
       Pusher{R,L}{Aft,Fwd}/{Barrel,Stage0..2,Shoe}               rams extend along the pivot's +X (outboard)
-      ScytheSeat{R,L}         stowed Scythe nozzle exit; +Z along the Scythe, 1.8 deg nose-up
+      ScytheSeat{R,L}         stowed Scythe nozzle exit; +Z along the Scythe, level
 
 Run: blender --background --factory-startup --python art/source/lrmc2/export_lrmc2.py -- <output_dir>
 """
@@ -91,13 +91,14 @@ ROOT = "LRMC2_Interloper"
 node(ROOT, "", Matrix())
 objects = bpy.data.objects
 node("Body", ROOT, Matrix(), [o for o in objects if o.type == "MESH" and o.parent is None and (
-    o.name in ("Interloper", "ChinIntake", "Nozzle", "TailCone", "BayL", "BayR", "WingPivot") or o.name.startswith("Lug"))])
+    o.name in ("Interloper", "ChinIntake", "Nozzle", "TailCone", "BayL", "BayR", "WingPivot") or o.name.startswith("Lug"))]
+    + model["body_detail"])
 for name in ("WingR", "WingL", "FinR", "FinL"):
     node(name, ROOT, rigid(objects[name].matrix_world), [objects[name]])
 for pivot in sorted((o for o in objects if o.name.startswith("BayDoorPivot")), key=lambda o: o.name):
     frame = node(pivot.name, ROOT, rigid(pivot.matrix_world))
     for door in pivot.children:
-        node(door.name, pivot.name, frame, [door], frame)
+        node(door.name, pivot.name, frame, [door, *door.children], frame)
 for side, y, barrel, stages, shoe in model["rams"]:
     name = f"Pusher{'R' if side > 0 else 'L'}{'Fwd' if y > 3 else 'Aft'}"
     frame = node(name, ROOT, Matrix.Translation(barrel.matrix_world.translation) @ Matrix.Rotation(
