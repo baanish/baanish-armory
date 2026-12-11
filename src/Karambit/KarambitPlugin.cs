@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -13,12 +14,16 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     public const string PluginGuid = "dev.baanish.karambit";
     private static readonly Dictionary<ARHSeeker, KarambitSeeker> Seekers = new();
     private static ManualLogSource log = null!;
+    private static StockFields? stockFields;
     private static bool returningToStock;
     private Harmony harmony = null!;
 
     private void Awake()
     {
         log = Logger;
+        stockFields = StockFields.Resolve(out string missing);
+        if (stockFields == null)
+            Logger.LogWarning($"SAAM-18 Karambit flies on the stock radar seeker; game fields not found: {missing}");
         harmony = new Harmony(PluginGuid);
         harmony.PatchAll(typeof(KarambitPlugin).Assembly);
         Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
@@ -37,7 +42,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     {
         private static bool Prefix(ARHSeeker __instance, Unit target, GlobalPosition aimpoint, Missile ___missile)
         {
-            if (returningToStock || ___missile.definition == null || ___missile.definition.jsonKey != KarambitPolicy.MissileKey)
+            if (returningToStock || stockFields == null || ___missile.definition == null || ___missile.definition.jsonKey != KarambitPolicy.MissileKey)
                 return true;
             if (!___missile.IsServer || !___missile.LocalSim)
                 return false;
@@ -45,7 +50,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 previous.Unsubscribe();
             try
             {
-                Seekers[__instance] = new KarambitSeeker(__instance, ___missile, target, aimpoint);
+                Seekers[__instance] = new KarambitSeeker(__instance, ___missile, target, aimpoint, stockFields);
             }
             catch (Exception e)
             {
@@ -107,6 +112,38 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         }
     }
 
+    // Private game fields Karambit reads at launch. A game update that renames one leaves Karambit on stock guidance.
+    private sealed class StockFields
+    {
+        public FieldInfo TrackingAngle = null!, ActivationRange = null!, MaxLead = null!, MinimumSpeed = null!;
+        public FieldInfo ArmDelay = null!, GuidanceDelay = null!, TurnRate = null!, GLimit = null!;
+
+        public static StockFields? Resolve(out string missing)
+        {
+            List<string> absent = new();
+            FieldInfo Find(Type type, string name)
+            {
+                FieldInfo? field = AccessTools.DeclaredField(type, name);
+                if (field == null || field.FieldType != typeof(float))
+                    absent.Add($"{type.Name}.{name}");
+                return field!;
+            }
+            StockFields fields = new()
+            {
+                TrackingAngle = Find(typeof(ARHSeeker), "maxTrackingAngle"),
+                ActivationRange = Find(typeof(ARHSeeker), "terminalRange"),
+                MaxLead = Find(typeof(ARHSeeker), "maxLead"),
+                MinimumSpeed = Find(typeof(ARHSeeker), "selfDestructAtSpeed"),
+                ArmDelay = Find(typeof(ARHSeeker), "armDelay"),
+                GuidanceDelay = Find(typeof(ARHSeeker), "guidanceDelay"),
+                TurnRate = Find(typeof(Missile), "maxTurnRate"),
+                GLimit = Find(typeof(Missile), "gLimit"),
+            };
+            missing = string.Join(", ", absent);
+            return absent.Count == 0 ? fields : null;
+        }
+    }
+
     // The stock radar seeker cannot fly under sea-skimmers or outlive a salvo's kills; docs/DESIGN.md lists why.
     private sealed class KarambitSeeker
     {
@@ -128,20 +165,20 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         private float lastReturnTime, jam, signal, nearestApproach = float.MaxValue;
         private bool armed, guidance, terminal, wasJammed;
 
-        public KarambitSeeker(ARHSeeker seeker, Missile missile, Unit? target, GlobalPosition aimpoint)
+        public KarambitSeeker(ARHSeeker seeker, Missile missile, Unit? target, GlobalPosition aimpoint, StockFields fields)
         {
             this.seeker = seeker;
             Missile = missile;
             designated = target;
             radar = seeker.GetRadarParams();
-            trackingAngle = (float)AccessTools.Field(typeof(ARHSeeker), "maxTrackingAngle").GetValue(seeker);
-            activationRange = (float)AccessTools.Field(typeof(ARHSeeker), "terminalRange").GetValue(seeker);
-            maxLead = (float)AccessTools.Field(typeof(ARHSeeker), "maxLead").GetValue(seeker);
-            minimumSpeed = (float)AccessTools.Field(typeof(ARHSeeker), "selfDestructAtSpeed").GetValue(seeker);
-            turnRate = (float)AccessTools.Field(typeof(Missile), "maxTurnRate").GetValue(missile);
-            gLimit = (float)AccessTools.Field(typeof(Missile), "gLimit").GetValue(missile);
-            armDelay = (float)AccessTools.Field(typeof(ARHSeeker), "armDelay").GetValue(seeker);
-            guidanceDelay = (float)AccessTools.Field(typeof(ARHSeeker), "guidanceDelay").GetValue(seeker);
+            trackingAngle = (float)fields.TrackingAngle.GetValue(seeker);
+            activationRange = (float)fields.ActivationRange.GetValue(seeker);
+            maxLead = (float)fields.MaxLead.GetValue(seeker);
+            minimumSpeed = (float)fields.MinimumSpeed.GetValue(seeker);
+            turnRate = (float)fields.TurnRate.GetValue(missile);
+            gLimit = (float)fields.GLimit.GetValue(missile);
+            armDelay = (float)fields.ArmDelay.GetValue(seeker);
+            guidanceDelay = (float)fields.GuidanceDelay.GetValue(seeker);
             cue = aimpoint;
             UpdateCue(seed: true);
             knownPosition = cue;
