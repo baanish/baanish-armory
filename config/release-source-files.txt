@@ -21,6 +21,7 @@ art/source/lance/lance_stencil.py
 art/source/lance/render_comparison.py
 art/source/lance/render_vortex_loadout.py
 art/source/lance/stock_assets.py
+art/source/lrmc2/animate_lrmc2.py
 art/source/lrmc2/build_lrmc2.py
 art/source/lrmc2/export_lrmc2.py
 art/source/lrmc2/render_stock.py
