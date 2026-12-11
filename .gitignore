@@ -16,6 +16,7 @@
 !/scripts/New-KarambitMission.ps1
 !/scripts/New-KarambitStockMission.ps1
 !/scripts/Install-Karambit.ps1
+!/scripts/New-Lrmc2Mission.ps1
 __pycache__/
 **/bin/
 
