@@ -363,8 +363,8 @@ namespace BaanishArmory.Editor
                 rear.transform.position = rearCenter;
                 transform.rotation = mountedRotation;
                 rear.transform.rotation = mountedRotation;
-                SetPriority(front, 0);
-                SetPriority(Components(rear).Single(c => c.GetType().FullName == "MountedMissile"), 10);
+                SetPriority(front, SeatPriority(mount, true));
+                SetPriority(Components(rear).Single(c => c.GetType().FullName == "MountedMissile"), SeatPriority(mount, false));
             }
             if (!mount.internalMount)
                 AuthorExternalRack(root, mount);
@@ -504,10 +504,14 @@ namespace BaanishArmory.Editor
         private static string ExternalRailMeshPath(MountSpec mount, int laneIndex) =>
             MountPath(mount) + (mount.stock == "AAM2_triple" ? "_pylon_lane" + (laneIndex + 1) : "_pylon") + "_mesh.asset";
 
+        // Stock sorts a station's seats by priority before distance from the centreline.
+        // Front rounds fire before the tandem rounds behind them, so an external missile
+        // never launches through a loaded forward round, and bay seats sit in a later
+        // tier so every rack round fires before the bay opens.
+        private static int SeatPriority(MountSpec mount, bool front) => (mount.internalMount ? 20 : 0) + (front ? 0 : 10);
+
         private static void SetPriority(Component seat, int priority)
         {
-            // Fire all front rounds before the tandem rounds behind them, so an
-            // external missile never launches through a loaded forward round.
             var so = new SerializedObject(seat);
             Set(so, "priority", priority);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -689,6 +693,8 @@ namespace BaanishArmory.Editor
                         RequireFloat(seat, field, original.FindProperty(field).floatValue);
                     if (seat.FindProperty("railDirection").intValue != original.FindProperty("railDirection").intValue)
                         throw new InvalidDataException("Stock launch direction changed: " + mount.key);
+                    if (seat.FindProperty("priority").intValue != SeatPriority(mount, suffix == "front"))
+                        throw new InvalidDataException("Rack seats must fire before bay seats, front before rear: " + mount.key + "/" + component.name);
                 }
                 if (!mount.internalMount)
                     ValidateExternalLanes(prefab, stockSeats, mesh, mount);
