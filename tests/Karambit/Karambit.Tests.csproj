@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/Karambit/KarambitPolicy.cs" Link="KarambitPolicy.cs" />
+    <Compile Include="../../src/Karambit/Lrmc2Policy.cs" Link="Lrmc2Policy.cs" />
   </ItemGroup>
 </Project>

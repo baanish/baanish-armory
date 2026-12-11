@@ -149,4 +149,14 @@ Equal(true, lowLaunch.MinimumAltitude >= 3.048f - floorMargin, $"609.6 m launch 
 Equal(true, lowLaunch.CaptureTime > 0f, "609.6 m launch bounded-turn model captures cruise altitude within 15 s");
 Equal(true, highLaunch.MinimumAltitude >= 3.048f - floorMargin, $"1000 m launch bounded-turn model holds the 10 ft cruise floor (minimum {highLaunch.MinimumAltitude} m)");
 Equal(true, highLaunch.CaptureTime > 0f, "1000 m launch bounded-turn model captures cruise altitude within 15 s");
-Console.WriteLine($"PASS: {checks} Karambit profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");
+Equal(24140.16f, Lrmc2Policy.WarningRange, "LRMC-2 warning starts at 15 statute miles");
+Equal(true, Lrmc2Policy.WarningAllowed(24140f), "LRMC-2 inside 15 miles warns");
+Equal(false, Lrmc2Policy.WarningAllowed(24141f), "LRMC-2 beyond 15 miles stays silent");
+Equal(8046.72f, Lrmc2Policy.ReleaseRange, "LRMC-2 releases at 5 statute miles");
+Equal(25000f, Lrmc2Policy.AiLaunchRange, "AI shooters hold LRMC-2s until a target is inside 25 km");
+Equal(true, Lrmc2Policy.InZone(8000f, 59f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile 8 km out, 59 degrees off the nose is in the no-escape zone");
+Equal(false, Lrmc2Policy.InZone(8000f, 61f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile 61 degrees off the nose is outside the no-escape zone");
+Equal(false, Lrmc2Policy.InZone(8100f, 0f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile dead ahead past 5 miles is outside the no-escape zone");
+Equal(true, Lrmc2Policy.InZone(30000f, 15f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile 15 degrees off the nose is inside the retarget cone");
+Equal(false, Lrmc2Policy.InZone(30000f, 15.1f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile past 15 degrees is outside the retarget cone");
+Console.WriteLine($"PASS: {checks} Karambit and LRMC-2 profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");

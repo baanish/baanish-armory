@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using BepInEx.Configuration;
+using HarmonyLib;
+using UnityEngine;
+
+namespace Baanish.Karambit;
+
+// The target's missile warning holds an LRMC-2 back until it is inside 15 miles. Every client runs this on its own
+// warning list, and AI pilots evade from the same list, so they stay unaware until then too.
+[HarmonyPatch(typeof(MissileWarning), "Update")]
+internal static class Lrmc2WarningDelay
+{
+    private static void Prefix(MissileWarning __instance, List<Missile> ___unknownMissiles, Aircraft? ___aircraft, out List<Missile>? __state)
+    {
+        __state = null;
+        if (___aircraft == null || ___aircraft.disabled)
+            return;
+        for (int i = ___unknownMissiles.Count - 1; i >= 0; i--)
+        {
+            Missile missile = ___unknownMissiles[i];
+            if (missile == null || missile.disabled || missile.definition == null || missile.definition.jsonKey != Lrmc2Policy.MissileKey ||
+                Lrmc2Policy.WarningAllowed(Vector3.Distance(missile.transform.position, __instance.transform.position)))
+                continue;
+            (__state ??= new List<Missile>()).Add(missile);
+            ___unknownMissiles.RemoveAt(i);
+        }
+    }
+
+    private static void Postfix(MissileWarning __instance, List<Missile> ___unknownMissiles, List<Missile>? __state)
+    {
+        if (__state == null)
+            return;
+        ___unknownMissiles.AddRange(__state);
+        __instance.enabled = true;
+    }
+}
+
+// Stock SARH dead-reckons on the last known velocity once its lock lapses, but never locks again, and self-destructs
+// with no target. The LRMC-2 relocks when the launcher's radar tracks its target again, and with no target holds its
+// launch heading and altitude (or, with RetargetInCone on, takes a known hostile inside a 15 degree cone).
+[HarmonyPatch(typeof(SARHSeeker), nameof(SARHSeeker.Seek))]
+internal static class Lrmc2Seeker
+{
+    public static ConfigEntry<bool>? RetargetInCone;
+    private static readonly ConditionalWeakTable<Missile, StraightCourse> Courses = new();
+    private static readonly MethodInfo TrackingStrength = AccessTools.Method(typeof(SARHSeeker), "GetTrackingStrength");
+    private static readonly MethodInfo OnJam = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnJam");
+    private static readonly MethodInfo OnChaff = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnChaff");
+
+    private sealed class StraightCourse
+    {
+        private readonly Vector3 heading;
+        private readonly float altitude;
+
+        public StraightCourse(Missile missile)
+        {
+            Vector3 forward = missile.transform.forward;
+            forward.y = 0f;
+            heading = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
+            altitude = missile.GlobalPosition().y;
+        }
+
+        public GlobalPosition Aim(Missile missile)
+        {
+            GlobalPosition aim = missile.GlobalPosition() + heading * Lrmc2Policy.StraightAimDistance;
+            aim.y = altitude;
+            return aim;
+        }
+    }
+
+    private static bool Prefix(SARHSeeker __instance, Missile ___missile, ref Unit? ___targetUnit, ref Transform? ___targetTransform,
+        Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, ref GlobalPosition ___knownPos, ref Vector3 ___knownVel)
+    {
+        if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+            return true;
+        if (___targetUnit == null || ___targetUnit.disabled)
+        {
+            if (RetargetInCone?.Value == true && ___radarSourcePoint != null &&
+                Lrmc2Dispenser.NearestKnownHostile(___missile, ___radarParams.maxRange, Lrmc2Policy.RetargetConeDegrees) is Unit picked &&
+                ___missile.NetworkHQ.TryGetKnownPosition(picked, out GlobalPosition known))
+            {
+                ___targetUnit = picked;
+                ___knownPos = known;
+                ___knownVel = picked.rb != null ? picked.rb.velocity : Vector3.zero;
+                picked.onAddRadarChaff += (Action<RadarChaff>)OnChaff.CreateDelegate(typeof(Action<RadarChaff>), __instance);
+                Track(__instance, ___missile, picked, ref ___targetTransform);
+                return true;
+            }
+            if (!___missile.IsArmed() && ___missile.timeSinceSpawn > ___armDelay)
+                ___missile.Arm();
+            ___missile.SetAimpoint(Courses.GetValue(___missile, missile => new StraightCourse(missile)).Aim(___missile), Vector3.zero);
+            return false;
+        }
+        if (___targetTransform == null && ___radarSourcePoint != null &&
+            (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal)
+            Track(__instance, ___missile, ___targetUnit, ref ___targetTransform);
+        return true;
+    }
+
+    private static void Track(SARHSeeker seeker, Missile missile, Unit target, ref Transform? targetTransform)
+    {
+        targetTransform = target.GetRandomPart();
+        missile.SetTarget(target);
+        var onJam = (Action<Unit.JamEventArgs>)OnJam.CreateDelegate(typeof(Action<Unit.JamEventArgs>), seeker);
+        missile.onJam -= onJam;
+        missile.onJam += onJam;
+        if (seeker.proximityFuse && targetTransform != null)
+            missile.SetProxyFuse(targetTransform, target.rb);
+    }
+}
