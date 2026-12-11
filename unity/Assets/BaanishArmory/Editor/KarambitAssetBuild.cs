@@ -54,7 +54,7 @@ namespace BaanishArmory.Editor
         }
 
         // Two half-length rounds occupy each stock Scythe lane. External drag and
-        // RCS scale per lane as an explicit prototype balance policy.
+        // RCS scale per lane as an explicit prototype balance policy; see docs/DESIGN.md.
         private static readonly MountSpec[] Mounts =
         {
             new MountSpec("6_external", "AAM2_triple", 6, false, .525f, .18f, .09f, .045f,

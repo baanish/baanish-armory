@@ -15,6 +15,18 @@ Keep Blueprinter enabled.
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
    folder. Keep both `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json`
    together. The DLL provides Karambit's custom guidance.
+5. Launch the game and check the loadouts. The EW-25 Medusa's outer wing
+   pylons offer Eyeball-XL. The FS-20 Vortex's inner wing pylons offer the
+   AGK-4 Lance x4 pod. The Revoker, Vortex and Ifrit offer SAAM-18 Karambit,
+   up to 20, 20 and 28 rounds.
+
+To fire Karambits at a salvo, select the incoming missile tracks, choose
+SAAM-18, and use the game's burst fire. Each shot prefers its selected track.
+If its seeker cannot see that track, it may take another return near the cue,
+so two shots can end up on the same missile. The 12 nautical mile envelope is
+nominal, not a guaranteed interception range.
+
+All three weapons are experimental, and multiplayer is untested.
 
 NOMM catalog support for this package has not been verified. Use the manual
 steps above.
