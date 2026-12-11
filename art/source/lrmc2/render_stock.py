@@ -15,7 +15,7 @@ from stock_assets import StockAssets  # noqa: E402
 
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT, ASSETS = args[:2]
-STOCK = (("ALM-C450", "CruiseMissile1_PLACEHOLDER.prefab", 2.0), ("AAM-29 Scythe", "AAM2_PLACEHOLDER.prefab", 2.9))
+STOCK = (("ALM-C450", "CruiseMissile1_PLACEHOLDER.prefab", 2.7), ("AAM-29 Scythe", "AAM2_PLACEHOLDER.prefab", 3.55))
 
 scene = bpy.context.scene
 enable_cycles_gpu(scene)
@@ -82,7 +82,7 @@ def render(name, loc, target, res, ortho=0.0, lens=50, rotation=None):
     bpy.ops.render.render(write_still=True)
 
 
-render("5-stock-comparison-top", (0.9, 2.2, 20.0), None, (1920, 1080), ortho=10.4, rotation=(0, 0, math.pi / 2))
+render("5-stock-comparison-top", (1.2, 2.2, 20.0), None, (1920, 1080), ortho=10.4, rotation=(0, 0, math.pi / 2))
 for obj in labels:
     obj.hide_render = True
-render("5-stock-comparison-three-quarter", (8.4, 9.8, 4.6), (1.3, 2.7, 0), (1920, 1080), lens=40)
+render("5-stock-comparison-three-quarter", (8.7, 9.8, 4.6), (1.6, 2.7, 0), (1920, 1080), lens=40)
