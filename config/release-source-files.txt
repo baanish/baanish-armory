@@ -27,6 +27,7 @@ config/release-source-files.txt
 docs/BUILD.md
 docs/DESIGN.md
 docs/INSTALL.md
+docs/TESTING.md
 scripts/Build-Karambit.ps1
 scripts/Build-Prototype.ps1
 scripts/Install-Karambit.ps1
