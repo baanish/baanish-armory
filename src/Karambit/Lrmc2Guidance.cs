@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using BepInEx.Configuration;
+using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
@@ -39,16 +40,20 @@ internal static class Lrmc2WarningDelay
 }
 
 // Stock SARH dead-reckons on the last known velocity once its lock lapses, but never locks again, and self-destructs
-// with no target. The LRMC-2 relocks when the launcher's radar tracks its target again, and with no target holds its
-// launch heading and altitude (or, with RetargetInCone on, takes a known hostile inside a 15 degree cone).
+// with no target. The LRMC-2 guides on its side's datalink track while the launcher's radar has none, relocks when the
+// radar tracks its target again, and with no target holds its launch heading and altitude (or, with RetargetInCone on,
+// takes a known hostile inside a 15 degree cone).
 [HarmonyPatch(typeof(SARHSeeker), nameof(SARHSeeker.Seek))]
 internal static class Lrmc2Seeker
 {
     public static ConfigEntry<bool>? RetargetInCone;
+    public static ManualLogSource? Log;
     private static readonly ConditionalWeakTable<Missile, StraightCourse> Courses = new();
+    private static readonly ConditionalWeakTable<Missile, StrongBox<Lrmc2GuidanceSource>> Sources = new();
     private static readonly MethodInfo TrackingStrength = AccessTools.Method(typeof(SARHSeeker), "GetTrackingStrength");
     private static readonly MethodInfo OnJam = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnJam");
     private static readonly MethodInfo OnChaff = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnChaff");
+    private static readonly MethodInfo SendTargetInfo = AccessTools.Method(typeof(SARHSeeker), "SendTargetInfo");
     private static readonly AccessTools.FieldRef<Missile, float> FinArea = AccessTools.FieldRefAccess<Missile, float>("finArea");
     private static readonly AccessTools.FieldRef<Missile, float> CurrentFinArea = AccessTools.FieldRefAccess<Missile, float>("currentFinArea");
 
@@ -74,7 +79,8 @@ internal static class Lrmc2Seeker
     }
 
     private static bool Prefix(SARHSeeker __instance, Missile ___missile, ref Unit? ___targetUnit, ref Transform? ___targetTransform,
-        Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, ref GlobalPosition ___knownPos, ref Vector3 ___knownVel)
+        Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, bool ___guidance, ref GlobalPosition ___knownPos,
+        ref Vector3 ___knownVel, ref Vector3 ___knownAccel)
     {
         if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
             return true;
@@ -96,10 +102,38 @@ internal static class Lrmc2Seeker
             ___missile.SetAimpoint(Courses.GetValue(___missile, missile => new StraightCourse(missile)).Aim(___missile), Vector3.zero);
             return false;
         }
-        if (___targetTransform == null && ___radarSourcePoint != null &&
-            (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal)
-            Track(__instance, ___missile, ___targetUnit, ref ___targetTransform);
-        return true;
+        bool radarTrack = ___radarSourcePoint != null &&
+            (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal;
+        bool datalinkTrack = ___missile.NetworkHQ != null && ___missile.NetworkHQ.IsTargetBeingTracked(___targetUnit);
+        Lrmc2GuidanceSource source = Lrmc2Policy.GuidanceSource(radarTrack, datalinkTrack);
+        ReportSource(___missile, ___targetUnit, source);
+        if (source == Lrmc2GuidanceSource.Radar)
+        {
+            if (___targetTransform == null)
+                Track(__instance, ___missile, ___targetUnit, ref ___targetTransform);
+            return true;
+        }
+        if (source != Lrmc2GuidanceSource.Datalink || !___guidance || !___missile.NetworkHQ!.TryGetKnownPosition(___targetUnit, out GlobalPosition linked))
+            return true;
+        if (!___missile.IsArmed() && ___missile.timeSinceSpawn > ___armDelay)
+            ___missile.Arm();
+        ___missile.SetTarget(___targetUnit);
+        ___knownPos = linked;
+        ___knownVel = ___targetUnit.rb != null ? ___targetUnit.rb.velocity : Vector3.zero;
+        ___knownAccel = Vector3.zero;
+        SendTargetInfo.Invoke(__instance, null);
+        return false;
+    }
+
+    private static void ReportSource(Missile missile, Unit target, Lrmc2GuidanceSource source)
+    {
+        if (!Sources.TryGetValue(missile, out StrongBox<Lrmc2GuidanceSource> last))
+            Sources.Add(missile, new StrongBox<Lrmc2GuidanceSource>(source));
+        else if (last.Value != source)
+            last.Value = source;
+        else
+            return;
+        Log?.LogInfo($"LRMC-2 guidance id={missile.persistentID} target={target.persistentID} source={source} flight_s={missile.timeSinceSpawn:F1} range_m={Vector3.Distance(missile.transform.position, target.transform.position):F0}");
     }
 
     // Missile.DeployFins never takes effect on the carrier: its folding-fin unfold runs through an RPC that does not

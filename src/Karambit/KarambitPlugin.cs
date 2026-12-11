@@ -24,6 +24,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         stockFields = StockFields.Resolve(out string missing);
         if (stockFields == null)
             Logger.LogWarning($"SAAM-18 Karambit flies on the stock radar seeker; game fields not found: {missing}");
+        Lrmc2Seeker.Log = Logger;
         Lrmc2Seeker.RetargetInCone = Config.Bind("LRMC-2 Interloper", "RetargetInCone", false,
             "An LRMC-2 fired without a target takes a hostile its side knows of inside 15 degrees of its nose; off, it flies straight.");
         harmony = new Harmony(PluginGuid);
