@@ -117,6 +117,11 @@ def top_z(x, y):
     return zc + t * max(1 - abs(x / a) ** n, 0) ** (1 / m)
 
 
+def bottom_z(x, y):
+    a, _, b, zc, _, n, _, m = section(y)
+    return zc - b * max(1 - abs(x / a) ** n, 0) ** (1 / m)
+
+
 def material(name, color, metallic=0.0, roughness=0.5):
     mat = bpy.data.materials.new(name)
     if mat.node_tree is None:
@@ -387,27 +392,37 @@ detail(mesh_object("NozzleLiner", nv, nf, [NOZZLE], smooth=False))
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 def intake():
+    """A flat U under the belly: the body's own underside is the roof of the mouth and the sidewalls run up into it,
+    so the mouth keeps its area while hanging lower than a closed scoop would."""
     lip_y, back_y, duct_y = 4.05, 3.05, 3.65
-    top = section(lip_y)[3] - section(lip_y)[2] + 0.035
-    n = 2.6
+    half_width, depth, wall = 0.46, 0.195, 0.025
+    n = 5.0
     steps = 40
-    ring_n = 48
+    ring_n = 64
     angles = [2 * math.pi * k / ring_n for k in range(ring_n)]
+    face_r, face_z = 0.11, section(duct_y)[3] - section(duct_y)[2] - 0.05
 
-    def ring(y, scale=1.0):
+    def ring(y, inset=0.0):
         u = smoothstep(back_y, lip_y - 0.25, y)
-        belly = section(y)[3] - section(y)[2]
-        bottom = belly - 0.24 * u
-        half_w = 0.43 * (0.6 + 0.4 * u) * scale
-        mid, half_h = (top + bottom) / 2, (top - bottom) / 2 * scale
-        return [(half_w * math.copysign(abs(math.cos(a)) ** (2 / n), math.cos(a)), y,
-                 mid + half_h * math.copysign(abs(math.sin(a)) ** (2 / n), math.sin(a))) for a in angles]
+        a, _, b, zc = section(y)[:4]
+        half_w, floor = half_width * (0.6 + 0.4 * u) - inset, zc - b - depth * u + inset
+        pts = []
+        for t in angles:
+            c, s = math.cos(t), math.sin(t)
+            x = half_w * math.copysign(abs(c) ** (2 / n), c)
+            roof, w = bottom_z(x, y), abs(s) ** (2 / n)
+            pts.append((x, y, roof + 0.02 * w if s >= 0 else lerp(roof, min(floor, roof), w)))
+        return pts
+
+    def duct_ring(y):
+        f = smoothstep(lip_y - 0.02, duct_y, y)
+        return [(lerp(x, face_r * math.cos(t), f), y, lerp(z, face_z + face_r * math.sin(t), f))
+                for (x, _, z), t in zip(ring(y, wall), angles)]
 
     loops = [ring(y) for y in np.linspace(back_y, lip_y, steps)]
-    loops.append(ring(lip_y + 0.012, 0.94))
-    loops.append(ring(lip_y, 0.86))
-    duct = [ring(y, 0.86 - 0.08 * (lip_y - y) / (lip_y - duct_y)) for y in np.linspace(lip_y - 0.02, duct_y, 8)]
-    loops += duct
+    loops.append(ring(lip_y + 0.012, wall / 2))
+    loops.append(ring(lip_y, wall))
+    loops += [duct_ring(y) for y in np.linspace(lip_y - 0.02, duct_y, 8)]
     iv, iface, imat = [], [], []
     for loop in loops:
         iv += loop
@@ -420,13 +435,12 @@ def intake():
     imat.append(1)
     iface.append(list(reversed(range(ring_n))))
     imat.append(0)
-    mouth = np.array([(x, z) for x, _, z in ring(lip_y, 0.86)])
+    mouth = np.array([(x, min(z, bottom_z(x, lip_y))) for x, _, z in ring(lip_y, wall)])
     area = 0.5 * abs(np.dot(mouth[:, 0], np.roll(mouth[:, 1], 1)) - np.dot(mouth[:, 1], np.roll(mouth[:, 0], 1)))
-    print(f"interloper: intake mouth {2 * mouth[:, 0].max():.3f} x {np.ptp(mouth[:, 1]):.3f} m, area {area:.4f} m2")
+    width, height = 2 * mouth[:, 0].max(), bottom_z(0, lip_y) - mouth[:, 1].min()
+    print(f"interloper: intake mouth {width:.3f} x {height:.3f} m, area {area:.4f} m2")
     # Engine face at the end of the duct: spinner and a ring of compressor blades.
-    face = ring(duct_y, 0.78)
-    mid = (max(v[2] for v in face) + min(v[2] for v in face)) / 2
-    tip = (max(v[2] for v in face) - min(v[2] for v in face)) / 2 - 0.006
+    mid, tip = face_z, face_r - 0.006
     y = duct_y + 0.012
     detail(lathe("EngineSpinner", [(0.0, y + 0.075), (0.012, y + 0.068), (0.03, y + 0.04), (0.036, y + 0.012),
                                    (0.036, y), (0.0, y)], [NOZZLE], segments=24, centre=(0, mid)))
@@ -1379,6 +1393,9 @@ shoot("8-wing-hinge", (1920, 1080))
 set_state(wings=False, fins=True, doors=False, rams_out=False, pylon=False)
 look("cam_markings", (3.1, 2.65, -0.45), (0.0, 2.65, -0.05), lens=24)
 shoot("9-markings", (1920, 1080))
+set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
+look("cam_intake", (1.5, 5.6, -0.95), (0.0, 3.95, -0.33), lens=35)
+shoot("10-intake", (1920, 1080))
 
 
 # ---- Orthographic sheet ------------------------------------------------------------------------------------
