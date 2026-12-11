@@ -62,5 +62,6 @@ All three weapons are experimental. Multiplayer is untested. Keep `Baanish.Karam
 
 - Build, test, and architecture documentation: [docs/BUILD.md](docs/BUILD.md)
 - Why each weapon works the way it does: [docs/DESIGN.md](docs/DESIGN.md)
+- In-game checks for each weapon and their latest results: [docs/TESTING.md](docs/TESTING.md)
 - Contributions: [CONTRIBUTING.md](CONTRIBUTING.md)
 - License: [MIT](LICENSE) for original code and documentation; Blueprinter template under [unity/LICENSE](unity/LICENSE). Third-party and game asset notices live in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
