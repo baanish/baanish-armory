@@ -40,9 +40,9 @@ Jam tolerance is 0.60, with no home-on-jam. A jamming aircraft can break its loc
 
 Internal bays add no drag or radar cross-section, as on every stock bay. External racks carry a penalty on purpose. An empty rack keeps its empty drag and RCS while mounted, and RCS adds straight to the aircraft's. Four empty four-round racks on an Ifrit add 0.12 RCS after the salvo is gone.
 
-### Range estimate
+### Top speed
 
-Motor thrust stops at Mach 2.5. The stock pre-launch range estimate ignores that cutoff and would overstate the range, so the plugin caps the estimate's top speed at Mach 2.5 as well.
+The sustainer is sized so a low-altitude shot from a subsonic launcher peaks near Mach 2.5 (about 850 m/s) as the motor burns out. Nothing caps the speed: a faster launch, a dive or the thinner air at altitude takes it past Mach 2.5.
 
 ## AGK-4 Lance
 

@@ -102,7 +102,7 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ```
 
 - `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 49 baseline hashes in `config/prototype-baseline-0.3.0.json` plus `modinfo.json` and Unity editor versions.
-- `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on Mach speed cutoffs, `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
+- `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
 - `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 10-file release output, NOMM metadata, 8-entry manual ZIP, and rejection of missing, tampered, or stale inputs.
 
 ### Local development mission and install scripts
@@ -144,26 +144,24 @@ Lance uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-armory/`
 
 Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baanish-karambit-prototype/` from stock AAM-29 Scythe (`AAM2`) placeholders and `.local/karambit-art/` outputs from `art/source/karambit/build_karambit.py`:
 
-- `baanish_karambit.prefab`: 1.814801 m custom mesh (2,096 triangles, 2,814 vertices, budget 2,106) with stock `Weapons4` material (submesh 0) and matte blue `baanish_karambit_blue_band.mat` (submesh 1). Sets `Missile` (`mass: 62.97749`, booster `8772.262 N / 2 s / 8.772262 kg`, sustainer `4879.1055 N / 6 s / 10.455226 kg`, static fallback `topSpeed: 850`, `finArea: 0.15`, `maxTurnRate: 10`, `gLimit: 15`, `blastYield: 8`, `pierceDamage: 400`) and `ARHSeeker` (`loftAmount: 0`, `jamTolerance: 0.6`, `homeOnJam: false`, `jinkEvasion.amount: 0`, inherited `maxRange: 15000`, `minSignal: 0.5`, `maxTrackingAngle: 60`, `terminalRange: 12000`).
+- `baanish_karambit.prefab`: 1.814801 m custom mesh (2,096 triangles, 2,814 vertices, budget 2,106) with stock `Weapons4` material (submesh 0) and matte blue `baanish_karambit_blue_band.mat` (submesh 1). Sets `Missile` (`mass: 62.97749`, booster `8772.262 N / 2 s / 8.772262 kg`, sustainer `3252.737 N / 6 s / 10.455226 kg`, `finArea: 0.15`, `maxTurnRate: 10`, `gLimit: 15`, `blastYield: 8`, `pierceDamage: 400`) and `ARHSeeker` (`loftAmount: 0`, `jamTolerance: 0.6`, `homeOnJam: false`, `jinkEvasion.amount: 0`, inherited `maxRange: 15000`, `minSignal: 0.5`, `maxTrackingAngle: 60`, `terminalRange: 12000`).
 - Six mounts (`baanish_karambit_{2,4,6}_{internal,external}`) double each stock Scythe lane into front and rear tandem seats. Rack seats take `priority: 0` (front) and `10` (rear), bay seats `20` and `30`, so every rack round fires before the bay opens. External racks deform the stock `launchpylon1` mesh per lane to match the 5-degree nose-down tandem bodies while keeping the stock `pylon_double1` adapter on 4- and 6-round mounts.
 - Six `OpAddWeaponToHardpoint_*.asset` files register the mounts on `Fighter1` ([1] `4_internal`, [2] `6_external`), `SmallFighter1` ([1,2] `2_internal`, [3] `2_external`/`4_external`, [4] `2_external`), and `Multirole1` ([1,2] `6_internal`, [4,5] `2_external`/`4_external`).
 - Validated by `KarambitAssetBuild.Validate` (delta-v/mass math, material/icon checks, seat capsule clearances, external rail contact and 3 mm fin clearance, internal LOD coverage, and hardpoint capacities).
 
 ### SAAM-18 Karambit runtime plugin (`src/Karambit/`)
 
-`KarambitPlugin` (`BepInPlugin` GUID `dev.baanish.karambit`, version `0.3.0`) patches six game methods via Harmony:
+`KarambitPlugin` (`BepInPlugin` GUID `dev.baanish.karambit`, version `0.3.0`) patches four game methods via Harmony:
 
 | Harmony patch | Target method | Behavior |
 | --- | --- | --- |
 | `InitializePatch` | `ARHSeeker.Initialize` | For `baanish_karambit`, suppresses stock `ARHSeeker.Initialize` (`return false`) and creates a server-side `KarambitSeeker` instance when `IsServer && LocalSim`. |
 | `SeekPatch` | `ARHSeeker.Seek` | For registered `KarambitSeeker` instances, runs the custom seeker on the server and suppresses the stock seeker. |
-| `TopSpeedEstimatePatch` | `Missile.GetTopSpeed` | Clamps the stock top-speed estimate for `baanish_karambit` to `2.5 * LevelInfo.GetSpeedOfSound(...)` at mid-altitude. |
 | `KarambitMountPitchPatch` | `Hardpoint.SpawnMount` | Aligns external `baanish_karambit_*` mounts to the aircraft and sets each `MountedMissile` child to 5 degrees nose-down. |
 | `KarambitLaunchPitchPatch` | `Spawner.SpawnMissile` | Sets the rotation argument to `aircraft.transform.rotation * Euler(5, 0, 0)` when spawning a free `baanish_karambit` owned by an aircraft. |
 
 Inside `KarambitSeeker`:
 
-- **Motor speed cutoff:** `UpdateMotorSpeedLimit` updates each motor stage's `topSpeed` to `2.5 * LevelInfo.GetSpeedOfSound(alt)` on initialization and every `Seek` tick.
 - **Cue and radar acquisition:** `UpdateCue` checks faction tracking every second. Between updates, `Seek` advances the cue using its last known velocity. `CheckRadar` runs every 0.5 s. Without a lock, it scans within 1,500 m of the cue once the missile is within 12 km of it. The seeker checks range, radar horizon, line of sight, clutter, and angles relative to the missile nose: 60 degrees to either side, 10 degrees down, and 60 degrees up. `PickCandidate` prefers a detectable designated target, then the strongest qualifying return. Equal signals favor the lowest `persistentID`. A fallback lock returns to the designated track if it detects that track again inside the cue radius. The seeker can hold lock for up to 4 s without a return if the target is still eligible.
 - **Jamming and chaff:** `OnJam` accumulates jamming inside the seeker envelope and `OnChaff` adds interference during active lock. `DecayJam` decays accumulation using `JamTolerance = 0.60`. While `jam > 0.60`, `RadarReturn` returns `0` with no home-on-jam.
 - **Guidance and terrain:** `SelectProfile` updates every 0.1 s. It uses the air profile for aircraft, anti-air and ballistic missiles, and targets at or above 304.8 m above ground. Unknown altitude or a climb of at least 5 degrees and 5 m/s also calls for air guidance. The ground profile aims for 3.048 m above the surface or 20 m below the target, whichever is higher. The probe looks up to 6 s ahead with terrain samples at most 500 m apart and a turn-limited descent path of up to 24 segments. With a lock inside 1,250 m, the missile switches to terminal lead guidance and still avoids obstacles.
