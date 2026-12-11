@@ -54,6 +54,8 @@ internal static class Lrmc2Seeker
     private static readonly MethodInfo OnJam = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnJam");
     private static readonly MethodInfo OnChaff = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnChaff");
     private static readonly MethodInfo SendTargetInfo = AccessTools.Method(typeof(SARHSeeker), "SendTargetInfo");
+    private static readonly AccessTools.FieldRef<SARHSeeker, float> JamAccumulation = AccessTools.FieldRefAccess<SARHSeeker, float>("jamAccumulation");
+    private static readonly AccessTools.FieldRef<SARHSeeker, float> JamTolerance = AccessTools.FieldRefAccess<SARHSeeker, float>("jamTolerance");
     private static readonly AccessTools.FieldRef<Missile, float> FinArea = AccessTools.FieldRefAccess<Missile, float>("finArea");
     private static readonly AccessTools.FieldRef<Missile, float> CurrentFinArea = AccessTools.FieldRefAccess<Missile, float>("currentFinArea");
 
@@ -102,7 +104,12 @@ internal static class Lrmc2Seeker
             ___missile.SetAimpoint(Courses.GetValue(___missile, missile => new StraightCourse(missile)).Aim(___missile), Vector3.zero);
             return false;
         }
-        bool radarTrack = ___radarSourcePoint != null &&
+        // Stock reads the radar source before checking it, so with the launcher gone the carrier drops its radar target.
+        if (___radarSourcePoint == null)
+            ___targetTransform = null;
+        // Stock's probe clears the missile's target when the radar's sight is blocked; restoring it on the datalink would
+        // lock the target again every probe and stack a warning entry each time, so a blocked sight skips the probe.
+        bool radarTrack = ___radarSourcePoint != null && RadarSees(___radarSourcePoint, ___targetUnit) &&
             (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal;
         bool datalinkTrack = ___missile.NetworkHQ != null && ___missile.NetworkHQ.IsTargetBeingTracked(___targetUnit);
         Lrmc2GuidanceSource source = Lrmc2Policy.GuidanceSource(radarTrack, datalinkTrack);
@@ -117,7 +124,11 @@ internal static class Lrmc2Seeker
             return true;
         if (!___missile.IsArmed() && ___missile.timeSinceSpawn > ___armDelay)
             ___missile.Arm();
+        JamAccumulation(__instance) = Lrmc2Policy.JamAfterDecay(JamAccumulation(__instance), JamTolerance(__instance), Time.deltaTime);
         ___missile.SetTarget(___targetUnit);
+        // A missile still in its passive launch mode only warns inside 5 km, so a linked carrier shows as locked, like a radar one.
+        if (___missile.seekerMode != Missile.SeekerMode.activeLock)
+            ___missile.NetworkseekerMode = Missile.SeekerMode.activeLock;
         ___knownPos = linked;
         ___knownVel = ___targetUnit.rb != null ? ___targetUnit.rb.velocity : Vector3.zero;
         ___knownAccel = Vector3.zero;
@@ -143,6 +154,13 @@ internal static class Lrmc2Seeker
     {
         if (___missile.definition != null && ___missile.definition.jsonKey == Lrmc2Policy.MissileKey)
             CurrentFinArea(___missile) = FinArea(___missile);
+    }
+
+    private static bool RadarSees(Transform source, Unit target)
+    {
+        GlobalPosition from = source.GlobalPosition();
+        GlobalPosition to = target.GlobalPosition();
+        return Lrmc2Policy.WithinRadarHorizon(from.y, to.y, FastMath.Distance(from, to)) && TargetCalc.LineOfSight(source, target.transform, 10f);
     }
 
     private static void Track(SARHSeeker seeker, Missile missile, Unit target, ref Transform? targetTransform)

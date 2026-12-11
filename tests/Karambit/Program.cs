@@ -158,9 +158,15 @@ Equal(Lrmc2GuidanceSource.Radar, Lrmc2Policy.GuidanceSource(true, true), "LRMC-2
 Equal(Lrmc2GuidanceSource.Radar, Lrmc2Policy.GuidanceSource(true, false), "LRMC-2 guides on the shooter's radar alone");
 Equal(Lrmc2GuidanceSource.Datalink, Lrmc2Policy.GuidanceSource(false, true), "LRMC-2 guides on its side's datalink track when the shooter's radar has none");
 Equal(Lrmc2GuidanceSource.DeadReckoning, Lrmc2Policy.GuidanceSource(false, false), "LRMC-2 dead-reckons only with neither track");
-Equal(true, Lrmc2Policy.InZone(8000f, 59f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile 8 km out, 59 degrees off the nose is in the no-escape zone");
-Equal(false, Lrmc2Policy.InZone(8000f, 61f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile 61 degrees off the nose is outside the no-escape zone");
-Equal(false, Lrmc2Policy.InZone(8100f, 0f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "hostile dead ahead past 5 miles is outside the no-escape zone");
+Equal(true, Lrmc2Policy.InZone(8000f, 59f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "untracked carrier: hostile 8 km out, 59 degrees off the nose is in the no-escape zone");
+Equal(false, Lrmc2Policy.InZone(8000f, 61f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "untracked carrier: hostile 61 degrees off the nose is outside the no-escape zone");
+Equal(false, Lrmc2Policy.InZone(8100f, 0f, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees), "untracked carrier: hostile dead ahead past 5 miles is outside the no-escape zone");
+Equal(true, Lrmc2Policy.WithinRadarHorizon(8000f, 5000f, 500000f), "radar at 8,000 m sees a 5,000 m target 500 km out over the horizon");
+Equal(false, Lrmc2Policy.WithinRadarHorizon(8000f, 5000f, 572000f), "radar at 8,000 m loses a 5,000 m target 572 km out below the horizon");
+Equal(false, Lrmc2Policy.WithinRadarHorizon(-1f, 5000f, 1000f), "radar source below sea level sees nothing, as stock");
+Equal(0.99f, Lrmc2Policy.JamAfterDecay(1f, 0.5f, 0.02f), "linked carrier decays a full jam at the stock rate");
+Equal(0.0996f, Lrmc2Policy.JamAfterDecay(0.1f, 0f, 0.02f), "linked carrier decays a small jam at the stock floor rates");
+Equal(0f, Lrmc2Policy.JamAfterDecay(0.001f, 1f, 1f), "jam decay stops at zero");
 Equal(true, Lrmc2Policy.InZone(30000f, 15f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile 15 degrees off the nose is inside the retarget cone");
 Equal(false, Lrmc2Policy.InZone(30000f, 15.1f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile past 15 degrees is outside the retarget cone");
 Console.WriteLine($"PASS: {checks} Karambit and LRMC-2 profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");

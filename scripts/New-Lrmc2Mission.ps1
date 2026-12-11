@@ -26,6 +26,8 @@ function New-Rotation([double]$dx, [double]$dz) {
 }
 
 $player = $players[0]
+# The Medusa and the Darkreach are cloned from the player, so a Boscali template would put them on the targets' side.
+$player.faction = 'Primeva'
 $player.UniqueName = 'Interloper_Ifrit'
 $player.globalPosition = $playerPos
 $player.rotation = New-Rotation 0 1
