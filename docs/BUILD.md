@@ -105,6 +105,8 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 - `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
 - `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 10-file release output, NOMM metadata, 8-entry manual ZIP, and rejection of missing, tampered, or stale inputs.
 
+[TESTING.md](TESTING.md) records the in-game checks for each weapon, their latest results, and how to repeat each by hand.
+
 ### Local development mission and install scripts
 
 These scripts support local single-player testing. CI does not run them:
