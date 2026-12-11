@@ -56,7 +56,7 @@ RAM_Y = (1.53, 3.38)
 RAM_STROKE = 0.62
 
 WING_PIVOT_Y = 2.6
-WING = dict(span=2.1, root_chord=0.7, tip_chord=0.32, sweep=0.3, thickness=0.08)
+WING = dict(span=2.1, root_chord=0.7, tip_chord=0.32, sweep=0.3, thickness=0.06)   # thin enough that the stacked roots clear
 WING_SWEEP = math.radians(20)
 FIN = dict(span=0.85, root_chord=0.95, tip_chord=0.36, sweep=0.62, thickness=0.06)
 FIN_X, FIN_Y = 0.13, 0.58
@@ -146,6 +146,8 @@ TUBE = material("tube", (0.56, 0.57, 0.59), metallic=1.0, roughness=0.3)
 LOOM = material("loom", (0.016, 0.016, 0.014), roughness=0.85)
 DIELECTRIC = material("antenna", (0.1, 0.104, 0.108), roughness=0.3)
 LIP = material("intake_lip", (0.36, 0.37, 0.38), metallic=0.8, roughness=0.35)
+HINGE = material("hinge_steel", (0.3, 0.31, 0.32), metallic=0.9, roughness=0.32)
+BRONZE = material("thrust_washer", (0.55, 0.36, 0.18), metallic=1.0, roughness=0.35)
 
 
 def mesh_object(name, verts, faces, materials, smooth=True, mat_index=None, recalc=True):
@@ -472,14 +474,56 @@ def panel(span, root_chord, tip_chord, sweep, thickness, stations=4):
     return pv, pf
 
 
+def hinge_ring(r0, r1, h, bevel=0.004, segments=40):
+    """A bevelled annulus about local Z, as (verts, faces)."""
+    prof = [(r0, -h), (r1 - bevel, -h), (r1, bevel - h), (r1, h - bevel), (r1 - bevel, h), (r0, h)]
+    v = [(r * math.cos(2 * math.pi * k / segments), r * math.sin(2 * math.pi * k / segments), z)
+         for r, z in prof for k in range(segments)]
+    f = [[p * segments + k, p * segments + (k + 1) % segments, (p + 1) % len(prof) * segments + (k + 1) % segments,
+          (p + 1) % len(prof) * segments + k] for p in range(len(prof)) for k in range(segments)]
+    return v, f
+
+
+# Each wing root carries a steel lug ring round the pivot post; the two rings stack with a bronze thrust washer
+# between them, and a flanged retainer, domed cap and castellated nut close the post under the lower wing.
 wv, wf = panel(**WING)
+rv, rf = hinge_ring(0.041, 0.095, 0.0215)
+wing_mats = [0] * len(wf) + [1] * len(rf)
+wv, wf = wv + rv, wf + [[len(wv) + q for q in f] for f in rf]
 belly_z = section(WING_PIVOT_Y)[3] - section(WING_PIVOT_Y)[2]
-wing_r = mesh_object("WingR", wv, wf, [PAINT])
-wing_l = mesh_object("WingL", *mirrored(wv, wf), [PAINT])
+wing_r = mesh_object("WingR", wv, wf, [PAINT, HINGE], mat_index=wing_mats)
+wing_l = mesh_object("WingL", *mirrored(wv, wf), [PAINT, HINGE], mat_index=wing_mats)
 WING_Z = {1: belly_z - 0.025, -1: belly_z - 0.07}
-lathe("WingPivot", [(0.0, -0.035), (0.075, -0.035), (0.075, 0.035), (0.0, 0.035)], [NOZZLE], segments=40,
-      smooth=False).matrix_world = Matrix.Translation((0, WING_PIVOT_Y, belly_z - 0.035)) @ Matrix.Rotation(
-    math.pi / 2, 4, "X")
+post = lathe("WingPivot", [(0.0, 0.012), (0.04, 0.012), (0.04, -0.0466), (0.1, -0.0466), (0.1, -0.0484),
+                           (0.04, -0.0484), (0.04, -0.092), (0.104, -0.092), (0.104, -0.098), (0.1, -0.102),
+                           (0.07, -0.102), (0.066, -0.11), (0.056, -0.117), (0.04, -0.122), (0.0, -0.124)],
+             [HINGE, BRONZE], segments=48, mat_of=lambda p: 1 if p in (2, 3, 4) else 0)
+post.matrix_world = Matrix.Translation((0, WING_PIVOT_Y, belly_z)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+post.data.set_sharp_from_angle(angle=math.radians(40))
+hv, hf = [], []
+
+
+def hardware(verts, faces, matrix):
+    hf.extend([[len(hv) + q for q in f] for f in faces])
+    hv.extend(matrix @ Vector(v) for v in verts)
+
+
+def hex_prism(r, z0, z1):
+    ring = [(r * math.cos(math.pi * k / 3), r * math.sin(math.pi * k / 3)) for k in range(6)]
+    return ([(x, y, z0) for x, y in ring] + [(x, y, z1) for x, y in ring],
+            [list(range(6)), list(range(11, 5, -1))] + [[k, (k + 1) % 6, 6 + (k + 1) % 6, 6 + k] for k in range(6)])
+
+
+at_post = Matrix.Translation((0, WING_PIVOT_Y, belly_z))
+hardware(*hex_prism(0.026, -0.121, -0.134), at_post)
+for k in range(6):
+    hardware(*box_mesh(0.012, 0.026, -0.006, 0.006, -0.14, -0.133), at_post @ Matrix.Rotation(math.pi / 3 * k, 4, "Z"))
+for k in range(8):
+    a = math.pi / 8 + math.pi / 4 * k
+    hardware(*hex_prism(0.0075, -0.1015, -0.107), at_post @ Matrix.Translation((0.086 * math.cos(a), 0.086 * math.sin(a), 0)))
+hardware(*pipe_mesh([(-0.024, 0, -0.128), (-0.03, 0, -0.1375), (0.03, 0, -0.1375), (0.031, 0, -0.127)], 0.0022,
+                    segments=6), at_post @ Matrix.Rotation(math.pi / 6, 4, "Z"))
+detail(mesh_object("WingPivotHardware", hv, hf, [HINGE], smooth=False))
 
 fv, ff = panel(**FIN)
 fin_r = mesh_object("FinR", fv, ff, [PAINT])
@@ -891,10 +935,10 @@ for side, top_key, bottom_key in ((1, "r_top", "r_bottom"), (-1, "l_top", "l_bot
 
 # ---- States ----------------------------------------------------------------------------------------------
 def set_state(wings, fins, doors, rams_out, pylon):
-    a = WING_SWEEP if wings else math.pi / 2
+    a = lerp(math.pi / 2, WING_SWEEP, wings)
     wing_r.matrix_world = Matrix.Translation((0, WING_PIVOT_Y, WING_Z[1])) @ Matrix.Rotation(-a, 4, "Z")
     wing_l.matrix_world = Matrix.Translation((0, WING_PIVOT_Y, WING_Z[-1])) @ Matrix.Rotation(a, 4, "Z")
-    cant = FIN_CANT if fins else FIN_STOWED
+    cant = lerp(FIN_STOWED, FIN_CANT, fins)
     for side, obj in ((1, fin_r), (-1, fin_l)):
         hinge = (side * FIN_X, FIN_Y, top_z(FIN_X, FIN_Y) - 0.008)
         obj.matrix_world = (Matrix.Translation(hinge) @ Matrix.Rotation(FIN_PITCH, 4, "X")
@@ -1086,6 +1130,117 @@ skin_image.source = "FILE"
 skin_image.pack()
 del pixels, grooves, rivets, tint
 
+# Stencils: words set in Blender's own font, triangulated and rasterised into a second skin image holding ink colour
+# and coverage. Each stencil reads upright for someone standing on its side, or nose-up from above or below.
+ink = np.zeros((H, W, 4), np.float32)
+WHITE, RED, AMBER = (0.75, 0.75, 0.71), (0.55, 0.05, 0.035), (0.75, 0.55, 0.08)
+READING = {"right": ((1, 0), (0, 1)), "left": ((-1, 0), (0, -1)), "spine": ((0, -1), (1, 0)), "belly": ((0, -1), (1, 0))}
+
+
+def glyph_outline(text):
+    curve = bpy.data.curves.new("stencil", "FONT")
+    curve.body, curve.align_x, curve.space_line = text, "CENTER", 1.35
+    obj = bpy.data.objects.new("stencil", curve)
+    scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    tris = np.array([[(v.co.x, v.co.y) for v in f.verts] for f in bm.faces])
+    bm.free()
+    obj.to_mesh_clear()
+    bpy.data.objects.remove(obj)
+    bpy.data.curves.remove(curve)
+    return tris
+
+
+CAP_HEIGHT = glyph_outline("H")[..., 1].max()
+
+
+def glyphs(text, height):
+    """Triangles of text in metres, centred, its capitals height tall."""
+    tris = glyph_outline(text) * (height / CAP_HEIGHT)
+    lo, hi = tris.reshape(-1, 2).min(0), tris.reshape(-1, 2).max(0)
+    return tris - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]
+
+
+def outline(w, h, line):
+    """Triangles of a rectangular frame w by h with its bars line thick."""
+    bars = [(-w / 2, -h / 2, w / 2, -h / 2 + line), (-w / 2, h / 2 - line, w / 2, h / 2),
+            (-w / 2, -h / 2, -w / 2 + line, h / 2), (w / 2 - line, -h / 2, w / 2, h / 2)]
+    return np.array([t for x0, y0, x1, y1 in bars for t in (((x0, y0), (x1, y0), (x1, y1)), ((x0, y0), (x1, y1), (x0, y1)))])
+
+
+def disc(r0, r1, n=32):
+    a = [2 * math.pi * k / n for k in range(n + 1)]
+    ring = [((r0 * math.cos(p), r0 * math.sin(p)), (r1 * math.cos(p), r1 * math.sin(p))) for p in a]
+    return np.array([t for (i0, o0), (i1, o1) in zip(ring, ring[1:]) for t in ((i0, o0, o1), (i0, o1, i1))])
+
+
+def stencil(tris, y, s, facing, color, ss=4):
+    """Rasterise local triangles (metres, x reading right, y up) onto the skin round (y, s)."""
+    (ry, rs), (uy, us) = READING[facing]
+    m_per_s = top_m if (s % 1) < 0.5 else bottom_m
+    u = px_u(y + ry * tris[..., 0] + uy * tris[..., 1])
+    v = px_v(s + (rs * tris[..., 0] + us * tris[..., 1]) / m_per_s)
+    u0, v0 = int(math.floor(u.min())), int(math.floor(v.min()))
+    w, h = int(math.ceil(u.max())) - u0 + 1, int(math.ceil(v.max())) - v0 + 1
+    hit = np.zeros((h * ss, w * ss), bool)
+    gu, gv = (u - u0) * ss - 0.5, (v - v0) * ss - 0.5
+    for (ax, bx, cx), (ay, by, cy) in zip(gu, gv):
+        x0, x1 = max(int(min(ax, bx, cx)), 0), min(int(max(ax, bx, cx)) + 2, w * ss)
+        y0, y1 = max(int(min(ay, by, cy)), 0), min(int(max(ay, by, cy)) + 2, h * ss)
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        e = [(qx - px) * (yy - py) - (qy - py) * (xx - px) for (px, py), (qx, qy) in
+             (((ax, ay), (bx, by)), ((bx, by), (cx, cy)), ((cx, cy), (ax, ay)))]
+        inside = ((e[0] >= 0) & (e[1] >= 0) & (e[2] >= 0)) | ((e[0] <= 0) & (e[1] <= 0) & (e[2] <= 0))
+        hit[y0:y1, x0:x1] |= inside
+    cover = hit.reshape(h, ss, w, ss).mean(axis=(1, 3))
+    rows, cols = np.arange(v0, v0 + h)[:, None] % H, np.arange(u0, u0 + w)[None, :]
+    patch = ink[rows, cols]
+    patch[..., :3] = patch[..., :3] * (1 - cover[..., None]) + np.array(color) * cover[..., None]
+    patch[..., 3] = np.maximum(patch[..., 3], cover)
+    ink[rows, cols] = patch
+
+
+def label(text, y, s, facing, height, color=WHITE, frame=None):
+    tris = glyphs(text, height)
+    if frame:
+        span = tris.reshape(-1, 2)
+        w, h = np.ptp(span[:, 0]) + 2.4 * height, np.ptp(span[:, 1]) + 1.6 * height
+        tris = np.concatenate([tris, outline(w, h, frame)])
+    stencil(tris, y, s, facing, color)
+
+
+DOOR_MID = ds(0.15, 0.1)
+for side, facing in ((1, "right"), (-1, "left")):
+    flip = (lambda s: s % 1) if side > 0 else (lambda s: (0.5 - s) % 1)
+    label("LRMC-2 INTERLOPER", 2.75, flip(DOOR_MID), facing, 0.05)
+    label("BAANISH ARMORY  S/N 0001  LOT 01", 2.75, flip(DOOR_MID - ds(0.075, 0.1)), facing, 0.022)
+    label("CAUTION\nBAY DOOR AND EJECTOR RAMS\nKEEP CLEAR WHEN ARMED", 1.45,
+          flip(-ds(0.09, 0.9)), facing, 0.02, AMBER, frame=0.004)
+    label("DANGER  INTAKE", 4.2, flip(-ds(0.06, 0.9)), facing, 0.032, RED, frame=0.005)
+    label("DANGER  EXHAUST", 0.62, flip(ds(0.09, 0.1)), facing, 0.03, RED, frame=0.005)
+for y in (1.62, 3.2, 4.3):
+    label("NO STEP", y, 0.25, "spine", 0.04)
+for y, sign in zip(LUG_Y, (-1, 1)):
+    label("HOIST", y + sign * 0.11, 0.25, "spine", 0.022)
+label("FUEL  JP-10\nGROUND BEFORE REFUELING", 2.46 + 0.17, 0.25 + SPINE + ds(0.07, 0.2), "left", 0.018)
+for y in (1.25, 4.3):
+    stencil(disc(0.022, 0.03), y, 0.75, "belly", WHITE)
+    label("JACK POINT", y - 0.07, 0.75, "belly", 0.02)
+stencil_image = bpy.data.images.new("skin_stencils", W, H, alpha=True)
+stencil_image.colorspace_settings.name = "Non-Color"
+stencil_image.alpha_mode = "CHANNEL_PACKED"
+stencil_image.pixels.foreach_set(ink.ravel())
+stencil_image.filepath_raw = os.path.join(OUT, "skin_stencils.png")
+stencil_image.file_format = "PNG"
+stencil_image.save()
+stencil_image.source = "FILE"
+stencil_image.pack()
+del ink
+
 PANELS = material("paint_panels", (0.2, 0.215, 0.235), roughness=0.42)
 skin_nodes, skin_links = PANELS.node_tree.nodes, PANELS.node_tree.links
 
@@ -1121,7 +1276,15 @@ radome = node_op("GREATER_THAN", skin_xyz.outputs["Y"], 4.72)
 paint_rgb = node_op("ADD", node_op("SCALE", (0.04, 0.012, -0.03), radome, vector=True), (0.2, 0.215, 0.235), vector=True)
 lightness = node_op("ADD", node_op("ADD", node_op("MULTIPLY", groove, -0.7), node_op("MULTIPLY", shade, 0.6)), node_op("MULTIPLY", fastener, 0.2))
 bsdf = skin_nodes["Principled BSDF"]
-skin_links.new(node_op("SCALE", paint_rgb, node_op("ADD", lightness, 0.7), vector=True), bsdf.inputs["Base Color"])
+stencil_tex = skin_nodes.new("ShaderNodeTexImage")
+stencil_tex.image, stencil_tex.interpolation = stencil_image, "Linear"
+skin_links.new(skin_uv.outputs[0], stencil_tex.inputs["Vector"])
+painted = skin_nodes.new("ShaderNodeMix")
+painted.data_type = "RGBA"
+skin_links.new(stencil_tex.outputs["Alpha"], painted.inputs["Factor"])
+skin_links.new(node_op("SCALE", paint_rgb, node_op("ADD", lightness, 0.7), vector=True), painted.inputs["A"])
+skin_links.new(stencil_tex.outputs["Color"], painted.inputs["B"])
+skin_links.new(painted.outputs["Result"], bsdf.inputs["Base Color"])
 skin_links.new(node_op("ADD", node_op("MULTIPLY", groove, 0.2), node_op("SUBTRACT", 0.42, node_op("MULTIPLY", radome, 0.08))), bsdf.inputs["Roughness"])
 skin_bump = skin_nodes.new("ShaderNodeBump")
 skin_bump.inputs["Strength"].default_value = 1.0
@@ -1183,6 +1346,7 @@ def backdrop(color, strength):
     SKY.inputs["Strength"].default_value = strength
 
 
+# ---- Stills ----------------------------------------------------------------------------------------------
 backdrop((0.42, 0.5, 0.6), 0.9)
 set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
 look("cam_flight", (-5.5, 9.8, -7.8), (0, 2.4, -0.1))
@@ -1208,6 +1372,13 @@ for obj in (o for s in scythes.values() for o in (s, *s.children)):
 set_state(wings=False, fins=True, doors=False, rams_out=False, pylon=False)
 look("cam_top", (1.7, 4.9, 1.6), (0.0, 2.7, 0.25), lens=35)
 shoot("7-top-close-up", (1920, 1080))
+
+set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
+look("cam_hinge", (-1.0, 3.6, -1.2), (0.0, 2.6, belly_z - 0.07), lens=50)
+shoot("8-wing-hinge", (1920, 1080))
+set_state(wings=False, fins=True, doors=False, rams_out=False, pylon=False)
+look("cam_markings", (3.1, 2.65, -0.45), (0.0, 2.65, -0.05), lens=24)
+shoot("9-markings", (1920, 1080))
 
 
 # ---- Orthographic sheet ------------------------------------------------------------------------------------
