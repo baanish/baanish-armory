@@ -14,6 +14,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     public const string PluginGuid = "dev.baanish.karambit";
     private static readonly Dictionary<ARHSeeker, KarambitSeeker> Seekers = new();
     private static ManualLogSource log = null!;
+    private static bool returningToStock;
     private Harmony harmony = null!;
 
     private void Awake()
@@ -37,13 +38,22 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     {
         private static bool Prefix(ARHSeeker __instance, Unit target, GlobalPosition aimpoint, Missile ___missile)
         {
-            if (___missile.definition == null || ___missile.definition.jsonKey != KarambitPolicy.MissileKey)
+            if (returningToStock || ___missile.definition == null || ___missile.definition.jsonKey != KarambitPolicy.MissileKey)
                 return true;
             if (!___missile.IsServer || !___missile.LocalSim)
                 return false;
             if (Seekers.TryGetValue(__instance, out KarambitSeeker previous))
                 previous.Unsubscribe();
-            Seekers[__instance] = new KarambitSeeker(__instance, ___missile, target, aimpoint);
+            try
+            {
+                Seekers[__instance] = new KarambitSeeker(__instance, ___missile, target, aimpoint);
+            }
+            catch (Exception e)
+            {
+                Seekers.Remove(__instance);
+                log.LogError($"Karambit guidance failed to start id={___missile.persistentID}; stock seeker takes over: {e}");
+                return true;
+            }
             return false;
         }
     }
@@ -95,7 +105,17 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             if (!Seekers.TryGetValue(__instance, out KarambitSeeker seeker))
                 return true;
             if (seeker.Missile.IsServer && seeker.Missile.LocalSim && !seeker.Missile.disabled)
-                seeker.Seek();
+            {
+                try
+                {
+                    seeker.Seek();
+                }
+                catch (Exception e)
+                {
+                    log.LogError($"Karambit guidance failed id={seeker.Missile.persistentID}; stock seeker takes over: {e}");
+                    seeker.ReturnToStock();
+                }
+            }
             return false;
         }
     }
@@ -155,6 +175,22 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             Missile.onDisableUnit -= OnDisabled;
             if (locked != null)
                 locked.onAddRadarChaff -= OnChaff;
+        }
+
+        public void ReturnToStock()
+        {
+            Unsubscribe();
+            Seekers.Remove(seeker);
+            Unit? target = UnitRegistry.TryGetUnit(Missile.targetID, out Unit current) ? current : designated;
+            returningToStock = true;
+            try
+            {
+                seeker.Initialize(target, Missile.GlobalPosition());
+            }
+            finally
+            {
+                returningToStock = false;
+            }
         }
 
         private void OnDisabled(Unit unit)
