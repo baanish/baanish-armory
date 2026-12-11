@@ -38,7 +38,7 @@ MonoBehaviour:
     target and releases two AAM-29 Scythes at 8 km.
   fireInterval: 0.5
   muzzleVelocity: 0
-  maxSpeed: -1
+  maxSpeed: 300
   dragCoef: 0.3
   gravMult: 1
   pierceDamage: 700

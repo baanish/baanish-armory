@@ -49,6 +49,8 @@ internal static class Lrmc2Seeker
     private static readonly MethodInfo TrackingStrength = AccessTools.Method(typeof(SARHSeeker), "GetTrackingStrength");
     private static readonly MethodInfo OnJam = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnJam");
     private static readonly MethodInfo OnChaff = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnChaff");
+    private static readonly AccessTools.FieldRef<Missile, float> FinArea = AccessTools.FieldRefAccess<Missile, float>("finArea");
+    private static readonly AccessTools.FieldRef<Missile, float> CurrentFinArea = AccessTools.FieldRefAccess<Missile, float>("currentFinArea");
 
     private sealed class StraightCourse
     {
@@ -98,6 +100,15 @@ internal static class Lrmc2Seeker
             (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal)
             Track(__instance, ___missile, ___targetUnit, ref ___targetTransform);
         return true;
+    }
+
+    // Missile.DeployFins never takes effect on the carrier: its folding-fin unfold runs through an RPC that does not
+    // invoke on the host, so it flies on the tenth of its fin area a missile spawns with. It then needs a large angle of
+    // attack to hold itself up, sinks over a long chase and goes far too fast once untargeted. Full fin area restores lift.
+    private static void Postfix(Missile ___missile)
+    {
+        if (___missile.definition != null && ___missile.definition.jsonKey == Lrmc2Policy.MissileKey)
+            CurrentFinArea(___missile) = FinArea(___missile);
     }
 
     private static void Track(SARHSeeker seeker, Missile missile, Unit target, ref Transform? targetTransform)

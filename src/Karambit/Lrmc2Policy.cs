@@ -15,9 +15,9 @@ internal static class Lrmc2Policy
     // With the datalink retarget option on, an untargeted carrier takes a known hostile inside this cone off its nose.
     public const float RetargetConeDegrees = 15f;
 
-    // The carrier rides a subsonic cruise body that reaches the release point against a fighter only from about 25 km head-on,
+    // The carrier cruises at 300 m/s and has reached the release point against a 250 m/s fighter from 45 km in a tail chase,
     // so an AI shooter holds its LRMC-2s until a target is that close; a player can still fire from any range.
-    public const float AiLaunchRange = 25000f;
+    public const float AiLaunchRange = 45000f;
 
     public const float ScytheLaunchPitchDegrees = 4f;
     public const float StraightAimDistance = 20000f;
