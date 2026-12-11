@@ -14,7 +14,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | SAAM-18 Karambit | [20-round salvo](#20-round-salvo) | Observed | ed2224f, DLL 514a340a | no |
 | SAAM-18 Karambit | [Stock guidance after a seeker fault](#stock-guidance-after-a-seeker-fault) | Observed | ac378a3 | no |
 | SAAM-18 Karambit | [Stock guidance when a game field is missing](#stock-guidance-when-a-game-field-is-missing) | Observed | ed2224f | no |
-| AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed at 1, 4, 6 and 8 km. Not yet tested at 10 and 12 km | 99cd872 | yes |
+| AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed | 99cd872 | yes |
 | Eyeball-XL | None | Not yet tested | none | no |
 
 ## SAAM-18 Karambit
@@ -117,10 +117,10 @@ Latest result. A SAH-46 Chicane at 500 m above ground fired one Lance at a time 
 | 4 km | 4,013 m | Locked at launch, hit the ground 66 m short. Tank lived | Observed |
 | 6 km | 5,972 m | Locked at launch, hit after 5.58 s. Tank killed | Observed |
 | 8 km | 7,969 m | Locked at launch, hit after 6.8 s. Tank killed | Observed |
-| 10 km | none | No shot. The tank was never spotted | Not yet tested |
-| 12 km | none | No shot. The tank was never spotted | Not yet tested |
+| 10 km | not recorded | Flown by hand. Hit the tank | Observed |
+| 12 km | not recorded | Flown by hand. Hit the tank | Observed |
 
-No Lance self-destructed. The cause of the ground hits at 1 and 4 km is not known. The 4 km tank sits lower than its neighbours. The full range mission was then flown by hand, with every tank revealed at the start, and the Lance's behaviour was accepted. That flight recorded no per-range results.
+No Lance self-destructed. The cause of the ground hits at 1 and 4 km is not known. The 4 km tank sits lower than its neighbours. The full range mission was then flown by hand, with every tank revealed at the start, and the Lance's behaviour was accepted. That flight recorded the hits at 10 and 12 km and no other per-range results.
 
 Repeat it by hand:
 
