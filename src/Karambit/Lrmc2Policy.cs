@@ -1,5 +1,12 @@
 namespace Baanish.Karambit;
 
+internal enum Lrmc2GuidanceSource
+{
+    Radar,
+    Datalink,
+    DeadReckoning,
+}
+
 // LRMC-2 Interloper flight rules, free of game types so the tests can pin them.
 internal static class Lrmc2Policy
 {
@@ -21,6 +28,11 @@ internal static class Lrmc2Policy
 
     public const float ScytheLaunchPitchDegrees = 4f;
     public const float StraightAimDistance = 20000f;
+
+    // The carrier's kinematics only reach past its shooter's radar, so a target its side's datalink tracks counts as a lock: the
+    // shooter's own radar first, then the side's track, and only with neither does it dead-reckon the last known motion.
+    public static Lrmc2GuidanceSource GuidanceSource(bool radarTrack, bool datalinkTrack) =>
+        radarTrack ? Lrmc2GuidanceSource.Radar : datalinkTrack ? Lrmc2GuidanceSource.Datalink : Lrmc2GuidanceSource.DeadReckoning;
 
     public static bool WarningAllowed(float distance) => distance <= WarningRange;
 
