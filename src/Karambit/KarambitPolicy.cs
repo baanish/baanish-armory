@@ -38,7 +38,6 @@ internal static class KarambitPolicy
 {
     public const string MissileKey = "baanish_karambit";
     public const float CueRadius = 1500f;
-    public const float CruiseMach = 2.5f;
     public const float CruiseClearance = 3.048f;
     public const float TerrainLookAheadSeconds = 6f;
     public const float LaunchAngleDegrees = 5f;
@@ -51,9 +50,6 @@ internal static class KarambitPolicy
     public const float LoftMinimumClimbDegrees = 5f;
     public const float JamTolerance = 0.60f;
     public const float LockPersistence = 4f;
-
-    // This stops motor acceleration at Mach 2.5; gravity and launch velocity can still exceed it.
-    public static float MotorSpeedLimit(float speedOfSound) => CruiseMach * speedOfSound;
 
     // Low aircraft and anti-air/ballistic missiles need intercept lead even below 1000 ft AGL.
     // A loft is a climb of at least 5 degrees and 5 m/s; smaller terrain-following corrections stay ground.
