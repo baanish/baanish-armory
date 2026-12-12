@@ -181,12 +181,13 @@ GameObject:
   - component: {fileID: 114709867586078768}
   - component: {fileID: 114044625135789424}
   - component: {fileID: 82589667821646929}
+  - component: {fileID: 2355465482105435392}
+  - component: {fileID: 114372920208702427}
   - component: {fileID: 82025901758691103}
   - component: {fileID: 114985305603660343}
   - component: {fileID: 136705390221481576}
   - component: {fileID: 114977153420339851}
-  - component: {fileID: 5270130470404175421}
-  - component: {fileID: 4700650277957825930}
+  - component: {fileID: 6620417108162905506}
   m_Layer: 0
   m_Name: baanish_lrmc2b
   m_TagString: Untagged
@@ -212,7 +213,7 @@ Transform:
   - {fileID: 4621510681728303}
   - {fileID: 4302127217294661}
   - {fileID: 4946936116752871}
-  - {fileID: 5578911232966217670}
+  - {fileID: 2610014945563426527}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -0, z: -0}
 --- !u!33 &33243736805655561
@@ -632,6 +633,71 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &2355465482105435392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709254077376921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1640689744, guid: 06dd3d5416bf43ea368cc39ff96e6d5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  missile: {fileID: 114044625135789424}
+  triggerMissileWarning: 1
+  proximityFuse: 1
+  lockPersistence: 2
+  tangibleDelay: 1.5
+  armDelay: 2.5
+  guidanceDelay: 0
+  selfDestructAtSpeed: 200
+  seekerAngle: 45
+  jamTolerance: 0.7
+--- !u!114 &114372920208702427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709254077376921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1763085734, guid: 06dd3d5416bf43ea368cc39ff96e6d5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  missile: {fileID: 114044625135789424}
+  triggerMissileWarning: 1
+  proximityFuse: 0
+  armRange: 2000
+  altitudeTarget: 12
+  formationSpacing: 50
+  terminalRange: 3000
+  terminalSearchRadius: 500
+  finDelay: 1
+  tangibleDelay: 2
+  guidanceDelay: 1
+  maxTargetSpeed: 30
+  booster: {fileID: 0}
+  jinkEvasion:
+    amount: 0
+    period: 0
+    minRange: 0
+    maxRange: 0
+    minSpeed: 300
+    flat: 0
+  topAttack:
+    Amount: 0
+    TooCloseRange: 2000
+    probability: 1
+    minRange: 0
+    maxRange: 0
+    armorSelective: 0
+  terminalBoost:
+    Amount: 0
+    minRange: 0
+    maxRange: 0
 --- !u!82 &82025901758691103
 AudioSource:
   m_ObjectHideFlags: 0
@@ -833,29 +899,7 @@ MonoBehaviour:
     To: 3
     Timing: 0
     Interval: 0.1
---- !u!114 &5270130470404175421
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1709254077376921}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 1640689744, guid: 06dd3d5416bf43ea368cc39ff96e6d5a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  missile: {fileID: 114044625135789424}
-  triggerMissileWarning: 1
-  proximityFuse: 1
-  lockPersistence: 2
-  tangibleDelay: 1.5
-  armDelay: 2.5
-  guidanceDelay: 0
-  selfDestructAtSpeed: 200
-  seekerAngle: 45
-  jamTolerance: 0.7
---- !u!114 &4700650277957825930
+--- !u!114 &6620417108162905506
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -870,8 +914,8 @@ MonoBehaviour:
   missile: {fileID: 114044625135789424}
   casings: []
   submunitions:
-  - {fileID: 2083470616653394434}
-  - {fileID: 3151058830356266712}
+  - {fileID: 3328639607644826213}
+  - {fileID: 7058896499899209390}
   submunitionType: {fileID: 11400000, guid: 0e5fa810506d5a847970901e2c46da6c, type: 2}
   ejectSpeed: 3
   ejectInterval: 0.1
@@ -1172,7 +1216,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2083470616653394434
+--- !u!1 &3328639607644826213
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1180,7 +1224,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1481512813599648563}
+  - component: {fileID: 1071118669540794797}
   m_Layer: 0
   m_Name: AAM2_single
   m_TagString: Untagged
@@ -1188,22 +1232,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1481512813599648563
+--- !u!4 &1071118669540794797
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2083470616653394434}
+  m_GameObject: {fileID: 3328639607644826213}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.000000044703484, y: 0, z: -0.62500006}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1345006870349220205}
+  m_Father: {fileID: 8934728698205567092}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3151058830356266712
+--- !u!1 &7058896499899209390
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1211,7 +1255,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5079647987136426337}
+  - component: {fileID: 7747093852177938884}
   m_Layer: 0
   m_Name: AAM1_single
   m_TagString: Untagged
@@ -1219,22 +1263,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5079647987136426337
+--- !u!4 &7747093852177938884
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3151058830356266712}
+  m_GameObject: {fileID: 7058896499899209390}
   serializedVersion: 2
   m_LocalRotation: {x: -0.00000005, y: -0, z: 5e-15, w: -1}
   m_LocalPosition: {x: 0.00000004180812, y: 0.00000006250001, z: -0.62500006}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6529643887844872607}
+  m_Father: {fileID: 3731531855689457798}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &714047445409977042
+--- !u!1001 &6970493227170800587
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -1768,28 +1812,28 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1964311337430408127, guid: 9b9a3d268f9628c419d18d84bfd3460b,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1481512813599648563}
+      addedObject: {fileID: 1071118669540794797}
     - targetCorrespondingSourceObject: {fileID: 6013777591518135117, guid: 9b9a3d268f9628c419d18d84bfd3460b,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5079647987136426337}
+      addedObject: {fileID: 7747093852177938884}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9b9a3d268f9628c419d18d84bfd3460b, type: 3}
---- !u!4 &1345006870349220205 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1964311337430408127, guid: 9b9a3d268f9628c419d18d84bfd3460b,
-    type: 3}
-  m_PrefabInstance: {fileID: 714047445409977042}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5578911232966217670 stripped
+--- !u!4 &2610014945563426527 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4937221084950600980, guid: 9b9a3d268f9628c419d18d84bfd3460b,
     type: 3}
-  m_PrefabInstance: {fileID: 714047445409977042}
+  m_PrefabInstance: {fileID: 6970493227170800587}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6529643887844872607 stripped
+--- !u!4 &3731531855689457798 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6013777591518135117, guid: 9b9a3d268f9628c419d18d84bfd3460b,
     type: 3}
-  m_PrefabInstance: {fileID: 714047445409977042}
+  m_PrefabInstance: {fileID: 6970493227170800587}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8934728698205567092 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1964311337430408127, guid: 9b9a3d268f9628c419d18d84bfd3460b,
+    type: 3}
+  m_PrefabInstance: {fileID: 6970493227170800587}
   m_PrefabAsset: {fileID: 0}
