@@ -44,6 +44,28 @@ class Surface:
         return mesh
 
 
+def bay_uv(point):
+    return (.02 + (point[1]-.85)*.25, .01 + (point[2]+.35)*.25)
+
+
+def bay_detail(m, inside, side):
+    tank = m["TANK"]
+    stations = [tank["y0"] + (tank["y1"]-tank["y0"])*t for t in (.01,.06,.2,.5,.8,.94,.99)]
+    vertices, faces = m["tank_mesh"](**tank, stations=stations, segments=8)
+    for face in faces:
+        points = [vertices[i] for i in face]
+        normal = (Vector(points[1])-Vector(points[0])).cross(Vector(points[2])-Vector(points[0]))
+        if len(face) == 4 or normal.y * (points[0][1]-stations[3]) < 0:
+            points.reverse()
+        uv = [bay_uv(p) for p in points] if len(face) == 4 and normal.x < 0 else 6
+        inside.face([(side*x,y,z) for x,y,z in points], uv, side < 0)
+    for vertices, faces in m["bay_solids"]:
+        for face in faces:
+            points = [(side*vertices[i][0], *vertices[i][1:]) for i in face]
+            uv = [bay_uv(p) for p in points] if all(i >= 4 for i in face) else 3
+            inside.face(points, uv, side < 0)
+
+
 def airframe(m, lod):
     body, inside = Surface(), Surface()
     parts = {"Body": body, "Interior": inside}
@@ -86,7 +108,9 @@ def airframe(m, lod):
                 front.append(parent @ v)
             dst.face(front, uv)
             back = [v - Vector((.009, 0, 0)) for v in front]
-            dst.face(back, 2, True)
+            inner_uv = [(.77 + (ys[k]-.85)*.056, .30 + abs(angles[l]-(0 if side == "R" else pi))*.026)
+                        for k,l in keys]
+            dst.face(back, inner_uv, True)
             for h, boundary in enumerate((t0 in cuts, ys[i+1] == m["BAY"][1], t1 in cuts, ys[i] == m["BAY"][0])):
                 if boundary:
                     k = (h + 1) % 4
@@ -110,8 +134,10 @@ def airframe(m, lod):
         for a,b in zip(edges,edges[1:]):
             for j in range(3):
                 quad = [a[j], b[j], b[j+1], a[j+1]]
-                uv = [(.02 + (p.y-.85)*.25, (.02 if side == 1 else .12) + .084*(p.z+.2)/.52) for p in quad]
+                uv = [bay_uv(p) for p in quad]
                 inside.face(quad, uv if j == 1 else 2)
+        if lod == 0:
+            bay_detail(m, inside, side)
     duct(body, lod)
     return parts
 

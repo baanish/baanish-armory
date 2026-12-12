@@ -8,14 +8,14 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-from scipy.ndimage import binary_erosion, distance_transform_edt
+from scipy.ndimage import binary_erosion, distance_transform_edt, gaussian_filter
 
 from paint_context import BOUNDS, SIZE
 
 
 N = 4096
-INK = "#1c2931"
-OCHRE = "#d69337"
+INK = "#26272a"
+OCHRE = "#e7b646"
 SEAMS = (.03152, .12, .1832, .342, .638, .79, .9032)
 
 
@@ -45,6 +45,9 @@ def base(folder, name):
         for k in range(12):
             for i in (k, -1-k):
                 rgb[i] = edge + (rgb[i] - edge) * k / 12
+    shade = rgb.mean(axis=2, keepdims=True)
+    neutral = (123, 124, 129) if name == "shell" else (111, 113, 118)
+    rgb = np.clip(neutral + (shade - np.median(shade))*1.4, 0, 255).astype("uint8")
     l, t, r, b = box(*BOUNDS[name])
     return Image.fromarray(rgb).resize((r-l, b-t), Image.Resampling.LANCZOS), (l, t)
 
@@ -54,8 +57,6 @@ def stencil(atlas, font, text, center, width, height, bounds, flip):
     glyph = Image.new("L", (int(face.getlength(text))+32, 256))
     ImageDraw.Draw(glyph).text((12, 0), text, 255, font=face)
     glyph = glyph.crop(glyph.getbbox()).resize((round(width*N), round(height*N)), Image.Resampling.LANCZOS)
-    draw = ImageDraw.Draw(glyph)
-    draw.line((0, glyph.height//2, glyph.width, glyph.height//2), 0, width=3)
     if flip:
         glyph = glyph.transpose(Image.Transpose.ROTATE_180)
     x, y = pt(*center)
@@ -70,33 +71,49 @@ def stencil(atlas, font, text, center, width, height, bounds, flip):
     atlas.paste(INK, (x, y, x+glyph.width, y+glyph.height), glyph)
 
 
+def bay_paint(folder, atlas, relief):
+    with np.load(folder / "bay.npz") as bake:
+        depth, base = bake["depth"], bake["base"]
+    shadow = np.zeros_like(depth)
+    for radius in (4, 16, 40):
+        shadow += np.clip((gaussian_filter(depth, radius)-depth)*1024/radius, 0, 1)
+    paint = base * (1 - .19*shadow[:,:,None])
+    detail = (depth - gaussian_filter(depth, 10))*1024
+    origin = pt(.02, .1975)
+    atlas.paste(Image.fromarray(np.rint(paint).astype("uint8")), origin)
+    relief.paste(Image.fromarray(np.clip(128 + detail*7, 55, 201).astype("uint8")), origin)
+
+
 def compose(folder, source, font):
     nodes = json.loads((folder / "interloper.json").read_text())["nodes"]
-    atlas = Image.new("RGB", (N, N), "#abb5b7")
+    atlas = Image.new("RGB", (N, N), "#77787d")
     for name in BOUNDS:
         paint, origin = base(source, name)
         atlas.paste(paint, origin)
     color = ImageDraw.Draw(atlas)
     relief = Image.new("L", atlas.size, 128)
     profile = ImageDraw.Draw(relief)
-    for i, tone in enumerate(("#acb6b7", "#10181d", "#414c51", "#68747b", "#889295", "#27353f")):
+    for i, tone in enumerate(("#77787d", "#10181d", "#414c51", "#68747b", "#889295", "#27353f", "#7c8065")):
         u = .045 + i*.09
         color.rectangle(box(u-.03, .42, u+.03, .48), tone)
-    color.rectangle(box(.9032, .50, .99, .99), "#27353f")
-    color.rectangle(box(.912, .50, .925, .99), OCHRE)
-    color.rectangle(box(.02, .50, .06, .99), "#515e66")
+    for l, r, tone in ((.9032, .99, "#aeafb0"), (.79, .801, OCHRE),
+                       (.171, .1832, "#37393e"), (.02, .06, "#49494d"),
+                       (.632, .638, "#38393d")):
+        color.rectangle(box(l, .50, r, .99), tone)
 
     def groove(a, b):
         line = (pt(*a), pt(*b))
-        color.line(line, "#788589", 3)
-        profile.line(line, 66, 4)
+        color.line(line, "#53555a", 3)
+        profile.line(line, 79, 4)
 
     for u in SEAMS:
         groove((u, .505), (u, .985))
-        for v in np.arange(.511, .98, .008):
-            x, y = pt(u+.003, v)
-            color.ellipse((x-2, y-2, x+2, y+2), "#7d898d")
-            profile.ellipse((x-3, y-3, x+3, y+3), 82)
+        if u not in (.1832, .638, .9032):
+            continue
+        for v in np.arange(.515, .98, .47/40):
+            x, y = pt(u+.006, v)
+            color.ellipse((x-5, y-5, x+5, y+5), "#8c8c90", "#505156", 2)
+            profile.ellipse((x-5, y-5, x+5, y+5), 69)
     for node in nodes:
         if node["lod"] != 0 or not node["name"].startswith("BayDoor"):
             continue
@@ -109,22 +126,43 @@ def compose(folder, source, font):
         flip = "DoorL" in node["name"]
         mid = (b+t)/2
         if node["name"].endswith("Upper"):
-            stencil(atlas, font, "LRMC-2", (.49, mid), .174, .029, (l,b,r,t), flip)
-            stencil(atlas, font, "INTERLOPER", (.714, mid), .121, .014, (l,b,r,t), flip)
-            stencil(atlas, font, "A-017", (.26, mid), .064, .012, (l,b,r,t), flip)
+            row = mid + (.014 if flip else -.014)
+            stencil(atlas, font, "LRMC-2", (.71, row), .076, .012, (l,b,r,t), flip)
+            stencil(atlas, font, "INTERLOPER", (.553, row), .085, .0085, (l,b,r,t), flip)
+            color.rectangle(box(.759, row-.008, .779, row+.008), "#b5b5b4")
+            for j in range(-2, 3):
+                v = row + j*.002
+                color.line((pt(.762, v), pt(.776, v)), "#707075", 2)
+            for u in (.258, .85):
+                rect = box(u-.029, row-.014, u+.029, row+.014)
+                color.rounded_rectangle(rect, 18, outline="#424347", width=4)
+                profile.rounded_rectangle(rect, 18, outline=69, width=5)
+                color.rectangle(box(u-.01, row-.003, u+.01, row+.003), INK)
+                color.rectangle(box(u, row-.002, u+.009, row+.002), "#929398")
         else:
             for u in (.26, .71):
                 rect = box(u-.036, mid-.012, u+.036, mid+.012)
-                color.rounded_rectangle(rect, 16, outline="#69767a", width=4)
+                color.rounded_rectangle(rect, 16, outline="#54565b", width=4)
                 profile.rounded_rectangle(rect, 16, outline=55, width=5)
                 color.rectangle(box(u-.013, mid-.002, u+.013, mid+.002), INK)
-    for v in (.061, .161):
-        color.rectangle(box(.01, v-.05, .97, v+.05), "#465055")
-        for u in np.arange(.04, .92, .075):
-            color.rounded_rectangle(box(u, v-.031, u+.049, v+.031), 16, fill="#343f46")
-            profile.rounded_rectangle(box(u, v-.031, u+.049, v+.031), 16, fill=81)
+    bay_paint(folder, atlas, relief)
+    color.rectangle(box(.76, .29, .99, .335), "#555b60")
+    for u in np.linspace(.77, .95, 7):
+        panel = box(u+.002, .303, u+.028, .322)
+        color.rounded_rectangle(panel, 15, fill="#43494e", outline="#363c42", width=3)
+        profile.rounded_rectangle(panel, 15, fill=65)
+        for v in (.302, .323):
+            x,y = pt(u+.001, v)
+            color.ellipse((x-2,y-2,x+2,y+2), "#999fa2")
+    rng = np.random.default_rng(17)
+    for bounds in BOUNDS.values():
+        l, t, r, b = box(*bounds)
+        field = np.array(atlas.crop((l,t,r,b)))
+        grain = rng.normal(0, 3, field.shape[:2]).astype(np.int16)
+        field = np.clip(field + grain[:,:,None], 0, 255).astype("uint8")
+        atlas.paste(Image.fromarray(field), (l,t))
     atlas.save(folder / "Interloper.png")
-    h = np.asarray(relief.filter(ImageFilter.GaussianBlur(1.25)), dtype=np.float32) / 48
+    h = np.asarray(relief.filter(ImageFilter.GaussianBlur(1.25)), dtype=np.float32) / 64
     dy, dx = np.gradient(h)
     normal = np.stack((-dx, dy, np.ones_like(h)), axis=2)
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
