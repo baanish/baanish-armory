@@ -6,7 +6,7 @@ Requires Nuclear Option 0.34.2, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1]
 
 ## Install
 
-Download `baanish-armory_0.3.0-manual-install.zip` from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep both `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
+Download `baanish-armory_0.4.0-manual-install.zip` from the [0.4.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.4.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep both `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
