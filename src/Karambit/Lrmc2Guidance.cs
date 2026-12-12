@@ -174,3 +174,28 @@ internal static class Lrmc2Seeker
             missile.SetProxyFuse(targetTransform, target.rb);
     }
 }
+
+// Stock Missile.ApplyAero trims any steering torque that would carry a pitch or yaw rate past the turn limit, but it signs
+// the trim by the torque, not by the rate. A rate already past the limit (a roll in a limit-rate turn swings rate between
+// the axes, and the limit falls as speed rises) then grows instead of shrinking, about doubling each physics step until the
+// carrier tumbles, bleeds its speed and sinks. Holding the carrier's pitch and yaw rates to the limit before the trim keeps
+// it in the case stock handles correctly.
+[HarmonyPatch(typeof(Missile), "ApplyAero")]
+internal static class Lrmc2RateLimit
+{
+    private static readonly AccessTools.FieldRef<Missile, Vector3> LocalAngularVel = AccessTools.FieldRefAccess<Missile, Vector3>("localAngularVel");
+    private static readonly AccessTools.FieldRef<Missile, float> MaxTurnRate = AccessTools.FieldRefAccess<Missile, float>("maxTurnRate");
+    private static readonly AccessTools.FieldRef<Missile, float> GLimit = AccessTools.FieldRefAccess<Missile, float>("gLimit");
+
+    private static void Prefix(Missile __instance)
+    {
+        if (__instance.definition == null || __instance.definition.jsonKey != Lrmc2Policy.MissileKey)
+            return;
+        float limit = Lrmc2Policy.BodyRateLimit(MaxTurnRate(__instance), GLimit(__instance), __instance.speed);
+        ref Vector3 rate = ref LocalAngularVel(__instance);
+        if (Mathf.Abs(rate.x) <= limit && Mathf.Abs(rate.y) <= limit)
+            return;
+        rate = new Vector3(Mathf.Clamp(rate.x, -limit, limit), Mathf.Clamp(rate.y, -limit, limit), rate.z);
+        __instance.rb.angularVelocity = __instance.transform.TransformVector(rate);
+    }
+}
