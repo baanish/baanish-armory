@@ -169,6 +169,14 @@ Equal(0.0996f, Lrmc2Policy.JamAfterDecay(0.1f, 0f, 0.02f), "linked carrier decay
 Equal(0f, Lrmc2Policy.JamAfterDecay(0.001f, 1f, 1f), "jam decay stops at zero");
 Equal(true, Lrmc2Policy.InZone(30000f, 15f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile 15 degrees off the nose is inside the retarget cone");
 Equal(false, Lrmc2Policy.InZone(30000f, 15.1f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile past 15 degrees is outside the retarget cone");
+string Assigned(string designated, int rounds, params (string, float)[] others) => string.Join(",", Lrmc2Policy.AssignTargets(designated, others, rounds));
+Equal("T,A", Assigned("T", 2, ("B", 2000f), ("A", 500f)), "the LRMC-2's second Scythe goes to the hostile nearest the carrier");
+Equal("T,T", Assigned("T", 2), "with no other hostile both Scythes go to the carrier's target");
+Equal("T,A", Assigned("T", 2, ("T", 100f), ("A", 500f), ("A", 500f)), "the target listed again, or a hostile listed twice, takes one slot");
+Equal("T,A,B,T", Assigned("T", 4, ("B", 2000f), ("A", 500f)), "fewer targets than rounds go round robin");
+Equal(true, Lrmc2Policy.RoundsCross(1f, -5f, -1f, 5f), "a right-bay round bound left and a left-bay round bound right cross");
+Equal(false, Lrmc2Policy.RoundsCross(1f, 5f, -1f, -5f), "rounds bound for their own sides do not cross");
+Equal(false, Lrmc2Policy.RoundsCross(1f, -5f, -1f, -5f), "two rounds bound for one side do not cross");
 Equal(9.81f * 2.5f / 300f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 300f), "LRMC-2 cruise: 2.5 g at 300 m/s holds pitch and yaw under 4.7 degrees per second");
 Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 100f), "LRMC-2 at 100 m/s is held by its 10 degree per second turn rate");
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));

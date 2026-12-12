@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Baanish.Karambit;
 
@@ -61,4 +62,25 @@ internal static class Lrmc2Policy
 
     public static bool InZone(float distance, float offNoseDegrees, float range, float coneDegrees) =>
         distance <= range && offNoseDegrees <= coneDegrees;
+
+    // One target per round: the carrier's own target first, since the shooter picked it, then the other candidates nearest
+    // the carrier first. With fewer targets than rounds the rounds go round robin over them, and a unit listed twice counts once.
+    public static T[] AssignTargets<T>(T designated, IEnumerable<(T unit, float distance)> others, int rounds) where T : class
+    {
+        List<(T unit, float distance)> nearest = new(others);
+        nearest.Sort((a, b) => a.distance.CompareTo(b.distance));
+        List<T> picked = new() { designated };
+        foreach ((T unit, _) in nearest)
+            if (picked.Count < rounds && !picked.Contains(unit))
+                picked.Add(unit);
+        T[] targets = new T[rounds];
+        for (int i = 0; i < rounds; i++)
+            targets[i] = picked[i % picked.Count];
+        return targets;
+    }
+
+    // Two rounds bound for targets on the far side from their own bays cross under the carrier once they steer, and collide;
+    // swapped, each turns away from the other. Sides are signed distances to the carrier's right.
+    public static bool RoundsCross(float seatSide0, float targetSide0, float seatSide1, float targetSide1) =>
+        seatSide0 * targetSide0 < 0f && seatSide1 * targetSide1 < 0f && seatSide0 * seatSide1 < 0f;
 }
