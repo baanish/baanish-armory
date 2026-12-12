@@ -276,6 +276,8 @@ for i in range(len(YS) - 1):
     for j in range(RING):
         if (i, j) in DOORS[1] or (i, j) in DOORS[-1]:
             continue
+        if 3.26 < YS[i] < 3.67 and abs(j + .5 - RING * .75) < 1:
+            continue
         faces.append([vid(i, j), vid(i + 1, j), vid(i + 1, j + 1), vid(i, j + 1)])
 tip = len(verts)
 verts.append((0.0, LENGTH, TIP_Z))
@@ -329,28 +331,33 @@ for side, top_key, bottom_key in ((1, "r_top", "r_bottom"), (-1, "l_top", "l_bot
         door_hinges[door.name], door_keys[door.name] = (h0, h1), sorted(index, key=index.get)
 
 # Bay liners: walls from each door edge in to the bay's inner wall, plus end walls.
-for side in (1, -1):
-    top_j = DOOR_J["r_top" if side > 0 else "l_top"]
-    bottom_j = DOOR_J["r_bottom" if side > 0 else "l_bottom"]
-    inset = lambda v: (v[0] - side * SKIN, v[1], v[2])
+def bay_liner():
+    top_j, bottom_j = DOOR_J["r_top"], DOOR_J["r_bottom"]
+    inset = lambda v: (v[0] - SKIN, v[1], v[2])
     lverts, lfaces = [], []
     for i in range(I0, I1 + 1):
         pt, pb = inset(rings[i][top_j]), inset(rings[i][bottom_j])
-        lverts += [pt, (side * BAY_INNER_X, pt[1], pt[2]), (side * BAY_INNER_X, pb[1], pb[2]), pb]
+        lverts += [pt, (BAY_INNER_X, pt[1], pt[2]), (BAY_INNER_X, pb[1], pb[2]), pb]
     for k in range(I1 - I0):
         for e in range(3):
             a, b = 4 * k + e, 4 * k + e + 1
             lfaces.append([a, b, b + 4, a + 4])
     for i, base in ((I0, 0), (I1, 4 * (I1 - I0))):
-        js = range(bottom_j, top_j + 1) if side < 0 else [j % RING for j in range(bottom_j - RING, top_j + 1)]
-        arc = [len(lverts) + k for k in range(len(js))]
-        lverts += [inset(rings[i][j]) for j in js]
-        lfaces.append(arc + [base + 1, base + 2] if side > 0 else arc + [base + 2, base + 1])
-    mesh_object(f"Bay{'R' if side > 0 else 'L'}", lverts, lfaces, [LINER], smooth=False)
+        end = list(range(base, base + 4))
+        for j in range(bottom_j - RING + 1, top_j):
+            end.append(len(lverts))
+            lverts.append(inset(rings[i][j]))
+        lfaces.append(end[::-1] if i == I0 else end)
+    return lverts, lfaces
+
+
+liner_v, liner_f = bay_liner()
+mesh_object("BayR", liner_v, liner_f, [LINER], smooth=False, recalc=False)
+mesh_object("BayL", *mirrored(liner_v, liner_f), [LINER], smooth=False, recalc=False)
 
 
 # ---- Lathed parts ----------------------------------------------------------------------------------------
-def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smooth=True):
+def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smooth=True, recalc=True):
     """Revolve [(radius, y)] about the Y axis through centre (x, z)."""
     lv, lf, li = [], [], []
     for r, y in profile:
@@ -362,7 +369,7 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
             k1 = (k + 1) % segments
             lf.append([p * segments + k, p * segments + k1, (p + 1) * segments + k1, (p + 1) * segments + k])
             li.append(mat_of(p) if mat_of else 0)
-    obj = mesh_object(name, lv, lf, mats, smooth=smooth, mat_index=li if mat_of else None)
+    obj = mesh_object(name, lv, lf, mats, smooth=smooth, mat_index=li if mat_of else None, recalc=recalc)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
@@ -371,10 +378,12 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
     return obj
 
 
+DUCT = material("duct", (0.004, 0.004, 0.005), roughness=0.95)
+throat_r, throat_y = 0.125, 0.42
 lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (NOZZLE_RADIUS, 0.0),
-                 (NOZZLE_RADIUS - 0.018, 0.0), (0.135, 0.2), (0.125, 0.42), (0.0, 0.42)], [NOZZLE], centre=(0, NOZZLE_Z))
-lathe("TailCone", [(0.0, 0.09), (0.03, 0.12), (0.07, 0.24), (0.075, 0.42)], [NOZZLE], centre=(0, NOZZLE_Z))
-# Liner ribs down the convergent section and four struts holding the tail cone.
+                 (NOZZLE_RADIUS - 0.018, 0.0), (0.135, 0.2), (throat_r, throat_y)], [NOZZLE, DARK, DUCT],
+      centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 0, 0, 1, 2)[p], recalc=False)
+# Liner ribs down the convergent section.
 nv, nf = [], []
 for k in range(18):
     a = 2 * math.pi * k / 18
@@ -383,26 +392,19 @@ for k in range(18):
     pv_, pf_ = pipe_mesh(path, 0.004, segments=4)
     nf += [[len(nv) + q for q in f] for f in pf_]
     nv += pv_
-for k in range(4):
-    m = Matrix.Translation((0, 0, NOZZLE_Z)) @ Matrix.Rotation(math.pi / 4 + k * math.pi / 2, 4, "Y")
-    sv_, sf_ = box_mesh(0.06, 0.136, 0.28, 0.39, -0.006, 0.006)
-    nf += [[len(nv) + q for q in f] for f in sf_]
-    nv += [m @ Vector(v) for v in sv_]
 detail(mesh_object("NozzleLiner", nv, nf, [NOZZLE], smooth=False))
 
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 def intake():
-    """A rounded U under the belly with no diverter, since the carrier is subsonic: the body's own underside is the
-    roof of the mouth and the sidewalls run up into it, so the mouth stays wide while hanging lower than a closed
-    scoop would."""
+    """A rounded U under the belly with a dark return that curves up between the bay liners."""
     lip_y, back_y, duct_y = 4.05, 3.05, 3.65
     half_width, depth, wall = 0.375, 0.21, 0.025
     n = 2.4
     steps = 40
     ring_n = 64
     angles = [2 * math.pi * k / ring_n for k in range(ring_n)]
-    face_r, face_z = 0.11, section(duct_y)[3] - section(duct_y)[2] - 0.05
+    duct_r, duct_z = 0.085, bottom_z(0, duct_y) - 0.095
 
     def ring(y, inset=0.0):
         u = smoothstep(back_y, lip_y - 0.25, y)
@@ -413,48 +415,36 @@ def intake():
             c, s = math.cos(t), math.sin(t)
             x = half_w * math.copysign(abs(c) ** (2 / n), c)
             roof, w = bottom_z(x, y), abs(s) ** (2 / n)
-            pts.append((x, y, roof + 0.02 * w if s >= 0 else lerp(roof, min(floor, roof), w)))
+            pts.append((x, y, roof + (0.02 - inset) * w if s >= 0 else lerp(roof, min(floor, roof), w)))
         return pts
 
     def duct_ring(y):
         f = smoothstep(lip_y - 0.02, duct_y, y)
-        return [(lerp(x, face_r * math.cos(t), f), y, lerp(z, face_z + face_r * math.sin(t), f))
+        return [(lerp(x, duct_r * math.cos(t), f), y, lerp(z, duct_z + duct_r * math.sin(t), f))
                 for (x, _, z), t in zip(ring(y, wall), angles)]
 
     loops = [ring(y) for y in np.linspace(back_y, lip_y, steps)]
     loops.append(ring(lip_y + 0.012, wall / 2))
     loops.append(ring(lip_y, wall))
     loops += [duct_ring(y) for y in np.linspace(lip_y - 0.02, duct_y, 8)]
+    for y, z, r in ((3.5, -0.27, duct_r), (3.15, -0.04, duct_r), (2.9, 0.04, duct_r),
+                    (1.0, NOZZLE_Z, duct_r), (throat_y, NOZZLE_Z, throat_r)):
+        loops.append([(r * math.cos(t), y, z + r * math.sin(t)) for t in angles])
     iv, iface, imat = [], [], []
     for loop in loops:
         iv += loop
     for p in range(len(loops) - 1):
         for k in range(ring_n):
             k1 = (k + 1) % ring_n
-            iface.append([p * ring_n + k, p * ring_n + k1, (p + 1) * ring_n + k1, (p + 1) * ring_n + k])
-            imat.append(2 if p in (steps - 1, steps) else 1 if p >= steps + 1 else 0)
-    iface.append(list(range((len(loops) - 1) * ring_n, len(loops) * ring_n)))
-    imat.append(1)
-    iface.append(list(reversed(range(ring_n))))
+            iface.append([p * ring_n + k, (p + 1) * ring_n + k, (p + 1) * ring_n + k1, p * ring_n + k1])
+            imat.append(0 if p < steps - 1 else 2 if p <= steps else 1 if p < steps + 4 else 3)
+    iface.append(list(range(ring_n)))
     imat.append(0)
     mouth = np.array([(x, min(z, bottom_z(x, lip_y))) for x, _, z in ring(lip_y, wall)])
     area = 0.5 * abs(np.dot(mouth[:, 0], np.roll(mouth[:, 1], 1)) - np.dot(mouth[:, 1], np.roll(mouth[:, 0], 1)))
     width, height = 2 * mouth[:, 0].max(), bottom_z(0, lip_y) - mouth[:, 1].min()
     print(f"interloper: intake mouth {width:.3f} x {height:.3f} m, area {area:.4f} m2")
-    # Engine face at the end of the duct: spinner and a ring of compressor blades.
-    mid, tip = face_z, face_r - 0.006
-    y = duct_y + 0.012
-    detail(lathe("EngineSpinner", [(0.0, y + 0.075), (0.012, y + 0.068), (0.03, y + 0.04), (0.036, y + 0.012),
-                                   (0.036, y), (0.0, y)], [NOZZLE], segments=24, centre=(0, mid)))
-    bv, bf = [], []
-    blade_v, blade_f = box_mesh(0.03, tip, -0.0015, 0.0015, -0.013, 0.013)
-    for k in range(17):
-        m = (Matrix.Translation((0, y, mid)) @ Matrix.Rotation(2 * math.pi * k / 17, 4, "Y")
-             @ Matrix.Rotation(math.radians(35), 4, "X"))
-        bf += [[len(bv) + q for q in f] for f in blade_f]
-        bv += [m @ Vector(v) for v in blade_v]
-    detail(mesh_object("EngineBlades", bv, bf, [NOZZLE], smooth=False))
-    return mesh_object("ChinIntake", iv, iface, [PAINT, DARK, LIP], mat_index=imat)
+    return mesh_object("ChinIntake", iv, iface, [PAINT, DARK, LIP, DUCT], mat_index=imat, recalc=False)
 
 
 intake()
@@ -976,11 +966,18 @@ FPS, FRAME_COUNT, RELEASE_S = 24, 231, 5.6
 
 
 def pose_at(t):
-    wings = smoothstep(1.0, 2.5, t)
+    wings = smoothstep(1.0, 2.5, t) - smoothstep(3.4, 4.6, t)
     fins = smoothstep(1.6, 2.8, t)
     doors = smoothstep(3.4, 4.6, t) - smoothstep(7.4, 8.6, t)
     push = smoothstep(5.0, RELEASE_S, t) - smoothstep(6.4, 7.0, t)
     set_state(wings, fins, doors, push, False)
+    fall = t - RELEASE_S
+    if fall > 0:
+        for side, obj in scythes.items():
+            obj.matrix_world = Matrix.Translation((
+                side * (SCYTHE_X + RAM_STROKE + 1.8 * fall),
+                SCYTHE_TAIL_Y - 2 * fall ** 2,
+                SCYTHE_TAIL_Z - 4.905 * fall ** 2)) @ Matrix.Rotation(-0.25 * fall, 4, "X")
 
 
 def world_points(objs):
@@ -1016,20 +1013,22 @@ def check_bay_fill(margin=0.004):
 
 
 def check_wing_clearance():
-    checked = set()
     for frame in range(FRAME_COUNT):
         pose_at(frame / FPS)
-        pose = (wing_r.matrix_basis.to_quaternion().angle, door_parts[1][0].matrix_basis.to_quaternion().angle)
-        if pose in checked:
-            continue
-        checked.add(pose)
         bpy.context.view_layer.update()
         for wing in (wing_r, wing_l):
             door = bpy.data.objects[f"BayDoor{wing.name[-1]}Lower"]
             panel = BVHTree.FromPolygons(*world_points([door, *door.children])[:2])
-            surface = BVHTree.FromPolygons(*world_points([wing])[:2])
+            surface = BVHTree.FromPolygons(*world_points([wing, *wing.children])[:2])
             assert not surface.overlap(panel), f"{door.name} crosses {wing.name} at frame {frame}"
-    print(f"interloper: both lower doors clear the wings over {FRAME_COUNT} frames ({len(checked)} poses)")
+            payload = scythes[1 if wing == wing_r else -1]
+            load = BVHTree.FromPolygons(*world_points([payload, *payload.children])[:2])
+            upper = bpy.data.objects[door.name.replace("Lower", "Upper")]
+            lid = BVHTree.FromPolygons(*world_points([upper, *upper.children])[:2])
+            assert not surface.overlap(lid), f"{upper.name} crosses {wing.name} at frame {frame}"
+            for part, tree in ((door, panel), (upper, lid), (wing, surface)):
+                assert not load.overlap(tree), f"{payload.name} crosses {part.name} at frame {frame}"
+    print(f"interloper: both Scythes, wings and doors clear over {FRAME_COUNT} frames")
 
 
 check_bay_fill()
@@ -1398,7 +1397,7 @@ set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
 look("cam_flight", (-5.5, 9.8, -7.8), (0, 2.4, -0.1))
 shoot("1-flight-three-quarter", (1920, 1080))
 
-set_state(wings=True, fins=True, doors=True, rams_out=True, pylon=False)
+set_state(wings=False, fins=True, doors=True, rams_out=True, pylon=False)
 look("cam_release", (-7.4, 7.1, 1.2), (-0.3, 2.35, 0.0))
 shoot("2-release", (1920, 1080))
 
@@ -1406,7 +1405,7 @@ set_state(wings=False, fins=False, doors=False, rams_out=False, pylon=True)
 look("cam_pylon", (6.4, 9.1, -1.7), (0, 2.35, 0.15))
 shoot("3-stowed-on-pylon", (1920, 1080))
 
-set_state(wings=True, fins=True, doors=True, rams_out=False, pylon=False)
+set_state(wings=False, fins=True, doors=True, rams_out=False, pylon=False)
 look("cam_bay", (-1.9, 3.3, 0.42), (-0.24, 2.45, 0.02), lens=28)
 shoot("5-bay-loaded", (1920, 1080))
 for obj in (o for s in scythes.values() for o in (s, *s.children)):

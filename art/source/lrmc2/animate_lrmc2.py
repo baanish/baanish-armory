@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
@@ -23,18 +23,12 @@ exec(compile(source[:source.index("# ---- Stills")], BUILD, "exec"), model)
 scene, smoothstep, lerp = model["scene"], model["smoothstep"], model["lerp"]
 
 FPS, RELEASE_S = model["FPS"], model["RELEASE_S"]
-GRAVITY, DRAG = 9.81, 4.0
 
 
 def pose(t):
     model["pose_at"](t)
     fall = t - RELEASE_S
-    for side, obj in model["scythes"].items():
-        if fall > 0:
-            obj.matrix_world = Matrix.Translation((
-                side * (model["SCYTHE_X"] + model["RAM_STROKE"] + 1.8 * fall),
-                model["SCYTHE_TAIL_Y"] - 0.5 * DRAG * fall ** 2,
-                model["SCYTHE_TAIL_Z"] - 0.5 * GRAVITY * fall ** 2)) @ Matrix.Rotation(-0.25 * fall, 4, "X")
+    for obj in model["scythes"].values():
         for part in (obj, *obj.children):
             part.hide_render = fall > 2.5
     camera.location = BELOW.lerp(BESIDE, smoothstep(2.6, 3.6, t)) + Vector((0, -0.12 * t, 0))
