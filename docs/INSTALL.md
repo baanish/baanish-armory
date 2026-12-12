@@ -13,8 +13,8 @@ Keep Blueprinter enabled.
 3. Extract `baanish-armory_0.3.0-manual-install.zip`. If you do not have it,
    download it from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0).
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
-   folder. Keep both `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json`
-   together. The DLL provides Karambit's custom guidance.
+   folder. Keep all three `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json`
+   together. Karambit and Interloper share the DLL.
 5. Launch the game and check the loadouts. The EW-25 Medusa's outer wing
    pylons offer Eyeball-XL. The FS-20 Vortex's inner wing pylons offer the
    AGK-4 Lance x4 pod. The Revoker, Vortex and Ifrit offer SAAM-18 Karambit,

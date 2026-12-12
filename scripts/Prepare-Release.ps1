@@ -18,6 +18,7 @@ $bundleName = "baanish-armory_$version.nobp"
 $sourceName = "baanish-armory_$version.source.zip"
 $karambitBundleName = 'baanish-karambit-prototype_0.1.0.nobp'
 $karambitSourceName = 'baanish-karambit-prototype_0.1.0.source.zip'
+$interloperBundleName = 'baanish-lrmc2_0.1.0.nobp'
 $runtimeName = 'Baanish.Karambit.dll'
 $runtimeRelativePath = 'runtime/' + $runtimeName
 
@@ -95,7 +96,8 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
 }
 
 $checksums = Read-BuildChecksums $buildPath @($bundleName, $sourceName)
-$karambitChecksums = Read-BuildChecksums $karambitBuildPath @($karambitBundleName, $karambitSourceName, $runtimeRelativePath)
+$runtimeFiles = @($karambitBundleName, $karambitSourceName, $interloperBundleName, $runtimeRelativePath)
+$karambitChecksums = Read-BuildChecksums $karambitBuildPath $runtimeFiles
 Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 46
 Assert-BuildSource $karambitBuildPath 'baanish-karambit-prototype' '0.1.0' $karambitSourceName 58
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
@@ -156,6 +158,7 @@ function Write-ReleaseArchive([string]$Name, [System.Collections.IDictionary]$Fi
 $payloadFiles = [ordered]@{
     $bundleName = Join-Path $buildPath $bundleName
     $karambitBundleName = Join-Path $karambitBuildPath $karambitBundleName
+    $interloperBundleName = Join-Path $karambitBuildPath $interloperBundleName
     $runtimeName = $runtimePath
     'meta.json' = $metadataPath
     'README.md' = Join-Path $workspacePath 'docs/INSTALL.md'
@@ -180,7 +183,7 @@ foreach ($name in @($bundleName, $sourceName)) {
     Copy-Item -LiteralPath (Join-Path $buildPath $name) -Destination (Join-Path $outputPath $name)
     if ((Get-ReleaseHash (Join-Path $outputPath $name)) -ne $checksums[$name]) { throw "Copy checksum mismatch: $name" }
 }
-foreach ($name in @($karambitBundleName, $karambitSourceName, $runtimeRelativePath)) {
+foreach ($name in $runtimeFiles) {
     $destination = Join-Path $outputPath (Split-Path -Leaf $name)
     Copy-Item -LiteralPath (Join-Path $karambitBuildPath $name) -Destination $destination
     if ((Get-ReleaseHash $destination) -cne $karambitChecksums[$name]) { throw "Copy checksum mismatch: $name" }
@@ -193,6 +196,6 @@ $sourceSnapshot = @($sourceFiles | ForEach-Object { [ordered]@{ path = $_; sha25
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outputPath 'release-manifest.json') -Encoding utf8NoBOM
 Get-ChildItem -LiteralPath $outputPath -File | Sort-Object Name | ForEach-Object { (Get-ReleaseHash $_.FullName) + '  ' + $_.Name } |
     Set-Content -LiteralPath (Join-Path $outputPath 'SHA256SUMS.txt') -Encoding utf8NoBOM
-if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 12) { throw 'Expected exactly twelve verified release files.' }
+if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 13) { throw 'Expected exactly thirteen verified release files.' }
 Write-Host "Verified local release package: $outputPath"
 if ($PassThru) { $outputPath }
