@@ -63,6 +63,9 @@ internal static class Lrmc2Policy
     public static bool InZone(float distance, float offNoseDegrees, float range, float coneDegrees) =>
         distance <= range && offNoseDegrees <= coneDegrees;
 
+    // Which carriers spread their rounds over several targets (AssignTargets); any other keeps every round on its own target.
+    public static bool SpreadsRounds(string? jsonKey) => jsonKey == MissileKey;
+
     // One target per round: the carrier's own target first, since the shooter picked it, then the other candidates nearest
     // the carrier first. With fewer targets than rounds the rounds go round robin over them, and a unit listed twice counts once.
     public static T[] AssignTargets<T>(T designated, IEnumerable<(T unit, float distance)> others, int rounds) where T : class
