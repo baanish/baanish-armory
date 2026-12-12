@@ -55,6 +55,10 @@ internal static class Lrmc2Policy
         return decayed < 0f ? 0f : decayed > 1f ? 1f : decayed;
     }
 
+    // The stock pitch and yaw rate limit in radians per second: the turn rate, or the rate that pulls gLimit at this speed.
+    public static float BodyRateLimit(float maxTurnRateDegrees, float gLimit, float speed) =>
+        Math.Min(maxTurnRateDegrees * MathF.PI / 180f, 9.81f * gLimit / Math.Max(speed, 1f));
+
     public static bool InZone(float distance, float offNoseDegrees, float range, float coneDegrees) =>
         distance <= range && offNoseDegrees <= coneDegrees;
 }
