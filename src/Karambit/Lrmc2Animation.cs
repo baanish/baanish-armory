@@ -11,13 +11,16 @@ internal sealed class Lrmc2Animation : MonoBehaviour
 
     public static void Unfold(Transform carrier) => Play(carrier, 1f, 3f, 1f);
 
-    public static void OpenBay(Transform carrier) => Play(carrier, 3.4f, 8.75f, 2f);
+    // Opens the doors and runs the pushers out; the returned player disables itself once the rounds are fully extended.
+    public static Lrmc2Animation? OpenBay(Transform carrier) => Play(carrier, 3.4f, Lrmc2Policy.PushersExtendedClipTime, 2f);
 
-    private static void Play(Transform carrier, float start, float end, float speed)
+    public static void CloseBay(Transform carrier) => Play(carrier, Lrmc2Policy.PushersExtendedClipTime, 8.75f, 2f);
+
+    private static Lrmc2Animation? Play(Transform carrier, float start, float end, float speed)
     {
         var model = carrier.Find("baanish_lrmc2_interloper");
         if (model == null || !model.TryGetComponent<Animation>(out var animation) || animation.clip == null)
-            return;
+            return null;
         if (!model.TryGetComponent<Lrmc2Animation>(out var player))
             player = model.gameObject.AddComponent<Lrmc2Animation>();
         player.clip = animation.clip;
@@ -25,6 +28,7 @@ internal sealed class Lrmc2Animation : MonoBehaviour
         player.end = end;
         player.speed = speed;
         player.enabled = true;
+        return player;
     }
 
     private void Update()

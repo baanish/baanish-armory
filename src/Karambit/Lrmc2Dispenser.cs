@@ -16,11 +16,11 @@ namespace Baanish.Karambit;
 internal static class Lrmc2Dispenser
 {
     private static bool Prefix(ref UniTask __result, SubmunitionDispenser __instance, Missile ___missile, GameObject[] ___submunitions,
-        WeaponInfo ___submunitionType, float ___ejectSpeed, float ___ejectInterval, float ___dispenseDistance)
+        WeaponInfo ___submunitionType, float ___ejectSpeed, float ___dispenseDistance)
     {
         if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
             return true;
-        __result = Dispense(__instance, ___missile, ___submunitions, ___submunitionType, ___ejectSpeed, ___ejectInterval, ___dispenseDistance);
+        __result = Dispense(__instance, ___missile, ___submunitions, ___submunitionType, ___ejectSpeed, ___dispenseDistance);
         return false;
     }
 
@@ -36,29 +36,42 @@ internal static class Lrmc2Dispenser
         }
     }
 
-    private static async UniTask Dispense(SubmunitionDispenser dispenser, Missile carrier, GameObject[] submunitions, WeaponInfo type,
-        float ejectSpeed, float ejectInterval, float searchRange)
+    // Each round sits in its seat until the pushers reach full extension, then leaves from where it sits, level with the
+    // carrier, and its stowed copy hides in the same physics step.
+    private static async UniTask Dispense(SubmunitionDispenser dispenser, Missile carrier, GameObject[] seats, WeaponInfo type,
+        float ejectSpeed, float searchRange)
     {
         Unit? target = carrier.targetID.TryGetUnit(out Unit unit) && !unit.disabled ? unit
             : NearestKnownHostile(carrier, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) ?? NearestKnownHostile(carrier, searchRange * 2f, 180f);
         if (target == null)
             return;
-        Lrmc2Animation.OpenBay(carrier.transform);
+        GameObject[] prefabs = new GameObject[seats.Length];
+        Transform[] stowed = new Transform[seats.Length];
+        for (int i = 0; i < seats.Length; i++)
+        {
+            prefabs[i] = SeatWeapon(seats[i], type).weaponPrefab;
+            stowed[i] = StowRound(seats[i].transform, prefabs[i]);
+        }
+        Lrmc2Animation? bay = Lrmc2Animation.OpenBay(carrier.transform);
         Unit owner = carrier.owner != null && !carrier.owner.disabled ? carrier.owner : carrier;
         CancellationToken cancel = dispenser.destroyCancellationToken;
-        foreach (GameObject submunition in submunitions)
+        await UniTask.WaitUntil(() => bay == null || !bay.enabled, PlayerLoopTiming.FixedUpdate);
+        if (cancel.IsCancellationRequested || carrier.disabled)
+            return;
+        for (int i = 0; i < seats.Length; i++)
         {
-            await UniTask.WaitForSeconds(ejectInterval);
-            if (cancel.IsCancellationRequested || carrier.disabled)
-                return;
             if (carrier.IsServer)
             {
-                Vector3 side = Vector3.Dot(submunition.transform.position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
-                NetworkSceneSingleton<Spawner>.i.SpawnMissile(SeatWeapon(submunition, type).weaponPrefab, submunition.transform.position,
-                    carrier.transform.rotation * Quaternion.Euler(-Lrmc2Policy.ScytheLaunchPitchDegrees, 0f, 0f), carrier.rb.velocity + side * ejectSpeed, target, owner);
+                Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
+                Vector3 velocity = carrier.rb.velocity + side * ejectSpeed;
+                Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, target, owner);
+                // Missile.StartMissile moves the round to its owner's position plus this offset on the next physics step, after
+                // the owner has flown that step: lead the offset by the step so the speed gap to the owner does not shift it.
+                round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.velocity : Vector3.zero)) * Time.fixedDeltaTime;
             }
-            submunition.SetActive(false);
+            seats[i].SetActive(false);
         }
+        Lrmc2Animation.CloseBay(carrier.transform);
         await UniTask.WaitForSeconds(1);
         if (!cancel.IsCancellationRequested && !carrier.disabled && carrier.IsServer)
         {
@@ -66,6 +79,45 @@ internal static class Lrmc2Dispenser
             carrier.Networkdisabled = true;
             Object.Destroy(carrier.gameObject, 5f);
         }
+    }
+
+    // The round as it sits in its seat: the stock missile's own first-detail meshes, with none of its rigidbody, colliders,
+    // scripts or effects. A seat marks where the round's aft end sits on its axis, so any stock round fits the same seat.
+    private static Transform StowRound(Transform seat, GameObject prefab)
+    {
+        Transform round = new GameObject(prefab.name + " stowed").transform;
+        round.SetParent(seat, false);
+        Transform source = prefab.transform;
+        Renderer[] shown = source.TryGetComponent(out LODGroup lods) && lods.lodCount > 0 ? lods.GetLODs()[0].renderers : source.GetComponentsInChildren<MeshRenderer>(true);
+        float tail = 0f;
+        foreach (Renderer renderer in shown)
+        {
+            if (renderer is not MeshRenderer || !renderer.enabled || !ActiveUnder(renderer.transform, source) ||
+                !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null)
+                continue;
+            Matrix4x4 pose = source.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+            GameObject part = new(renderer.name, typeof(MeshFilter), typeof(MeshRenderer));
+            part.transform.SetParent(round, false);
+            part.transform.localPosition = pose.GetPosition();
+            part.transform.localRotation = pose.rotation;
+            part.transform.localScale = pose.lossyScale;
+            part.GetComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+            part.GetComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
+            Bounds bounds = filter.sharedMesh.bounds;
+            for (int corner = 0; corner < 8; corner++)
+                tail = Mathf.Min(tail, pose.MultiplyPoint3x4(bounds.center + Vector3.Scale(bounds.extents,
+                    new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1))).z);
+        }
+        round.localPosition = Vector3.back * tail;
+        return round;
+    }
+
+    private static bool ActiveUnder(Transform part, Transform root)
+    {
+        for (; part != root; part = part.parent)
+            if (!part.gameObject.activeSelf)
+                return false;
+        return root.gameObject.activeSelf;
     }
 
     // A seat named after a stock weapon mount key (AAM2_single, AAM1_single...) launches that mount's missile, so a carrier

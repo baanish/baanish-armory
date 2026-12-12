@@ -198,7 +198,7 @@ def build(m, lod):
         parts[name+"Barrel"] = tube(n,.038,.075,2)
         for i,r in enumerate((.026,.02,.014)):
             parts[name+f"Stage{i}"] = tube(n,r,1,4)
-        v,f = m["box_mesh"](-.098,-.083,-.08,.08,-.052,.052)
+        v,f = m["box_mesh"](-m["SHOE_RADIUS"]-.015,-m["SHOE_RADIUS"],-.08,.08,-.052,.052)
         pad = Surface()
         for face in f:
             pad.face([(side*v[i][0],*v[i][1:]) for i in face],2,side < 0)
