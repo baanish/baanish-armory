@@ -29,7 +29,10 @@ internal static class Lrmc2Policy
     // takes any target inside 100 km, past where its side usually tracks a fighter. A player can still fire from any range.
     public const float AiLaunchRange = 100000f;
 
-    public const float ScytheLaunchPitchDegrees = 4f;
+    // The time in the Interloper clip (art/source/lrmc2 RELEASE_S, rounded up to its 24 fps key) where the pushers reach
+    // full extension and hold: the rounds leave the bay from there.
+    public const float PushersExtendedClipTime = 5.625f;
+
     public const float StraightAimDistance = 20000f;
 
     // The carrier's kinematics only reach past its shooter's radar, so a target its side's datalink tracks counts as a lock: the

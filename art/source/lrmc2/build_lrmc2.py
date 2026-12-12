@@ -55,6 +55,8 @@ SCYTHE_X = 0.29
 SCYTHE_PITCH = 0.0    # stowed level in the bay
 RAM_Y = (1.53, 3.38)
 RAM_STROKE = 0.62
+SHOE_RADIUS = 0.093   # the stock Scythe body is about 0.09 m in radius
+SHOE_ARC = math.radians(35)   # half the cradle's wrap, short of the X fins on stock rounds
 
 WING_PIVOT_Y = 2.6
 WING = dict(span=2.1, root_chord=0.7, tip_chord=0.32, sweep=0.3, thickness=0.06)   # thin enough that the stacked roots clear
@@ -584,8 +586,8 @@ def tube(name, x0, x1, radius, mats, segments=28):
 
 
 def shoe(name):
-    arc = math.radians(55)
-    r0, r1, half = SCYTHE_RADIUS + 0.003, SCYTHE_RADIUS + 0.018, 0.08
+    arc = SHOE_ARC
+    r0, r1, half = SHOE_RADIUS, SHOE_RADIUS + 0.015, 0.08
     sv, sf, steps = [], [], 12
     for k in range(steps + 1):
         a = math.pi - arc + 2 * arc * k / steps
@@ -655,7 +657,7 @@ def along_x(x0, x1, y, side, z=0.0):
 
 # lathe() revolves about Y, so ram parts are built along Y and turned onto X here.
 def set_ram(side, y, barrel, stages, shoe_obj, extension):
-    contact, z = SCYTHE_X - SCYTHE_RADIUS + extension, scythe_z(y)
+    contact, z = SCYTHE_X - SHOE_RADIUS + extension, scythe_z(y)
     barrel.matrix_world = Matrix.Translation((side * BAY_INNER_X, y, z)) @ Matrix.Rotation(-side * math.pi / 2, 4, "Z")
     start, rod = BAY_INNER_X + 0.05, contact - (BAY_INNER_X + 0.05)
     for k, st in enumerate(stages):
