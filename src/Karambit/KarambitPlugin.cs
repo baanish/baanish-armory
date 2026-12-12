@@ -84,6 +84,12 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     })]
     private static class KarambitLaunchPitchPatch
     {
+        private static void Postfix(Missile __result)
+        {
+            if (__result != null && __result.definition?.jsonKey == Lrmc2Policy.MissileKey)
+                Lrmc2Animation.Unfold(__result.transform);
+        }
+
         private static void Prefix(GameObject missile, Unit owner, ref Quaternion rotation)
         {
             // Native rail traversal finishes before spawning the free missile.
