@@ -27,7 +27,7 @@ namespace BaanishArmory.Editor
         // altitude, so the carrier turns no harder than CruiseGLimit and keeps its speed through the turn.
         private const float CruiseSpeed = 300, CruiseGLimit = 2.5f, CruiseTurnRate = 10;
         private const string ScytheMountKey = "AAM2_single";
-        private const float DispenseDistance = 8047, EjectSpeed = 3, EjectInterval = 0.3f, MountMass = 30;
+        private const float DispenseDistance = 8047, EjectSpeed = 3, MountMass = 30;
 
         // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it.
         internal static readonly (string stock, string suffix, (string aircraft, int[] sets)[] hardpoints)[] Mounts =
@@ -212,12 +212,16 @@ namespace BaanishArmory.Editor
         {
             var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SubmunitionDispenser")).FirstOrDefault(t => t != null)
                 ?? throw new InvalidDataException("The game's SubmunitionDispenser type is not loaded.");
-            var seats = new[] { -0.4f, 0.4f }.Select((x, i) =>
+            var model = root.transform.Find(Path.GetFileNameWithoutExtension(Lrmc2ModelImport.PrefabPath));
+            var shoes = model.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Pusher") && t.name.EndsWith("Shoe")).ToArray();
+            var seats = new[] { "ScytheSeatL", "ScytheSeatR" }.Select(marker =>
             {
-                // The plugin spawns the missile whose mount key names the seat, so a seat's type is data, not code.
+                // The plugin spawns the missile whose mount key names the seat, so a seat's type is data, not code. Each seat
+                // takes the model's marker for the round's aft end and rides the nearest pusher shoe out of the bay.
+                var pose = model.Find(marker);
                 var seat = new GameObject(ScytheMountKey);
-                seat.transform.SetParent(root.transform, false);
-                seat.transform.localPosition = new Vector3(x, -0.2f, 0);
+                seat.transform.SetPositionAndRotation(pose.position, pose.rotation);
+                seat.transform.SetParent(shoes.OrderBy(shoe => Vector3.Distance(shoe.position, pose.position)).First(), true);
                 return seat;
             }).ToArray();
             var so = new SerializedObject(root.AddComponent(type));
@@ -229,7 +233,6 @@ namespace BaanishArmory.Editor
                 submunitions.GetArrayElementAtIndex(i).objectReferenceValue = seats[i];
             so.FindProperty("submunitionType").objectReferenceValue = scythe;
             Set(so, "ejectSpeed", EjectSpeed);
-            Set(so, "ejectInterval", EjectInterval);
             Set(so, "dispenseDistance", DispenseDistance);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
