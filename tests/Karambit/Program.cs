@@ -174,6 +174,7 @@ Equal("T,A", Assigned("T", 2, ("B", 2000f), ("A", 500f)), "the LRMC-2's second S
 Equal("T,T", Assigned("T", 2), "with no other hostile both Scythes go to the carrier's target");
 Equal("T,A", Assigned("T", 2, ("T", 100f), ("A", 500f), ("A", 500f)), "the target listed again, or a hostile listed twice, takes one slot");
 Equal("T,A,B,T", Assigned("T", 4, ("B", 2000f), ("A", 500f)), "fewer targets than rounds go round robin");
+Equal(true, Lrmc2Policy.SpreadsRounds("baanish_lrmc2") && !Lrmc2Policy.SpreadsRounds("baanish_lrmc2b") && !Lrmc2Policy.SpreadsRounds(null), "the Interloper spreads its rounds; the Assassin keeps both on its target");
 Equal(true, Lrmc2Policy.RoundsCross(1f, -5f, -1f, 5f), "a right-bay round bound left and a left-bay round bound right cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, 5f, -1f, -5f), "rounds bound for their own sides do not cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, -5f, -1f, -5f), "two rounds bound for one side do not cross");

@@ -46,7 +46,8 @@ internal static class Lrmc2Dispenser
             : NearestKnownHostile(carrier, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) ?? NearestKnownHostile(carrier, searchRange * 2f, 180f);
         if (target == null)
             return;
-        Unit[] targets = Lrmc2Policy.AssignTargets(target, KnownHostilesInSight(carrier, SeatWeapon(seats[0], type).targetRequirements.maxRange), seats.Length);
+        Unit[] targets = Lrmc2Policy.AssignTargets(target, Lrmc2Policy.SpreadsRounds(carrier.definition.jsonKey) ?
+            KnownHostilesInSight(carrier, SeatWeapon(seats[0], type).targetRequirements.maxRange) : new List<(Unit, float)>(), seats.Length);
         GameObject[] prefabs = new GameObject[seats.Length];
         Transform[] stowed = new Transform[seats.Length];
         for (int i = 0; i < seats.Length; i++)
