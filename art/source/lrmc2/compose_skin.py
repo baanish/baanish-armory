@@ -1,6 +1,6 @@
-"""Compose the Interloper atlas from the two accepted base paints and exported UVs.
+"""Compose the Interloper atlas from exported UVs and bay detail.
 
-Run with Python, Pillow, NumPy and SciPy: compose_skin.py <export_dir> <source_dir> <bold_font.ttf>
+Run with Python, Pillow, NumPy and SciPy: compose_skin.py <export_dir> <bold_font.ttf>
 """
 import argparse
 import json
@@ -8,9 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-from scipy.ndimage import binary_erosion, distance_transform_edt, gaussian_filter
-
-from paint_context import BOUNDS, SIZE
+from scipy.ndimage import gaussian_filter
 
 
 N = 4096
@@ -24,31 +22,6 @@ def pt(u, v):
 
 def box(l, b, r, t):
     return (*pt(l, t), *pt(r, b))
-
-
-def base(folder, name):
-    with Image.open(folder / f"{name}.png") as image:
-        assert image.size == (SIZE, SIZE)
-        rgb = np.array(image.convert("RGB"))
-    mask = np.asarray(Image.open(folder / f"{name}-guide.png").convert("L")) > 100
-    painted = rgb.mean(axis=2) > 100
-    coverage = (mask & painted).sum() / mask.sum()
-    print(name, "paint coverage", round(coverage, 5))
-    assert coverage > (.999 if name == "shell" else .98)
-    if name == "foils":
-        core = binary_erosion(mask & painted, iterations=4)
-        row, col = distance_transform_edt(~core, return_distances=False, return_indices=True)
-        rgb = rgb[row, col]
-    else:
-        edge = (rgb[0].astype(float) + rgb[-1]) / 2
-        for k in range(12):
-            for i in (k, -1-k):
-                rgb[i] = edge + (rgb[i] - edge) * k / 12
-    shade = rgb.mean(axis=2, keepdims=True)
-    neutral = (123, 124, 129) if name == "shell" else (111, 113, 118)
-    rgb = np.clip(neutral + (shade - np.median(shade))*1.4, 0, 255).astype("uint8")
-    l, t, r, b = box(*BOUNDS[name])
-    return Image.fromarray(rgb).resize((r-l, b-t), Image.Resampling.LANCZOS), (l, t)
 
 
 def stencil(atlas, font, text, center, width, height, bounds, flip):
@@ -73,23 +46,18 @@ def stencil(atlas, font, text, center, width, height, bounds, flip):
 def bay_paint(folder, atlas, relief):
     with np.load(folder / "bay.npz") as bake:
         depth, base = bake["depth"], bake["base"]
-    shadow = np.zeros_like(depth)
-    for radius in (4, 16, 40):
-        shadow += np.clip((gaussian_filter(depth, radius)-depth)*1024/radius, 0, 1)
-    paint = base * (1 - .19*shadow[:,:,None])
     detail = (depth - gaussian_filter(depth, 10))*1024
     origin = pt(.02, .1975)
-    atlas.paste(Image.fromarray(np.rint(paint).astype("uint8")), origin)
+    atlas.paste(Image.fromarray(base), origin)
     relief.paste(Image.fromarray(np.clip(128 + detail*7, 55, 201).astype("uint8")), origin)
 
 
-def compose(folder, source, font):
+def compose(folder, font):
     nodes = json.loads((folder / "interloper.json").read_text())["nodes"]
     atlas = Image.new("RGB", (N, N), "#77787d")
-    for name in BOUNDS:
-        paint, origin = base(source, name)
-        atlas.paste(paint, origin)
     color = ImageDraw.Draw(atlas)
+    color.rectangle(box(.02, .51, .98, .98), "#7b7c81")
+    color.rectangle(box(.01, .21, .75, .42), "#6f7176")
     relief = Image.new("L", atlas.size, 128)
     profile = ImageDraw.Draw(relief)
     for i, tone in enumerate(("#77787d", "#10181d", "#414c51", "#68747b", "#889295", "#27353f", "#7c8065")):
@@ -153,13 +121,6 @@ def compose(folder, source, font):
         for v in (.302, .323):
             x,y = pt(u+.001, v)
             color.ellipse((x-2,y-2,x+2,y+2), "#999fa2")
-    rng = np.random.default_rng(17)
-    for bounds in BOUNDS.values():
-        l, t, r, b = box(*bounds)
-        field = np.array(atlas.crop((l,t,r,b)))
-        grain = rng.normal(0, 3, field.shape[:2]).astype(np.int16)
-        field = np.clip(field + grain[:,:,None], 0, 255).astype("uint8")
-        atlas.paste(Image.fromarray(field), (l,t))
     atlas.save(folder / "Interloper.png")
     h = np.asarray(relief.filter(ImageFilter.GaussianBlur(1.25)), dtype=np.float32) / 64
     dy, dx = np.gradient(h)
@@ -171,7 +132,6 @@ def compose(folder, source, font):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("source", type=Path)
     parser.add_argument("font", type=Path)
     args = parser.parse_args()
-    compose(args.folder, args.source, args.font)
+    compose(args.folder, args.font)
