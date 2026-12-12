@@ -41,7 +41,7 @@ internal static class Lrmc2WarningDelay
 
 // Stock SARH dead-reckons on the last known velocity once its lock lapses, but never locks again, and self-destructs
 // with no target. The LRMC-2 guides on its side's datalink track while the launcher's radar has none, relocks when the
-// radar tracks its target again, and with no target holds its launch heading and altitude (or, with RetargetInCone on,
+// radar tracks its target again. It holds the heading and altitude it had when it first lacked a target (or, with RetargetInCone on,
 // takes a known hostile inside a 15 degree cone).
 [HarmonyPatch(typeof(SARHSeeker), nameof(SARHSeeker.Seek))]
 internal static class Lrmc2Seeker

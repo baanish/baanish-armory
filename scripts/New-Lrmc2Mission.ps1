@@ -141,9 +141,22 @@ $missionJson = ($mission | ConvertTo-Json -Depth 100).Replace("`r`n", "`n") + "`
 
 $folder = Join-Path $workspace ".local/$name"
 if ($Install) { $folder = Join-Path $MissionRoot $name }
+$files = [ordered]@{
+    "$name.json" = $missionJson
+    'meta.json' = (([ordered]@{ FileName = $name } | ConvertTo-Json -Compress) + "`n")
+}
+if ($Install) {
+    foreach ($entry in $files.GetEnumerator()) {
+        $path = Join-Path $folder $entry.Key
+        if ((Test-Path -LiteralPath $path) -and [IO.File]::ReadAllText($path) -cne $entry.Value) {
+            throw "Saved mission differs: $path. Move the mission folder before reinstalling."
+        }
+    }
+}
 $null = [IO.Directory]::CreateDirectory($folder)
-[IO.File]::WriteAllText((Join-Path $folder "$name.json"), $missionJson, [Text.UTF8Encoding]::new($false))
-[IO.File]::WriteAllText((Join-Path $folder 'meta.json'), (([ordered]@{ FileName = $name } | ConvertTo-Json -Compress) + "`n"), [Text.UTF8Encoding]::new($false))
+foreach ($entry in $files.GetEnumerator()) {
+    [IO.File]::WriteAllText((Join-Path $folder $entry.Key), $entry.Value, [Text.UTF8Encoding]::new($false))
+}
 $targets | ForEach-Object {
     $dx = $_.x - $playerPos.x; $dz = $_.z - $playerPos.z
     '{0}: {1:N0} m from the player, {2}' -f ('Target {0} km' -f $_.km), [Math]::Sqrt($dx * $dx + $dz * $dz), $_.aspect
