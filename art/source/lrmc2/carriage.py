@@ -91,7 +91,7 @@ def airframe(m, lod):
                 if boundary:
                     k = (h + 1) % 4
                     dst.face([front[h], back[h], back[k], front[k]], 3)
-    body.face(rings[-1][:-1], 0, True)
+    body.face(rings[-1][:-1], 5, True)
     nozzle = [Vector((.21*cos(t), .06, .1+.21*sin(t))) for t in angles[:-1]]
     body.strip(nozzle, rings[0][:-1], 3)
     for side in (1,-1):
