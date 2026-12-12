@@ -167,15 +167,13 @@ internal static class Lrmc2Seeker
     }
 
     // The carrier is the ALM-C450 airframe and keeps the C450's cruise seeker beside the SARH seeker that rides the shooter's
-    // radar. Until it is within release range of where SARH aims, it flies the C450's own sea-skimming and terrain-following
-    // waypoint toward that aim point (OpticalSeekerCruiseMissile.TerrainWaypoint), refreshed every half second as the C450
-    // refreshes it; inside release range the SARH aim takes it up to its target.
+    // radar. Right through release it flies the C450's own sea-skimming and terrain-following waypoint toward where SARH
+    // aims (OpticalSeekerCruiseMissile.TerrainWaypoint), refreshed every half second as the C450 refreshes it, and never
+    // climbs toward its target: low all the way, it is harder to see and to evade.
     private static void FlyCruiseLeg(Missile missile)
     {
         GlobalPosition aim = AimPoint(missile);
-        Vector3 course = aim - missile.GlobalPosition();
-        course.y = 0f;
-        if (course.magnitude <= Lrmc2Policy.ReleaseRange || !missile.TryGetComponent(out OpticalSeekerCruiseMissile cruise))
+        if (!missile.TryGetComponent(out OpticalSeekerCruiseMissile cruise))
             return;
         CruiseLeg leg = Legs.GetValue(missile, _ => new CruiseLeg());
         if (Time.timeSinceLevelLoad - leg.Time >= 0.5f)
