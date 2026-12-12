@@ -21,7 +21,7 @@ Submit editable source files for new art. Do not commit extracted game textures,
 ## Code and testing
 
 1. Follow [docs/BUILD.md](docs/BUILD.md) to set up Unity `2022.3.62f2` and build locally.
-2. If you change authored assets under `unity/Assets/Blueprinter/Mods/baanish-armory/`, update `config/prototype-baseline-0.3.0.json` in the same pull request.
+2. If you change authored assets under `unity/Assets/Blueprinter/Mods/baanish-armory/`, update `config/prototype-baseline-0.4.0.json` in the same pull request.
 3. If you add, move, or remove a tracked file, update `config/release-source-files.txt`.
 4. Run the local checks before submitting:
 

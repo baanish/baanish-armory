@@ -11,7 +11,7 @@ Set-StrictMode -Version Latest
 $workspacePath = Split-Path -Parent $PSScriptRoot
 $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
-if ($version -ne '0.3.0') { throw 'Review the packaging contract before preparing a different version.' }
+if ($version -ne '0.4.0') { throw 'Review the packaging contract before preparing a different version.' }
 $buildPath = [IO.Path]::GetFullPath($BuildDirectory, $PWD.Path)
 $karambitBuildPath = [IO.Path]::GetFullPath($KarambitBuildDirectory, $PWD.Path)
 $bundleName = "baanish-armory_$version.nobp"
@@ -102,7 +102,7 @@ Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 46
 Assert-BuildSource $karambitBuildPath 'baanish-karambit-prototype' '0.1.0' $karambitSourceName 58
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.AssemblyName]::GetAssemblyName($runtimePath)
-if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.3.0.0') {
+if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.4.0.0') {
     throw 'Karambit runtime identity or compiled version differs from the release.'
 }
 

@@ -51,13 +51,13 @@ function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
     } finally { $archive.Dispose() }
 }
 
-New-TestBuild $mainBuild 'baanish-armory' '0.3.0'
+New-TestBuild $mainBuild 'baanish-armory' '0.4.0'
 New-TestBuild $karambitBuild 'baanish-karambit-prototype' '0.1.0'
 $runtimeProject = Join-Path $fixturePath '.local/runtime-project'
 $offlineSource = Join-Path $runtimeProject 'offline-source'
 New-Item -ItemType Directory -Path $offlineSource | Out-Null
 $projectPath = Join-Path $runtimeProject 'Fixture.csproj'
-[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Karambit</AssemblyName><Version>0.3.0</Version></PropertyGroup></Project>')
+[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Karambit</AssemblyName><Version>0.4.0</Version></PropertyGroup></Project>')
 dotnet build $projectPath -c Release --nologo "-p:RestoreSources=$offlineSource" -o (Join-Path $karambitBuild 'runtime') | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Fixture DLL compilation failed; packaging checks did not run.' }
 $runtimePath = Join-Path $karambitBuild 'runtime/Baanish.Karambit.dll'
@@ -68,7 +68,7 @@ function Write-TestChecksums([string]$Directory, [string[]]$Names) {
     [IO.File]::WriteAllLines((Join-Path $Directory 'SHA256SUMS.txt'), [string[]]$lines, [Text.UTF8Encoding]::new($false))
 }
 
-$mainNames = @('baanish-armory_0.3.0.nobp', 'baanish-armory_0.3.0.source.zip')
+$mainNames = @('baanish-armory_0.4.0.nobp', 'baanish-armory_0.4.0.source.zip')
 $interloperBundle = Join-Path $karambitBuild 'baanish-lrmc2_0.1.0.nobp'
 [IO.File]::WriteAllText($interloperBundle, 'fixture bundle baanish-lrmc2 0.1.0')
 $karambitNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip', 'baanish-lrmc2_0.1.0.nobp', 'runtime/Baanish.Karambit.dll')
@@ -82,9 +82,9 @@ $prepareScript = Join-Path $fixturePath 'scripts/Prepare-Release.ps1'
 $releasePath = & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -PassThru
 Assert-ReleaseTest ($releasePath -is [string] -and (Test-Path -LiteralPath $releasePath -PathType Container)) 'Packaging did not return one release directory.'
 $expectedFiles = @(
-    'baanish-armory-v0.3.0-nomm.zip', 'baanish-armory-v0.3.0-plugin-only.zip',
-    'baanish-armory_0.3.0-manual-install.zip', 'baanish-armory_0.3.0-repository-source.zip',
-    'baanish-armory_0.3.0.nobp', 'baanish-armory_0.3.0.source.zip',
+    'baanish-armory-v0.4.0-nomm.zip', 'baanish-armory-v0.4.0-plugin-only.zip',
+    'baanish-armory_0.4.0-manual-install.zip', 'baanish-armory_0.4.0-repository-source.zip',
+    'baanish-armory_0.4.0.nobp', 'baanish-armory_0.4.0.source.zip',
     'baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip', 'baanish-lrmc2_0.1.0.nobp',
     'Baanish.Karambit.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
@@ -93,16 +93,16 @@ Assert-ReleaseTest ($actualFiles.Count -eq 13 -and -not (Compare-Object $expecte
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
-    $artifact.version -ceq '0.3.0' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
+    $artifact.version -ceq '0.4.0' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
     $artifact.gameVersion -ceq '0.34.2' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
-$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.3.0.nobp', 'baanish-karambit-prototype_0.1.0.nobp', 'baanish-lrmc2_0.1.0.nobp', 'meta.json',
+$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.4.0.nobp', 'baanish-karambit-prototype_0.1.0.nobp', 'baanish-lrmc2_0.1.0.nobp', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{
-    'baanish-armory-v0.3.0-nomm.zip' = ''
-    'baanish-armory-v0.3.0-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
-    'baanish-armory_0.3.0-manual-install.zip' = 'baanish-armory/'
+    'baanish-armory-v0.4.0-nomm.zip' = ''
+    'baanish-armory-v0.4.0-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
+    'baanish-armory_0.4.0-manual-install.zip' = 'baanish-armory/'
 }
 foreach ($archiveName in $installArchives.Keys) {
     $installArchive = [IO.Compression.ZipFile]::OpenRead((Join-Path $releasePath $archiveName))
