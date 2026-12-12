@@ -77,6 +77,8 @@ if (-not $RuntimeOnly) {
     foreach ($name in $bundleNames + @('baanish-karambit-prototype_0.1.0.source.zip', 'patch_manifest.json', 'asset-validation.txt')) {
         Copy-Item -LiteralPath (Join-Path $completion[0].Matches[0].Groups[1].Value $name) -Destination $output -Force
     }
+    & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $output 'baanish-lrmc2_0.1.0.nobp') |
+        Set-Content -LiteralPath (Join-Path $output 'interloper-inputs.txt') -Encoding utf8NoBOM
 }
 $artifacts = @($bundleNames | ForEach-Object { Join-Path $output $_ }) +
     @(Get-ChildItem -LiteralPath $runtime -Filter '*.dll' | Select-Object -ExpandProperty FullName)
