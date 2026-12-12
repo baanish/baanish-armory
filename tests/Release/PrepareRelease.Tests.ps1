@@ -69,7 +69,11 @@ function Write-TestChecksums([string]$Directory, [string[]]$Names) {
 }
 
 $mainNames = @('baanish-armory_0.3.0.nobp', 'baanish-armory_0.3.0.source.zip')
-$karambitNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip', 'runtime/Baanish.Karambit.dll')
+$interloperBundle = Join-Path $karambitBuild 'baanish-lrmc2_0.1.0.nobp'
+[IO.File]::WriteAllText($interloperBundle, 'fixture bundle baanish-lrmc2 0.1.0')
+& (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $interloperBundle |
+    Set-Content -LiteralPath (Join-Path $karambitBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
+$karambitNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip', 'baanish-lrmc2_0.1.0.nobp', 'runtime/Baanish.Karambit.dll')
 Write-TestChecksums $mainBuild $mainNames
 Write-TestChecksums $karambitBuild $karambitNames
 # Extra build outputs must never become install payloads.
@@ -83,11 +87,11 @@ $expectedFiles = @(
     'baanish-armory-v0.3.0-nomm.zip', 'baanish-armory-v0.3.0-plugin-only.zip',
     'baanish-armory_0.3.0-manual-install.zip', 'baanish-armory_0.3.0-repository-source.zip',
     'baanish-armory_0.3.0.nobp', 'baanish-armory_0.3.0.source.zip',
-    'baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip',
+    'baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip', 'baanish-lrmc2_0.1.0.nobp',
     'Baanish.Karambit.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
-Assert-ReleaseTest ($actualFiles.Count -eq 12 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the twelve-file contract.'
+Assert-ReleaseTest ($actualFiles.Count -eq 13 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the thirteen-file contract.'
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
@@ -95,7 +99,7 @@ Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -
     $artifact.gameVersion -ceq '0.34.2' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
-$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.3.0.nobp', 'baanish-karambit-prototype_0.1.0.nobp', 'meta.json',
+$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.3.0.nobp', 'baanish-karambit-prototype_0.1.0.nobp', 'baanish-lrmc2_0.1.0.nobp', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{
     'baanish-armory-v0.3.0-nomm.zip' = ''
@@ -107,7 +111,7 @@ foreach ($archiveName in $installArchives.Keys) {
     try {
         $expectedEntries = @($payloadEntries | ForEach-Object { $installArchives[$archiveName] + $_ })
         $actualEntries = @($installArchive.Entries | Select-Object -ExpandProperty FullName)
-        Assert-ReleaseTest ($actualEntries.Count -eq 8 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
+        Assert-ReleaseTest ($actualEntries.Count -eq 9 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
         foreach ($entry in $installArchive.Entries | Where-Object FullName -Match '\.(dll|nobp)$') {
             $stream = $entry.Open()
             try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
@@ -127,6 +131,17 @@ function Assert-RejectedInput([string]$ExpectedError) {
     Assert-ReleaseTest ($before -eq $after) 'Invalid input created a release output directory.'
 }
 
+$savedInterloper = [IO.File]::ReadAllBytes($interloperBundle)
+Remove-Item -LiteralPath $interloperBundle
+Assert-RejectedInput 'Missing file:'
+[IO.File]::WriteAllBytes($interloperBundle, $savedInterloper)
+foreach ($asset in 'BaanishArmory/Lrmc2/Interloper.mat', 'Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2.prefab') {
+    $path = Join-Path $fixturePath "unity/Assets/$asset"
+    $savedAsset = [IO.File]::ReadAllBytes($path)
+    [IO.File]::AppendAllText($path, 'changed')
+    Assert-RejectedInput 'Interloper assets differ from the build'
+    [IO.File]::WriteAllBytes($path, $savedAsset)
+}
 $savedRuntime = [IO.File]::ReadAllBytes($runtimePath)
 Remove-Item -LiteralPath $runtimePath
 Assert-RejectedInput 'Missing file:'
@@ -151,4 +166,4 @@ Write-TestChecksums $karambitBuild $karambitNames
 Assert-RejectedInput 'Build source differs from the working copy:'
 [IO.File]::WriteAllBytes($karambitSource, $savedSource)
 Write-TestChecksums $karambitBuild $karambitNames
-Write-Host "PASS: coupled payload, NOMM dependency metadata, twelve exports, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"
+Write-Host "PASS: coupled payload, NOMM dependency metadata, thirteen exports, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"

@@ -46,11 +46,12 @@ if (-not $RuntimeOnly -and (Test-Path -LiteralPath $lock)) {
         $probe.Dispose()
     } catch [IO.IOException] { throw 'Close this Unity project before building.' }
 }
+$bundleNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-lrmc2_0.1.0.nobp')
 if ($RuntimeOnly) {
-    $existingBundle = Join-Path $output 'baanish-karambit-prototype_0.1.0.nobp'
-    $expectedBundle = (Get-FileHash -LiteralPath $existingBundle).Hash.ToLowerInvariant() + '  ' + (Split-Path -Leaf $existingBundle)
-    if ($expectedBundle -cnotin @(Get-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt'))) {
-        throw 'Runtime-only builds require a previously verified prototype bundle.'
+    $checksums = Get-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt')
+    foreach ($name in $bundleNames) {
+        $expected = (Get-FileHash -LiteralPath (Join-Path $output $name)).Hash.ToLowerInvariant() + '  ' + $name
+        if ($expected -cnotin $checksums) { throw "Runtime-only builds require a verified bundle: $name" }
     }
 }
 $projects = @(Get-ChildItem -LiteralPath (Join-Path $workspace 'src/Karambit') -Filter '*.csproj')
@@ -73,15 +74,15 @@ if (-not $RuntimeOnly) {
     if ($process.ExitCode -ne 0) { throw "Unity exited with code $($process.ExitCode). Inspect $log" }
     $completion = @(Select-String -LiteralPath $log -Pattern '^\[BaanishArmory\] Karambit build complete: (.+)$')
     if ($completion.Count -ne 1) { throw "Unity did not confirm the Karambit build. Inspect $log" }
-    $bundle = Join-Path $completion[0].Matches[0].Groups[1].Value 'baanish-karambit-prototype_0.1.0.nobp'
-    Copy-Item -LiteralPath $bundle -Destination $output -Force
-    foreach ($name in @('baanish-karambit-prototype_0.1.0.source.zip', 'patch_manifest.json', 'asset-validation.txt')) {
+    foreach ($name in $bundleNames + @('baanish-karambit-prototype_0.1.0.source.zip', 'patch_manifest.json', 'asset-validation.txt')) {
         Copy-Item -LiteralPath (Join-Path $completion[0].Matches[0].Groups[1].Value $name) -Destination $output -Force
     }
+    & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $output 'baanish-lrmc2_0.1.0.nobp') |
+        Set-Content -LiteralPath (Join-Path $output 'interloper-inputs.txt') -Encoding utf8NoBOM
 }
-$artifacts = @((Join-Path $output 'baanish-karambit-prototype_0.1.0.nobp')) +
+$artifacts = @($bundleNames | ForEach-Object { Join-Path $output $_ }) +
     @(Get-ChildItem -LiteralPath $runtime -Filter '*.dll' | Select-Object -ExpandProperty FullName)
-if ($artifacts.Count -ne 2) { throw 'Expected the prototype bundle and one runtime DLL.' }
+if ($artifacts.Count -ne 3) { throw 'Expected both prototype bundles and one runtime DLL.' }
 if (Test-Path -LiteralPath (Join-Path $output 'baanish-karambit-prototype_0.1.0.source.zip')) {
     $artifacts += Join-Path $output 'baanish-karambit-prototype_0.1.0.source.zip'
 }

@@ -24,6 +24,9 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         stockFields = StockFields.Resolve(out string missing);
         if (stockFields == null)
             Logger.LogWarning($"SAAM-18 Karambit flies on the stock radar seeker; game fields not found: {missing}");
+        Lrmc2Seeker.Log = Logger;
+        Lrmc2Seeker.RetargetInCone = Config.Bind("LRMC-2 Interloper", "RetargetInCone", false,
+            "An LRMC-2 fired without a target takes a hostile its side knows of inside 15 degrees of its nose; off, it flies straight.");
         harmony = new Harmony(PluginGuid);
         harmony.PatchAll(typeof(KarambitPlugin).Assembly);
         Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
@@ -81,6 +84,12 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     })]
     private static class KarambitLaunchPitchPatch
     {
+        private static void Postfix(Missile __result)
+        {
+            if (__result != null && __result.definition?.jsonKey == Lrmc2Policy.MissileKey)
+                Lrmc2Animation.Unfold(__result.transform);
+        }
+
         private static void Prefix(GameObject missile, Unit owner, ref Quaternion rotation)
         {
             // Native rail traversal finishes before spawning the free missile.
