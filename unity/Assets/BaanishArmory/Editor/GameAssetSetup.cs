@@ -104,11 +104,11 @@ namespace BaanishArmory.Editor
             var mapPath = Path.GetFullPath(Path.Combine(Application.dataPath, "../../config/game-asset-references.json"));
             RequireUnredirectedPath(mapPath);
             var map = JsonUtility.FromJson<ReferenceMap>(File.ReadAllText(mapPath));
-            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.3.0" || map.gameVersion != "0.34.2" ||
+            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.4.0" || map.gameVersion != "0.34.2" ||
                 map.assets == null || map.assets.Length != 64 ||
                 map.assets.Any(asset => asset == null || asset.objects == null) ||
                 map.assets.Sum(asset => asset.objects.Length) != 65)
-                throw new InvalidDataException("Expected the reviewed 0.3.0 game asset reference map.");
+                throw new InvalidDataException("Expected the reviewed 0.4.0 game asset reference map.");
             return map;
         }
 
@@ -126,9 +126,9 @@ namespace BaanishArmory.Editor
 
         private static Dictionary<string, string> Preflight(string projectRoot, string exportRoot, ReferenceMap map, Func<string, string> findGuid)
         {
-            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.3.0" || map.gameVersion != "0.34.2" ||
+            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.4.0" || map.gameVersion != "0.34.2" ||
                 map.assets == null || map.assets.Length != 64)
-                throw new InvalidDataException("Expected the reviewed 0.3.0 game asset reference map.");
+                throw new InvalidDataException("Expected the reviewed 0.4.0 game asset reference map.");
             RequireUnredirectedPath(projectRoot);
             RequireUnredirectedPath(exportRoot);
             if (!Directory.Exists(exportRoot))
