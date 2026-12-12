@@ -98,6 +98,12 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
 $checksums = Read-BuildChecksums $buildPath @($bundleName, $sourceName)
 $runtimeFiles = @($karambitBundleName, $karambitSourceName, $interloperBundleName, $runtimeRelativePath)
 $karambitChecksums = Read-BuildChecksums $karambitBuildPath $runtimeFiles
+$inputRecord = Join-Path $karambitBuildPath 'interloper-inputs.txt'
+Assert-ReleaseFile $inputRecord
+$inputs = & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $karambitBuildPath $interloperBundleName)
+if (Compare-Object $inputs (Get-Content -LiteralPath $inputRecord) -CaseSensitive) {
+    throw 'Interloper assets differ from the build. Rebuild the bundles before packaging.'
+}
 Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 46
 Assert-BuildSource $karambitBuildPath 'baanish-karambit-prototype' '0.1.0' $karambitSourceName 58
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
