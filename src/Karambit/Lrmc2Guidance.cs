@@ -58,6 +58,8 @@ internal static class Lrmc2Seeker
     private static readonly AccessTools.FieldRef<SARHSeeker, float> JamTolerance = AccessTools.FieldRefAccess<SARHSeeker, float>("jamTolerance");
     private static readonly AccessTools.FieldRef<Missile, float> FinArea = AccessTools.FieldRefAccess<Missile, float>("finArea");
     private static readonly AccessTools.FieldRef<Missile, float> CurrentFinArea = AccessTools.FieldRefAccess<Missile, float>("currentFinArea");
+    private static readonly AccessTools.FieldRef<Missile, GlobalPosition> AimPoint = AccessTools.FieldRefAccess<Missile, GlobalPosition>("aimPoint");
+    private static readonly int TerrainMask = (int)PhysicsLayers.StaticsMask | (int)PhysicsLayers.ExclusionZonesMask;
 
     private sealed class StraightCourse
     {
@@ -152,8 +154,35 @@ internal static class Lrmc2Seeker
     // attack to hold itself up, sinks over a long chase and goes far too fast once untargeted. Full fin area restores lift.
     private static void Postfix(Missile ___missile)
     {
-        if (___missile.definition != null && ___missile.definition.jsonKey == Lrmc2Policy.MissileKey)
-            CurrentFinArea(___missile) = FinArea(___missile);
+        if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+            return;
+        CurrentFinArea(___missile) = FinArea(___missile);
+        SeaSkim(___missile);
+    }
+
+    // Stock SARH flies at the lead point, so the carrier holds its target's altitude all the way out. Over water it drops to
+    // Lrmc2Policy.SeaSkimAltitude instead, aiming that low a look-ahead along its course to the target, until it is inside
+    // release range, where the stock aim takes it up to its target.
+    private static void SeaSkim(Missile missile)
+    {
+        GlobalPosition here = missile.GlobalPosition();
+        Vector3 course = AimPoint(missile) - here;
+        course.y = 0f;
+        if (course.magnitude <= Lrmc2Policy.ReleaseRange)
+            return;
+        GlobalPosition ahead = here + course.normalized * Lrmc2Policy.SkimLookAhead(here.y);
+        if (SurfaceHeight(here) > 0f || SurfaceHeight(ahead) > 0f)
+            return;
+        ahead.y = Lrmc2Policy.SeaSkimAltitude;
+        AimPoint(missile) = ahead;
+    }
+
+    private static float SurfaceHeight(GlobalPosition position)
+    {
+        Vector3 local = position.ToLocalPosition();
+        local.y = Datum.LocalSeaY;
+        return Physics.Linecast(local + Vector3.up * 5000f, local - Vector3.up * 5000f, out RaycastHit hit, TerrainMask)
+            ? Mathf.Max(hit.point.y - Datum.LocalSeaY, 0f) : 0f;
     }
 
     private static bool RadarSees(Transform source, Unit target)

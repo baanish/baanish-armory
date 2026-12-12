@@ -36,6 +36,14 @@ internal static class Lrmc2Policy
 
     public const float StraightAimDistance = 20000f;
 
+    // Over open water the carrier cruises this high above the sea until it is within release range of its target, low under
+    // the target's radar and look-down clutter. Over land, or with land inside its look-ahead, it flies the stock profile.
+    public const float SeaSkimAltitude = 20f;
+
+    // The skim aim point sits this far ahead: at least 4 km, and far enough that the descent from launch altitude stays
+    // under about 34 degrees, inside what the carrier's turn limit can pull out of.
+    public static float SkimLookAhead(float altitude) => Math.Max(4000f, 1.5f * (altitude - SeaSkimAltitude));
+
     // The carrier's kinematics only reach past its shooter's radar, so a target its side's datalink tracks counts as a lock: the
     // shooter's own radar first, then the side's track, and only with neither does it dead-reckon the last known motion.
     public static Lrmc2GuidanceSource GuidanceSource(bool radarTrack, bool datalinkTrack) =>
