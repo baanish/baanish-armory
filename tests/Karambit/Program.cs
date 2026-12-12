@@ -177,6 +177,8 @@ Equal("T,A,B,T", Assigned("T", 4, ("B", 2000f), ("A", 500f)), "fewer targets tha
 Equal(true, Lrmc2Policy.RoundsCross(1f, -5f, -1f, 5f), "a right-bay round bound left and a left-bay round bound right cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, 5f, -1f, -5f), "rounds bound for their own sides do not cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, -5f, -1f, -5f), "two rounds bound for one side do not cross");
+Equal(4000f, Lrmc2Policy.SkimLookAhead(500f), "a low carrier aims 4 km ahead at its skim height");
+Equal(8970f, Lrmc2Policy.SkimLookAhead(6000f), "from 6,000 m the skim aim sits 8.97 km ahead, a 34 degree descent");
 Equal(9.81f * 2.5f / 300f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 300f), "LRMC-2 cruise: 2.5 g at 300 m/s holds pitch and yaw under 4.7 degrees per second");
 Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 100f), "LRMC-2 at 100 m/s is held by its 10 degree per second turn rate");
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
