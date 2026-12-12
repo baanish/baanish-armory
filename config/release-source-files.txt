@@ -24,6 +24,7 @@ art/source/lance/stock_assets.py
 art/source/lrmc2/animate_lrmc2.py
 art/source/lrmc2/build_lrmc2.py
 art/source/lrmc2/carriage.py
+art/source/lrmc2/compose_skin.py
 art/source/lrmc2/paint_context.py
 art/source/lrmc2/export_lrmc2.py
 art/source/lrmc2/render_stock.py
