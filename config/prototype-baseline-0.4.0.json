@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "modVersion": "0.3.0",
+  "modVersion": "0.4.0",
   "unityVersion": "2022.3.62f2",
   "hashPolicy": "png-bytes;other-files-utf8-lf-no-bom",
   "files": [
@@ -178,7 +178,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json",
-      "sha256": "a106e1ddae21b8609db5eb95cf4355cfdc0ecbb18a8c170e09423e97beb79f28"
+      "sha256": "7dcd8d5b8ba6ad1c48cf67ab79973bc44d746998085ac877f6362c0b30d15dba"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json.meta",
