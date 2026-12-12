@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using HarmonyLib;
@@ -38,9 +36,6 @@ internal static class Lrmc2Dispenser
         }
     }
 
-    private static readonly FieldInfo Motors = AccessTools.Field(typeof(Missile), "motors");
-    private static readonly FieldInfo MotorDelay = AccessTools.Field(AccessTools.Inner(typeof(Missile), "Motor"), "delayTimer");
-
     // Each round sits in its seat until the pushers reach full extension, then leaves from where it sits, level with the
     // carrier, and its stowed copy hides in the same physics step.
     private static async UniTask Dispense(SubmunitionDispenser dispenser, Missile carrier, GameObject[] seats, WeaponInfo type,
@@ -73,8 +68,6 @@ internal static class Lrmc2Dispenser
                 // Missile.StartMissile moves the round to its owner's position plus this offset on the next physics step, after
                 // the owner has flown that step: lead the offset by the step so the speed gap to the owner does not shift it.
                 round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.velocity : Vector3.zero)) * Time.fixedDeltaTime;
-                if (Motors.GetValue(round) is Array motors && motors.Length > 0)
-                    MotorDelay.SetValue(motors.GetValue(0), Lrmc2Policy.IgnitionDelaySeconds);
             }
             seats[i].SetActive(false);
         }
