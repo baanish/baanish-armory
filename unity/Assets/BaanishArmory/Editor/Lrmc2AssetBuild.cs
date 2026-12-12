@@ -190,11 +190,15 @@ namespace BaanishArmory.Editor
         // The carrier rides the launching jet's radar like the stock radar SAMs, in place of the C450's sea-skimming cruise seeker.
         private static void AddSarhSeeker(GameObject root, Component missile)
         {
-            foreach (var cruise in root.GetComponents<Component>().Where(c => c != null && c.GetType().Name == "OpticalSeekerCruiseMissile").ToArray())
-                Object.DestroyImmediate(cruise);
             var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SARHSeeker")).FirstOrDefault(t => t != null)
                 ?? throw new InvalidDataException("The game's SARHSeeker type is not loaded.");
-            var so = new SerializedObject(root.AddComponent(type));
+            // The C450's cruise seeker stays for the plugin to fly the cruise leg on; the missile drives the first seeker it
+            // finds, so the SARH seeker goes ahead of it.
+            var cruise = root.GetComponents<Component>().Single(c => c != null && c.GetType().Name == "OpticalSeekerCruiseMissile");
+            var seeker = root.AddComponent(type);
+            while (Array.IndexOf(root.GetComponents<Component>(), seeker) > Array.IndexOf(root.GetComponents<Component>(), cruise))
+                UnityEditorInternal.ComponentUtility.MoveComponentUp(seeker);
+            var so = new SerializedObject(seeker);
             so.FindProperty("missile").objectReferenceValue = missile;
             Set(so, "triggerMissileWarning", true);
             Set(so, "proximityFuse", true);

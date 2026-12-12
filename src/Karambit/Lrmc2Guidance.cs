@@ -58,6 +58,14 @@ internal static class Lrmc2Seeker
     private static readonly AccessTools.FieldRef<SARHSeeker, float> JamTolerance = AccessTools.FieldRefAccess<SARHSeeker, float>("jamTolerance");
     private static readonly AccessTools.FieldRef<Missile, float> FinArea = AccessTools.FieldRefAccess<Missile, float>("finArea");
     private static readonly AccessTools.FieldRef<Missile, float> CurrentFinArea = AccessTools.FieldRefAccess<Missile, float>("currentFinArea");
+    private static readonly AccessTools.FieldRef<Missile, GlobalPosition> AimPoint = AccessTools.FieldRefAccess<Missile, GlobalPosition>("aimPoint");
+    private static readonly ConditionalWeakTable<Missile, CruiseLeg> Legs = new();
+
+    private sealed class CruiseLeg
+    {
+        public GlobalPosition Waypoint;
+        public float Time = float.NegativeInfinity;
+    }
 
     private sealed class StraightCourse
     {
@@ -152,8 +160,31 @@ internal static class Lrmc2Seeker
     // attack to hold itself up, sinks over a long chase and goes far too fast once untargeted. Full fin area restores lift.
     private static void Postfix(Missile ___missile)
     {
-        if (___missile.definition != null && ___missile.definition.jsonKey == Lrmc2Policy.MissileKey)
-            CurrentFinArea(___missile) = FinArea(___missile);
+        if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+            return;
+        CurrentFinArea(___missile) = FinArea(___missile);
+        FlyCruiseLeg(___missile);
+    }
+
+    // The carrier is the ALM-C450 airframe and keeps the C450's cruise seeker beside the SARH seeker that rides the shooter's
+    // radar. Until it is within release range of where SARH aims, it flies the C450's own sea-skimming and terrain-following
+    // waypoint toward that aim point (OpticalSeekerCruiseMissile.TerrainWaypoint), refreshed every half second as the C450
+    // refreshes it; inside release range the SARH aim takes it up to its target.
+    private static void FlyCruiseLeg(Missile missile)
+    {
+        GlobalPosition aim = AimPoint(missile);
+        Vector3 course = aim - missile.GlobalPosition();
+        course.y = 0f;
+        if (course.magnitude <= Lrmc2Policy.ReleaseRange || !missile.TryGetComponent(out OpticalSeekerCruiseMissile cruise))
+            return;
+        CruiseLeg leg = Legs.GetValue(missile, _ => new CruiseLeg());
+        if (Time.timeSinceLevelLoad - leg.Time >= 0.5f)
+        {
+            missile.UpdateRadarAlt();
+            leg.Waypoint = cruise.TerrainWaypoint(aim);
+            leg.Time = Time.timeSinceLevelLoad;
+        }
+        missile.SetAimpoint(leg.Waypoint, Vector3.zero);
     }
 
     private static bool RadarSees(Transform source, Unit target)
