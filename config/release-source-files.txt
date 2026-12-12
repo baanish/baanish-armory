@@ -236,6 +236,10 @@ unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.asset
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.prefab
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_skin.mat
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_skin.mat.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_skin.png
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_skin.png.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/modinfo.json
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/modinfo.json.meta
 unity/Assets/Settings.meta
