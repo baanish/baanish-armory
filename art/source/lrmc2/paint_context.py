@@ -39,18 +39,23 @@ def context(folder, name):
     assert len(parts) == (5 if name == "shell" else 2)
     prompt = (
         "Create a 1254x1254 flat base color texture for a fictional game vehicle. "
-        "Match the supplied UV guide edge to edge, without perspective, lighting, shadows or borders. "
-        "Keep the charcoal background outside the pale islands. On the islands paint cool light grey "
+        "Use no perspective, lighting, shadows or borders. Paint cool light grey "
         "matte ceramic enamel, very subtle broad cloudy spray variation, fine grain and sparse wear. "
         "No lettering, symbols, seams, scratches, fasteners, hardware or decals. "
     )
     if name == "shell":
-        prompt += "This is one continuous wrap. Match the top and bottom edges. The nose is at right."
+        prompt += (
+            "Fill EVERY pixel of the square with the same light enamel, including all corners and the center. "
+            "The entire square is one continuous sheet. No charcoal, no background, no rectangles, no cutouts. "
+            "Ignore the guide's faint rectangular variations. Target RGB (176,185,186) throughout. "
+            "Match the top and bottom edges seamlessly."
+        )
     else:
         with Image.open(folder / "shell.png") as shell:
             assert shell.size == (SIZE, SIZE)
             shell.crop((500, 565, 754, 689)).save(folder / "shell-edge.png")
-        prompt += "Match the separate shell-edge reference for tone and grain on all four islands."
+        prompt += ("Keep the charcoal background outside the four pale islands in the UV guide. "
+                   "Match the separate shell-edge reference for tone and grain on all four islands.")
     guide.save(folder / f"{name}-guide.png")
     (folder / f"{name}-prompt.txt").write_text(prompt + "\n", encoding="utf8")
 
