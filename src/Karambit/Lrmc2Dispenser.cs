@@ -11,7 +11,8 @@ namespace Baanish.Karambit;
 // Without an accurately tracked live target (dead-reckoning, untargeted, or its target destroyed, whose id the missile
 // keeps) the LRMC-2 opens when any hostile aircraft its side knows of enters the Scythes' no-escape zone. Its Scythes go
 // to the carrier's target, else the nearest hostile in that zone, else the nearest hostile aircraft its side tracks, and
-// fly owned by the launching aircraft so they credit it.
+// fly owned by the launching aircraft so they credit it. The rounds spread over the carrier's target and the hostiles nearest
+// it inside the Scythe's own reach at release (Lrmc2Policy.AssignTargets), so a pair of Scythes takes two aircraft.
 [HarmonyPatch(typeof(SubmunitionDispenser), nameof(SubmunitionDispenser.AssignSubmunitionTargets))]
 internal static class Lrmc2Dispenser
 {
@@ -45,6 +46,7 @@ internal static class Lrmc2Dispenser
             : NearestKnownHostile(carrier, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) ?? NearestKnownHostile(carrier, searchRange * 2f, 180f);
         if (target == null)
             return;
+        Unit[] targets = Lrmc2Policy.AssignTargets(target, KnownHostilesInSight(carrier, SeatWeapon(seats[0], type).targetRequirements.maxRange), seats.Length);
         GameObject[] prefabs = new GameObject[seats.Length];
         Transform[] stowed = new Transform[seats.Length];
         for (int i = 0; i < seats.Length; i++)
@@ -52,6 +54,9 @@ internal static class Lrmc2Dispenser
             prefabs[i] = SeatWeapon(seats[i], type).weaponPrefab;
             stowed[i] = StowRound(seats[i].transform, prefabs[i]);
         }
+        if (seats.Length == 2 && Lrmc2Policy.RoundsCross(SideOf(carrier, stowed[0].position), SideOf(carrier, targets[0].transform.position),
+                SideOf(carrier, stowed[1].position), SideOf(carrier, targets[1].transform.position)))
+            (targets[0], targets[1]) = (targets[1], targets[0]);
         Lrmc2Animation? bay = Lrmc2Animation.OpenBay(carrier.transform);
         Unit owner = carrier.owner != null && !carrier.owner.disabled ? carrier.owner : carrier;
         CancellationToken cancel = dispenser.destroyCancellationToken;
@@ -64,10 +69,12 @@ internal static class Lrmc2Dispenser
             {
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
                 Vector3 velocity = carrier.rb.velocity + side * ejectSpeed;
-                Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, target, owner);
+                Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, targets[i], owner);
                 // Missile.StartMissile moves the round to its owner's position plus this offset on the next physics step, after
                 // the owner has flown that step: lead the offset by the step so the speed gap to the owner does not shift it.
                 round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.velocity : Vector3.zero)) * Time.fixedDeltaTime;
+                Lrmc2Seeker.Log?.LogInfo($"{carrier.definition.unitName} release id={carrier.persistentID} round={i + 1}/{seats.Length} weapon={seats[i].name} " +
+                    $"target={targets[i].persistentID} type={targets[i].unitName} name={targets[i].UniqueName} range_m={Vector3.Distance(carrier.transform.position, targets[i].transform.position):F0}");
             }
             seats[i].SetActive(false);
         }
@@ -149,5 +156,25 @@ internal static class Lrmc2Dispenser
             nearest = candidate;
         }
         return nearest;
+    }
+
+    private static float SideOf(Missile carrier, Vector3 position) => Vector3.Dot(position - carrier.transform.position, carrier.transform.right);
+
+    // Hostile aircraft its side knows about and the carrier can see, with their real distance from it.
+    private static List<(Unit, float)> KnownHostilesInSight(Missile carrier, float range)
+    {
+        List<Unit> units = new();
+        BattlefieldGrid.GetUnitsInRangeNonAlloc(carrier.GlobalPosition(), range, units);
+        List<(Unit, float)> hostiles = new();
+        foreach (Unit candidate in units)
+        {
+            if (candidate is not Aircraft || candidate.disabled || candidate.NetworkHQ == null || candidate.NetworkHQ == carrier.NetworkHQ ||
+                !carrier.NetworkHQ.TryGetKnownPosition(candidate, out _) || !candidate.LineOfSight(carrier.transform.position, 1000f))
+                continue;
+            float distance = FastMath.Distance(candidate.GlobalPosition(), carrier.GlobalPosition());
+            if (distance <= range)
+                hostiles.Add((candidate, distance));
+        }
+        return hostiles;
     }
 }
