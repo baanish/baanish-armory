@@ -34,15 +34,7 @@ namespace BaanishArmory.Editor
         {
             ("AShM1_single", "_single", new[]
             {
-                ("Fighter1", new[] { 2 }),          // FS-12 Revoker: Wing Pylons
-                ("SmallFighter1", new[] { 3 }),     // FS-20 Vortex: Inner wing pylons
                 ("Multirole1", new[] { 4 }),        // KR-67 Ifrit: Inner Wing Pylons
-                ("EW1", new[] { 3 }),               // EW-25 Medusa: Inner Wing Pylons
-            }),
-            ("AShM1_internalx2", "_internalx2", new[]
-            {
-                ("FastBomber1", new[] { 0, 1 }),    // Alkyon AB-4: Forward and Rear Weapon Bays
-                ("Darkreach", new[] { 1, 2, 3 }),   // SFB-81 Darkreach: Inner Rear, Inner Front and Outer weapon bays
             }),
         };
 
@@ -129,6 +121,12 @@ namespace BaanishArmory.Editor
                 root.name = Path.GetFileNameWithoutExtension(Prefix);
                 // The C450 body scaled to the LRMC-2's length and slimmed in section; mass and thrust scale together.
                 root.transform.localScale = new Vector3(Section, Section, 1) * (Length / StockLength);
+                var model = ReplaceVisuals(root.transform);
+                var scale = root.transform.localScale;
+                model.localScale = new Vector3(1 / scale.x, 1 / scale.y, 1 / scale.z);
+                var body = model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds;
+                model.localPosition = Vector3.back * (body.center.z / scale.z);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(model);
                 var missile = root.GetComponents<Component>().Single(c => c != null && c.GetType().Name == "Missile");
                 var so = new SerializedObject(missile);
                 Set(so, "mass", Mass);
@@ -146,13 +144,33 @@ namespace BaanishArmory.Editor
             });
             foreach (var mount in Mounts)
             {
-                EditPrefab(Prefix + mount.suffix + ".prefab", remap, root => root.name = Path.GetFileNameWithoutExtension(Prefix + mount.suffix));
+                EditPrefab(Prefix + mount.suffix + ".prefab", remap, root =>
+                {
+                    root.name = Path.GetFileNameWithoutExtension(Prefix + mount.suffix);
+                    var seat = root.transform.Find("ASHM1");
+                    var round = seat.GetComponent<MeshFilter>().sharedMesh.bounds;
+                    var model = ReplaceVisuals(seat);
+                    var body = model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds;
+                    model.localPosition = ModelOffset(round, body);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(model);
+                });
                 AuthorHardpointOp(mount.suffix, mount.hardpoints);
             }
             AssetDatabase.SaveAssets();
             if (!PrefabHashWriter.Write(new[] { Prefix + ".prefab" }.Concat(Mounts.Select(m => Prefix + m.suffix + ".prefab")).ToArray()))
                 throw new InvalidDataException("Blueprinter could not write the LRMC-2 prefab hashes.");
             Debug.Log("[BaanishArmory] Authored LRMC-2 Interloper assets.");
+        }
+
+        internal static Vector3 ModelOffset(Bounds round, Bounds body) =>
+            new Vector3(0, round.max.y - body.max.y, round.center.z - body.center.z);
+
+        private static Transform ReplaceVisuals(Transform parent)
+        {
+            foreach (var mesh in parent.GetComponentsInChildren<MeshFilter>(true))
+                mesh.sharedMesh = null;
+            var prefab = Load<GameObject>(Lrmc2ModelImport.PrefabPath);
+            return ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
         }
 
         // The carrier rides the launching jet's radar like the stock radar SAMs, in place of the C450's sea-skimming cruise seeker.
