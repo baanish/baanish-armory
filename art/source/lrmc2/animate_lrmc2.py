@@ -22,20 +22,12 @@ model = {"__file__": BUILD, "__name__": "lrmc2_build"}
 exec(compile(source[:source.index("# ---- Stills")], BUILD, "exec"), model)
 scene, smoothstep, lerp = model["scene"], model["smoothstep"], model["lerp"]
 
-FPS = 24
-LENGTH_S = 9.6
-RELEASE_S = 5.6       # the rams reach full stroke and the Scythes leave the shoes
+FPS, RELEASE_S = model["FPS"], model["RELEASE_S"]
 GRAVITY, DRAG = 9.81, 4.0
 
 
-def ease(t, start, end, back_start=None, back_end=None):
-    out = smoothstep(start, end, t)
-    return out - smoothstep(back_start, back_end, t) if back_start is not None else out
-
-
 def pose(t):
-    model["set_state"](wings=ease(t, 1.0, 2.5), fins=ease(t, 1.6, 2.8), doors=ease(t, 3.4, 4.6, 7.4, 8.6),
-                       rams_out=ease(t, 5.0, RELEASE_S, 6.4, 7.0), pylon=False)
+    model["pose_at"](t)
     fall = t - RELEASE_S
     for side, obj in model["scythes"].items():
         if fall > 0:
@@ -57,7 +49,7 @@ scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
 scene.render.use_persistent_data = True
 frames = os.path.join(OUT, "frames")
 os.makedirs(frames, exist_ok=True)
-for f in range(int(LENGTH_S * FPS) + 1):
+for f in range(model["FRAME_COUNT"]):
     path = os.path.join(frames, f"{f:04d}.png")
     if os.path.exists(path):
         continue

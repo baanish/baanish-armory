@@ -45,7 +45,8 @@ BAY = (0.85, 4.6)     # each flank bay and its door run between these stations
 DOOR_TOP, DOOR_BOTTOM = 0.32, 0.20   # doors cover the flank between z = -DOOR_BOTTOM and +DOOR_TOP
 SKIN = 0.012
 BAY_INNER_X = 0.11
-DOOR_OPEN = math.radians(100)
+UPPER_OPEN = math.radians(100)
+LOWER_OPEN = math.radians(52)
 
 SCYTHE_LENGTH = 3.65  # stock-size stand-in: 3.65 m, 160 mm body, X fins about 0.44 m tip to tip
 SCYTHE_RADIUS = 0.08
@@ -959,7 +960,8 @@ def set_state(wings, fins, doors, rams_out, pylon):
         obj.matrix_world = (Matrix.Translation(hinge) @ Matrix.Rotation(FIN_PITCH, 4, "X")
                             @ Matrix.Rotation(side * (cant - math.pi / 2), 4, "Y"))
     for door, sign in door_parts:
-        door.matrix_basis = Matrix.Rotation(sign * DOOR_OPEN * doors, 4, "Z")
+        travel = LOWER_OPEN if door.name.endswith("Lower") else UPPER_OPEN
+        door.matrix_basis = Matrix.Rotation(sign * travel * doors, 4, "Z")
     ext = RAM_STROKE * rams_out
     for side, y, barrel, stages, shoe_obj in rams:
         set_ram(side, y, barrel, stages, shoe_obj, ext)
@@ -968,6 +970,17 @@ def set_state(wings, fins, doors, rams_out, pylon):
             SCYTHE_PITCH, 4, "X")
     for obj in pylon_parts:
         obj.hide_render = not pylon
+
+
+FPS, FRAME_COUNT, RELEASE_S = 24, 231, 5.6
+
+
+def pose_at(t):
+    wings = smoothstep(1.0, 2.5, t)
+    fins = smoothstep(1.6, 2.8, t)
+    doors = smoothstep(3.4, 4.6, t) - smoothstep(7.4, 8.6, t)
+    push = smoothstep(5.0, RELEASE_S, t) - smoothstep(6.4, 7.0, t)
+    set_state(wings, fins, doors, push, False)
 
 
 def world_points(objs):
@@ -1002,7 +1015,25 @@ def check_bay_fill(margin=0.004):
         assert not hits, f"bay hardware meets a moving part at doors {doors:.1f}, push-out {push:.2f}: {sorted(hits)}"
 
 
+def check_wing_clearance():
+    checked = set()
+    for frame in range(FRAME_COUNT):
+        pose_at(frame / FPS)
+        pose = (wing_r.matrix_basis.to_quaternion().angle, door_parts[1][0].matrix_basis.to_quaternion().angle)
+        if pose in checked:
+            continue
+        checked.add(pose)
+        bpy.context.view_layer.update()
+        for wing in (wing_r, wing_l):
+            door = bpy.data.objects[f"BayDoor{wing.name[-1]}Lower"]
+            panel = BVHTree.FromPolygons(*world_points([door, *door.children])[:2])
+            surface = BVHTree.FromPolygons(*world_points([wing])[:2])
+            assert not surface.overlap(panel), f"{door.name} crosses {wing.name} at frame {frame}"
+    print(f"interloper: both lower doors clear the wings over {FRAME_COUNT} frames ({len(checked)} poses)")
+
+
 check_bay_fill()
+check_wing_clearance()
 
 
 # ---- Report the numbers the renders are judged on ----------------------------------------------------------
@@ -1445,7 +1476,7 @@ dimension("side", (1.6, 0.0, z_lo - 0.55), (1.6, LENGTH, z_lo - 0.55), (0, 0, 0.
 text("side", f"length {LENGTH:.2f} m", (1.6, LENGTH / 2, z_lo - 0.78), size=0.17)
 set_state(wings=True, fins=True, doors=False, rams_out=False, pylon=False)
 bpy.context.view_layer.update()
-SPAN = 2 * max((wing_r.matrix_world @ Vector(c)).x for c in wing_r.bound_box)
+SPAN = 2 * max((wing_r.matrix_world @ v.co).x for v in wing_r.data.vertices)
 dimension("top", (-SPAN / 2, 1.1, 2.0), (SPAN / 2, 1.1, 2.0), (0, 0.06, 0))
 text("top", f"span {SPAN:.2f} m, wings out", (-SPAN / 2 - 0.22, 1.1, 2.0), size=0.17)
 
