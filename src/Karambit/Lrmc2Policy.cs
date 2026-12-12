@@ -23,6 +23,9 @@ internal static class Lrmc2Policy
     public const float ReleaseRange = 8046.72f;
     public const float ReleaseConeDegrees = 60f;
 
+    // A tracked target is in release reach once it is within ReleaseRange across the ground, whatever its height.
+    public static bool InReleaseReach(float dx, float dz) => dx * dx + dz * dz <= ReleaseRange * ReleaseRange;
+
     // With the datalink retarget option on, an untargeted carrier takes a known hostile inside this cone off its nose.
     public const float RetargetConeDegrees = 15f;
 

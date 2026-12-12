@@ -28,10 +28,16 @@ internal static class Lrmc2Dispenser
     [HarmonyPatch(typeof(SubmunitionDispenser), "TargetApproachCheck")]
     private static class ReleaseCheck
     {
+        // The carrier cruises low right through release, so a tracked target is measured across the ground: the stock slant
+        // range never closes on an aircraft flying more than release range above it.
         private static void Postfix(Missile ___missile, bool ___dispensed, byte ___dmgID, float ___detectionRange)
         {
-            if (___dispensed || ___missile.NetworkHQ == null || ___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey ||
-                (___missile.targetID.TryGetUnit(out Unit target) && !target.disabled && ___missile.NetworkHQ.IsTargetPositionAccurate(target, ___detectionRange)) || NearestKnownHostile(___missile, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) == null)
+            if (___dispensed || ___missile.NetworkHQ == null || ___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+                return;
+            bool tracked = ___missile.targetID.TryGetUnit(out Unit target) && !target.disabled && ___missile.NetworkHQ.IsTargetPositionAccurate(target, ___detectionRange);
+            Vector3 toTarget = tracked ? target.GlobalPosition() - ___missile.GlobalPosition() : Vector3.zero;
+            if (tracked ? !Lrmc2Policy.InReleaseReach(toTarget.x, toTarget.z) || !target.LineOfSight(___missile.transform.position, 1000f)
+                    : NearestKnownHostile(___missile, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) == null)
                 return;
             ___missile.Damage(___dmgID, new DamageInfo(0f, 0f, 0f, 1f));
         }
