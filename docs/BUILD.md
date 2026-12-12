@@ -52,7 +52,8 @@ Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows r
 
 - `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 49 baseline hashes, verifies stock references, and validates the Eyeball-XL and Lance prefabs. It writes `baanish-armory_0.3.0.nobp`, `baanish-armory_0.3.0.source.zip`, and `patch_manifest.json` under `.local/builds/prototype-<timestamp>/`.
 - `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` (`Baanish.Karambit.dll`), runs `BaanishArmory.Editor.KarambitAssetBuild.Build`, and writes `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `baanish-lrmc2_0.1.0.nobp`, `runtime/Baanish.Karambit.dll`, `patch_manifest.json`, `asset-validation.txt`, and `SHA256SUMS.txt` under `.local/karambit-build/`.
-  - Pass `-RuntimeOnly` to rebuild only `Baanish.Karambit.dll` against an already verified bundle.
+  - A full build records the Interloper bundle and asset hashes in `interloper-inputs.txt`. Packaging rejects a bundle if its prefab or model assets have changed since the build.
+  - Pass `-RuntimeOnly` to rebuild only `Baanish.Karambit.dll` against the verified bundles. This keeps the original asset hashes.
   - Pass `-AuthorAssets` to rerun `art/source/karambit/build_karambit.py` and `KarambitAssetBuild.AuthorAndBuild` before packaging.
 
 ### Rebuilding AGK-4 Lance assets

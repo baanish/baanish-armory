@@ -71,6 +71,8 @@ function Write-TestChecksums([string]$Directory, [string[]]$Names) {
 $mainNames = @('baanish-armory_0.3.0.nobp', 'baanish-armory_0.3.0.source.zip')
 $interloperBundle = Join-Path $karambitBuild 'baanish-lrmc2_0.1.0.nobp'
 [IO.File]::WriteAllText($interloperBundle, 'fixture bundle baanish-lrmc2 0.1.0')
+& (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $interloperBundle |
+    Set-Content -LiteralPath (Join-Path $karambitBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
 $karambitNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-karambit-prototype_0.1.0.source.zip', 'baanish-lrmc2_0.1.0.nobp', 'runtime/Baanish.Karambit.dll')
 Write-TestChecksums $mainBuild $mainNames
 Write-TestChecksums $karambitBuild $karambitNames
@@ -133,6 +135,13 @@ $savedInterloper = [IO.File]::ReadAllBytes($interloperBundle)
 Remove-Item -LiteralPath $interloperBundle
 Assert-RejectedInput 'Missing file:'
 [IO.File]::WriteAllBytes($interloperBundle, $savedInterloper)
+foreach ($asset in 'BaanishArmory/Lrmc2/Interloper.mat', 'Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2.prefab') {
+    $path = Join-Path $fixturePath "unity/Assets/$asset"
+    $savedAsset = [IO.File]::ReadAllBytes($path)
+    [IO.File]::AppendAllText($path, 'changed')
+    Assert-RejectedInput 'Interloper assets differ from the build'
+    [IO.File]::WriteAllBytes($path, $savedAsset)
+}
 $savedRuntime = [IO.File]::ReadAllBytes($runtimePath)
 Remove-Item -LiteralPath $runtimePath
 Assert-RejectedInput 'Missing file:'
