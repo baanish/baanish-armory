@@ -31,6 +31,9 @@ namespace BaanishArmory.Editor
         internal sealed class Variant
         {
             public string Key, Name, ShortName, Description;
+            // A variant marked with its own name on the bay doors wears this atlas from the export folder, painted from its Name by
+            // art/source/lrmc2/compose_skin.py --variant <Key>; without one it wears the Interloper's own markings.
+            public string Skin;
             public (string mountKey, string marker, float forward)[] Seats;
             public bool AntiAir;
             public string Prefix => ModFolder + "/" + Key;
@@ -46,7 +49,7 @@ namespace BaanishArmory.Editor
             },
             new Variant
             {
-                Key = "baanish_lrmc2b", Name = "LRMC-2B Assassin", ShortName = "LRMC-2B", AntiAir = true,
+                Key = "baanish_lrmc2b", Name = "LRMC-2B Assassin", ShortName = "LRMC-2B", AntiAir = true, Skin = "Interloper2B.png",
                 Description = "Long range missile carrier. Rides the launching jet's radar to its target and at 8 km releases an AAM-29 Scythe and an MMR-S3 at it, one radar and one infrared.",
                 Seats = new[] { ("AAM2_single", "ScytheSeatR", 0f), ("AAM1_single", "ScytheSeatL", 0f) },
             },
@@ -106,6 +109,7 @@ namespace BaanishArmory.Editor
         private static void AuthorVariant(Variant variant)
         {
             var prefix = variant.Prefix;
+            var skin = SkinMaterial(variant);
             var copies = new[]
             {
                 ("GameObject/CruiseMissile1_PLACEHOLDER.prefab", prefix + ".prefab"),
@@ -178,7 +182,7 @@ namespace BaanishArmory.Editor
                 root.name = Path.GetFileNameWithoutExtension(prefix);
                 // The C450 body scaled to the LRMC-2's length and slimmed in section; mass and thrust scale together.
                 root.transform.localScale = new Vector3(Section, Section, 1) * (Length / StockLength);
-                var model = ReplaceVisuals(root.transform);
+                var model = ReplaceVisuals(root.transform, skin);
                 var scale = root.transform.localScale;
                 model.localScale = new Vector3(1 / scale.x, 1 / scale.y, 1 / scale.z);
                 var body = model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds;
@@ -209,7 +213,7 @@ namespace BaanishArmory.Editor
                     root.name = Path.GetFileNameWithoutExtension(prefix + mount.suffix);
                     var seat = root.transform.Find("ASHM1");
                     var round = seat.GetComponent<MeshFilter>().sharedMesh.bounds;
-                    var model = ReplaceVisuals(seat);
+                    var model = ReplaceVisuals(seat, skin);
                     var body = model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds;
                     model.localPosition = ModelOffset(round, body);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(model);
@@ -221,12 +225,46 @@ namespace BaanishArmory.Editor
         internal static Vector3 ModelOffset(Bounds round, Bounds body) =>
             new Vector3(0, round.max.y - body.max.y, round.center.z - body.center.z);
 
-        private static Transform ReplaceVisuals(Transform parent)
+        private static Transform ReplaceVisuals(Transform parent, Material skin)
         {
             foreach (var mesh in parent.GetComponentsInChildren<MeshFilter>(true))
                 mesh.sharedMesh = null;
             var prefab = Load<GameObject>(Lrmc2ModelImport.PrefabPath);
-            return ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
+            var model = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
+            if (skin != null)
+                foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    renderer.sharedMaterial = skin;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
+            return model;
+        }
+
+        // The Interloper material with the variant's own atlas in place of the Interloper's.
+        private static Material SkinMaterial(Variant variant)
+        {
+            if (variant.Skin == null)
+                return null;
+            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
+            var texturePath = variant.Prefix + "_skin.png";
+            File.Copy(Path.Combine(workspace, ".local", "lrmc2-export", variant.Skin), texturePath, true);
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
+            importer.maxTextureSize = 4096;
+            importer.SaveAndReimport();
+            var source = Load<Material>(Lrmc2ModelImport.MaterialPath);
+            var materialPath = variant.Prefix + "_skin.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (!material)
+            {
+                material = new Material(source);
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            material.shader = source.shader;
+            material.CopyPropertiesFromMaterial(source);
+            material.SetTexture("_BaseMap", Load<Texture2D>(texturePath));
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         // The carrier rides the launching jet's radar like the stock radar SAMs, in place of the C450's sea-skimming cruise seeker.
