@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -137,3 +138,31 @@ data = dict(nodes=nodes, fps=model["FPS"], frames=model["FRAME_COUNT"], openFram
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "interloper.json").write_text(json.dumps(data, separators=(",", ":"), allow_nan=False), encoding="utf8")
 print("interloper: exported", len(nodes), "nodes; lower doors clear both wings on all levels and frames")
+
+
+def bake_bay():
+    points, faces, colors = [], [], []
+    palette = {"FuelTank": (124,128,101), "TankStraps": (63,65,69), "Frames": (121,128,136),
+               "Boxes": (83,88,96), "Accumulator": (130,129,121), "Connectors": (163,152,125),
+               "Looms": (34,37,40), "Clamps": (137,142,145), "Lines": (157,158,159)}
+    for name, color in palette.items():
+        obj = objects["Bay"+name+"R"]
+        offset = len(points)
+        points.extend(obj.matrix_world @ v.co for v in obj.data.vertices)
+        for tri in obj.data.loop_triangles:
+            faces.append([offset+i for i in tri.vertices])
+            colors.append(color)
+    tree = BVHTree.FromPolygons(points, faces, all_triangles=True)
+    depth = np.full((768,3840), model["BAY_INNER_X"], dtype=np.float32)
+    base = np.full((*depth.shape,3), (54,59,65), dtype=np.uint8)
+    for row in range(depth.shape[0]):
+        z = .4 - (row+.5)/1024
+        for col in range(depth.shape[1]):
+            hit, _, index, _ = tree.ray_cast((1,.85+(col+.5)/1024,z), (-1,0,0))
+            if hit is not None:
+                depth[row,col] = hit.x
+                base[row,col] = colors[index]
+    np.savez_compressed(OUT / "bay.npz", depth=depth, base=base)
+
+
+bake_bay()

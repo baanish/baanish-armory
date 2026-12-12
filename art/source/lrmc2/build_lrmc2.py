@@ -744,12 +744,13 @@ bay_part("BayFuelTank", tank_mesh(**TANK), [PRIMER], smooth=True)
 bay_part("BayTankStraps", merge(*(tank_mesh(**TANK, scale=1.04, stations=(y - 0.014, y + 0.014), caps=False)
                                   for y in STRAP_Y)), [NOZZLE])
 
-frames = []
+frames, bay_solids = [], []
 for y in FRAME_Y:
     (xt, zt), (xb, zb) = bay_edge("r_top", y), bay_edge("r_bottom", y)
     frames += [box_mesh(BAY_INNER_X, xt - 0.02, y - 0.011, y + 0.011, zt - 0.008, zt),
                box_mesh(BAY_INNER_X, BAY_INNER_X + 0.01, y - 0.011, y + 0.011, zb, zt),
                box_mesh(BAY_INNER_X, xb - 0.02, y - 0.011, y + 0.011, zb, zb + 0.008)]
+    bay_solids.append(frames[-2])
 for y in RAM_Y:
     z = SCYTHE_TAIL_Z
     frames.append(box_mesh(BAY_INNER_X - 0.002, BAY_INNER_X + 0.005, y - 0.065, y + 0.065, z - 0.065, z + 0.065))
@@ -769,11 +770,13 @@ rack, handles, plugs, looms = [], [], [], []
 for y0, y1 in ((1.645, 3.265), (3.455, 3.95)):
     for z0, z1 in ((RACK_Z[0] - 0.012, RACK_Z[0]), (RACK_Z[1], RACK_Z[1] + 0.012)):
         rack.append(box_mesh(BAY_INNER_X, BAY_INNER_X + 0.03, y0, y1, z0, z1))
+        bay_solids.append(rack[-1])
 for y, w, depth, split in LRUS:
     x0, x1 = BAY_INNER_X + 0.008, BAY_INNER_X + 0.008 + depth
     tiers = ((RACK_Z[0], sum(RACK_Z) / 2 - 0.003), (sum(RACK_Z) / 2 + 0.003, RACK_Z[1])) if split else (RACK_Z,)
     for z0, z1 in tiers:
         rack += [box_mesh(x0, x1, y, y + w, z0 + 0.002, z1 - 0.002), box_mesh(x1, x1 + 0.004, y - 0.002, y + w + 0.002, z0, z1)]
+        bay_solids.append(rack[-2])
         zh = z1 - 0.018
         handles.append(pipe_mesh(rounded([(x1 + 0.003, y + 0.03, zh), (x1 + 0.012, y + 0.03, zh),
                                           (x1 + 0.012, y + w - 0.03, zh), (x1 + 0.003, y + w - 0.03, zh)], 0.006),
@@ -810,6 +813,7 @@ for y0, y1, x0, x1, h in ((2.35, 2.6, 0.2, 0.33, 0.04), (2.7, 2.95, 0.2, 0.33, 0
                           (3.98, 4.28, 0.15, 0.31, 0.08)):
     z0 = floor_z(y0, y1) + 0.008
     boxes += [box_mesh(x0, x1, y0, y1, z0, z0 + h - 0.006), box_mesh(x0 - 0.003, x1 + 0.003, y0 - 0.003, y1 + 0.003, z0 + h - 0.006, z0 + h)]
+    bay_solids.append(boxes[-2])
 for y in (by0 + 0.1, by1 - 0.1):
     z0 = floor_z(y - 0.02, y + 0.02) + 0.008
     boxes.append(box_mesh(bx - 0.04, bx + 0.04, y - 0.02, y + 0.02, z0, bz - br * 0.6))
