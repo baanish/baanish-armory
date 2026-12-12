@@ -15,7 +15,6 @@ from paint_context import BOUNDS, SIZE
 
 N = 4096
 INK = "#26272a"
-OCHRE = "#e7b646"
 SEAMS = (.03152, .12, .1832, .342, .638, .79, .9032)
 
 
@@ -96,7 +95,7 @@ def compose(folder, source, font):
     for i, tone in enumerate(("#77787d", "#10181d", "#414c51", "#68747b", "#889295", "#27353f", "#7c8065")):
         u = .045 + i*.09
         color.rectangle(box(u-.03, .42, u+.03, .48), tone)
-    for l, r, tone in ((.9032, .99, "#aeafb0"), (.79, .801, OCHRE),
+    for l, r, tone in ((.9032, .99, "#aeafb0"),
                        (.171, .1832, "#37393e"), (.02, .06, "#49494d"),
                        (.632, .638, "#38393d")):
         color.rectangle(box(l, .50, r, .99), tone)
