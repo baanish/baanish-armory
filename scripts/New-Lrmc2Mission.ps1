@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $workspace = Split-Path -Parent $PSScriptRoot
-$templateMission = [IO.File]::ReadAllText($Template) | ConvertFrom-Json
+$templateMission = [IO.File]::ReadAllText([IO.Path]::GetFullPath($Template, $PWD.Path)) | ConvertFrom-Json
 $players = @($templateMission.aircraft | Where-Object playerControlled)
 if ($templateMission.JsonVersion -ne 6 -or $players.Count -ne 1 -or $players[0].type -cne 'Multirole1') {
     throw 'Expected the native JsonVersion 6 airborne Ifrit template.'
@@ -140,7 +140,7 @@ $mission.outcomes += $revealStarts
 $missionJson = ($mission | ConvertTo-Json -Depth 100).Replace("`r`n", "`n") + "`n"
 
 $folder = Join-Path $workspace ".local/$name"
-if ($Install) { $folder = Join-Path $MissionRoot $name }
+if ($Install) { $folder = Join-Path ([IO.Path]::GetFullPath($MissionRoot, $PWD.Path)) $name }
 $files = [ordered]@{
     "$name.json" = $missionJson
     'meta.json' = (([ordered]@{ FileName = $name } | ConvertTo-Json -Compress) + "`n")
