@@ -1,4 +1,4 @@
-# Install baanish-armory 0.3.0
+# Install baanish-armory 0.4.0
 
 You need Nuclear Option 0.34.2, BepInEx 5 for Windows x64, and
 [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases).
@@ -10,8 +10,8 @@ Keep Blueprinter enabled.
    `BepInEx/plugins/baanish-karambit-prototype` for the separate prototype.
    If NOMM manages the old copy, uninstall it through NOMM. Keep backups
    outside `BepInEx`.
-3. Extract `baanish-armory_0.3.0-manual-install.zip`. If you do not have it,
-   download it from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0).
+3. Extract `baanish-armory_0.4.0-manual-install.zip`. If you do not have it,
+   download it from the [0.4.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.4.0).
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
    folder. Keep all three `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json`
    together. Karambit and Interloper share the DLL.
