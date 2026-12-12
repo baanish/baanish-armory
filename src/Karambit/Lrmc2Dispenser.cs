@@ -43,6 +43,7 @@ internal static class Lrmc2Dispenser
             : NearestKnownHostile(carrier, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) ?? NearestKnownHostile(carrier, searchRange * 2f, 180f);
         if (target == null)
             return;
+        Lrmc2Animation.OpenBay(carrier.transform);
         Unit owner = carrier.owner != null && !carrier.owner.disabled ? carrier.owner : carrier;
         CancellationToken cancel = dispenser.destroyCancellationToken;
         foreach (GameObject submunition in submunitions)

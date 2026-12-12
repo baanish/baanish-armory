@@ -48,6 +48,7 @@ scripts/Test-Source.ps1
 src/Karambit/Karambit.csproj
 src/Karambit/KarambitPlugin.cs
 src/Karambit/KarambitPolicy.cs
+src/Karambit/Lrmc2Animation.cs
 src/Karambit/Lrmc2Dispenser.cs
 src/Karambit/Lrmc2Guidance.cs
 src/Karambit/Lrmc2Policy.cs
