@@ -169,4 +169,24 @@ Equal(0.0996f, Lrmc2Policy.JamAfterDecay(0.1f, 0f, 0.02f), "linked carrier decay
 Equal(0f, Lrmc2Policy.JamAfterDecay(0.001f, 1f, 1f), "jam decay stops at zero");
 Equal(true, Lrmc2Policy.InZone(30000f, 15f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile 15 degrees off the nose is inside the retarget cone");
 Equal(false, Lrmc2Policy.InZone(30000f, 15.1f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile past 15 degrees is outside the retarget cone");
+var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
+float fullExtension = pusherExtension.Max(key => key.X);
+Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExtension - key.X < 1e-4f).Time, "rounds leave at the first Interloper clip key with the pushers fully extended");
 Console.WriteLine($"PASS: {checks} Karambit and LRMC-2 profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");
+
+static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "../.."));
+
+// The pusher shoe's outward travel at each key of the Interloper clip, read from the Unity asset.
+static List<(float Time, float X)> ShoeExtensionKeys(string clip)
+{
+    string[] lines = File.ReadAllLines(clip);
+    int positions = Array.FindIndex(lines, line => line == "  m_PositionCurves:");
+    int shoe = Array.FindIndex(lines, positions, line => line == "    path: PusherRFwd/PusherRFwdShoe");
+    int start = Array.FindLastIndex(lines, shoe, line => line == "  - curve:");
+    List<(float, float)> keys = new();
+    for (int i = start; i < shoe; i++)
+        if (lines[i].StartsWith("        time: "))
+            keys.Add((float.Parse(lines[i][14..], System.Globalization.CultureInfo.InvariantCulture),
+                float.Parse(lines[i + 1].Split("x: ")[1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture)));
+    return keys;
+}
