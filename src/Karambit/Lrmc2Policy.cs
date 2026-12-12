@@ -29,6 +29,11 @@ internal static class Lrmc2Policy
     // takes any target inside 100 km, past where its side usually tracks a fighter. A player can still fire from any range.
     public const float AiLaunchRange = 100000f;
 
+    // A released round coasts this long on the stock motor delay before it lights, as off a trapeze: at the 3 m/s eject and
+    // 1 g it is about 2.1 m out from the carrier's centreline and 0.8 m below it, well clear of the 0.83 m fin tips, so the
+    // plume never washes over the carrier. Ignition still comes before the Scythe's 0.5 s guidance delay.
+    public const float IgnitionDelaySeconds = 0.4f;
+
     // The time in the Interloper clip (art/source/lrmc2 RELEASE_S, rounded up to its 24 fps key) where the pushers reach
     // full extension and hold: the rounds leave the bay from there.
     public const float PushersExtendedClipTime = 5.625f;
