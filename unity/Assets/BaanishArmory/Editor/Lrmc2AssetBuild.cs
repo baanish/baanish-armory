@@ -47,8 +47,22 @@ namespace BaanishArmory.Editor
             var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
             var output = Path.Combine(workspace, ".local", "builds", "lrmc2-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ"));
             Directory.CreateDirectory(output);
-            DependencyBundleBuild.Build(ModName, ModName, Version, output);
+            Build(output);
             Debug.Log("[BaanishArmory] Built LRMC-2 prototype to " + output);
+        }
+
+        internal static void Build(string output)
+        {
+            foreach (var path in Mounts.Select(m => Prefix + m.suffix + ".prefab").Append(Prefix + ".prefab"))
+                if (!AssetDatabase.GetDependencies(path).Contains(Lrmc2ModelImport.PrefabPath))
+                    throw new InvalidDataException("Missing Interloper model in " + path);
+            DependencyBundleBuild.Build(ModName, ModName, Version, output);
+            var manifest = JsonUtility.FromJson<PatchManifest>(File.ReadAllText(BlueprinterSettings.GeneratedFolder + "/patch_manifest.json"));
+            if (manifest.modName != ModName || manifest.modVersion != Version ||
+                manifest.Ops.Count(op => op.opId == "OpAddWeaponToHardpoint") != Mounts.Length)
+                throw new InvalidDataException("Unexpected Interloper manifest or hardpoint operations.");
+            if (new FileInfo(Path.Combine(output, ModName + "_" + Version + ".nobp")).Length == 0)
+                throw new InvalidDataException("Empty Interloper bundle.");
         }
 
         [MenuItem("Baanish Armory/Author LRMC-2 Interloper")]
