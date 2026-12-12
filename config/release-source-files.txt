@@ -212,6 +212,8 @@ unity/Assets/Blueprinter/Mods/baanish-karambit-prototype/modinfo.json.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/OpAddWeaponToHardpoint_lrmc2.asset
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/OpAddWeaponToHardpoint_lrmc2.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/OpAddWeaponToHardpoint_lrmc2b.asset
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/OpAddWeaponToHardpoint_lrmc2b.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2.prefab
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2_definition.asset
@@ -224,6 +226,16 @@ unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2_single.asset
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2_single.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2_single.prefab
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2_single.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b.prefab
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_definition.asset
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_definition.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_info.asset
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_info.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.asset
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.prefab
+unity/Assets/Blueprinter/Mods/baanish-lrmc2/baanish_lrmc2b_single.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/modinfo.json
 unity/Assets/Blueprinter/Mods/baanish-lrmc2/modinfo.json.meta
 unity/Assets/Settings.meta
