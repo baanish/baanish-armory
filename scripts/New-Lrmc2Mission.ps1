@@ -26,7 +26,7 @@ function New-Rotation([double]$dx, [double]$dz) {
 }
 
 $player = $players[0]
-# The Medusa and the Darkreach are cloned from the player, so a Boscali template would put them on the targets' side.
+# The Medusa and the friendly Ifrit are cloned from the player, so a Boscali template would put them on the targets' side.
 $player.faction = 'Primeva'
 $player.UniqueName = 'Interloper_Ifrit'
 $player.globalPosition = $playerPos
@@ -43,15 +43,13 @@ $awacs.globalPosition = [ordered]@{ x = -65000.0; y = 7000.0; z = -10000.0 }
 $awacs.bravery = 0.0
 $awacs.savedLoadout = [ordered]@{ Selected = @('', 'AAM3_triple_internal_flat', 'Radome1', '', '' | ForEach-Object { [ordered]@{ Key = $_ } }) }
 
-# A friendly Darkreach with six Interlopers, two in each of its inner rear, inner front and outer bays, flies the same
-# patrol as the Medusa and engages the targets on its own 50 km radar for a player who spectates.
-$bomber = ($awacs | ConvertTo-Json -Depth 30) | ConvertFrom-Json
-$bomber.type = 'Darkreach'
-$bomber.UniqueName = 'Interloper_Darkreach'
-$bomber.playerControlledPriority = 2
-$bomber.globalPosition = [ordered]@{ x = -70000.0; y = 8000.0; z = -5000.0 }
-$bomber.bravery = 1.0
-$bomber.savedLoadout = [ordered]@{ Selected = @('', 'baanish_lrmc2_internalx2', 'baanish_lrmc2_internalx2', 'baanish_lrmc2_internalx2' | ForEach-Object { [ordered]@{ Key = $_ } }) }
+$wingman = ($awacs | ConvertTo-Json -Depth 30) | ConvertFrom-Json
+$wingman.type = $player.type
+$wingman.UniqueName = 'Interloper_Wingman'
+$wingman.playerControlledPriority = 2
+$wingman.globalPosition = [ordered]@{ x = -70000.0; y = 8000.0; z = -5000.0 }
+$wingman.bravery = 1.0
+$wingman.savedLoadout = $player.savedLoadout
 
 # An AI flies its mission waypoint while it has ammunition and no enemy contact, and while it has a target; otherwise
 # it heads for its side's nearest runway it can land on after 15 s and ejects when there is none. Each side gets a
@@ -100,7 +98,7 @@ foreach ($faction in $factions) {
 
 $settings = $templateMission.missionSettings
 $settings.playerMode = 'Singleplayer'
-$settings.description = 'LRMC-2 Interloper range test over the Ignus sea. Your KR-67 Ifrit starts at 6,000 m heading north at 250 m/s with two Interlopers on the inner wing pylons. A friendly Medusa with a radome flies behind you to track the targets, a friendly Darkreach with six Interlopers in its bays fires at the targets on its own, and a friendly carrier holds 15 km south of your start. Six Boscali Ifrits carrying eight GPO-500 bombs each and armed only with their 27 mm gun fly at 5,000 m about 20, 30, 40, 50, 60 and 81 km (50 mi) out: the 20 km one flies away, the 30, 40 and 50 km ones cross and the 60 and 81 km ones come head-on, then all of them orbit 45 km north of your start. All six are revealed to your side one second after the start and every five seconds for 30 minutes. Lock one and fire an Interloper. Restart the mission to try again.'
+$settings.description = 'LRMC-2 Interloper range test over the Ignus sea. Your KR-67 Ifrit starts at 6,000 m heading north at 250 m/s with two Interlopers on the inner wing pylons. A friendly Medusa with a radome flies behind you to track the targets, a second Ifrit carries the same loadout as yours, and a friendly carrier holds 15 km south of your start. Six Boscali Ifrits carrying eight GPO-500 bombs each and armed only with their 27 mm gun fly at 5,000 m about 20, 30, 40, 50, 60 and 81 km (50 mi) out: the 20 km one flies away, the 30, 40 and 50 km ones cross and the 60 and 81 km ones come head-on, then all of them orbit 45 km north of your start. All six are revealed to your side one second after the start and every five seconds for 30 minutes. Lock one and fire an Interloper. Restart the mission to try again.'
 
 $names = @($hostiles.UniqueName)
 # A reveal is a one-time track update and an objective never restarts, so a chain of timers re-reveals the targets every few seconds for the whole sortie.
@@ -119,7 +117,7 @@ $mission = [ordered]@{
     MapKey = [ordered]@{ Type = 'GameWorldPrefab'; Path = 'Terrain_naval' }
     missionSettings = $settings
     environment = $templateMission.environment
-    aircraft = @(@($player, $awacs, $bomber) + $hostiles)
+    aircraft = @(@($player, $awacs, $wingman) + $hostiles)
     vehicles = @(); ships = $carriers; buildings = @(); scenery = @(); containers = @(); missiles = @(); pilots = @()
     factions = $factions
     airbases = @()
@@ -134,7 +132,6 @@ $mission = [ordered]@{
     outcomes = @(
         [ordered]@{ Type = 'StartObjective'; UniqueName = 'Interloper Start'; objectivesToStart = @($revealNames[0], 'Interloper Medusa Patrol', 'Interloper Target Route') }
         [ordered]@{ Type = 'RevealUnit'; UniqueName = 'Interloper Reveal Targets'; UnitsToReveal = $names }
-        # The Darkreach has no tail hook, so it needs a runway of its own side to return to once its bays are empty.
         [ordered]@{ Type = 'ModifyAirbase'; UniqueName = 'Interloper Friendly Base'; airbase = 'City Airport'; faction = [ordered]@{ IsOverride = $true; Value = 'Primeva' }; disabled = [ordered]@{ IsOverride = $false; Value = $false }; capturable = [ordered]@{ IsOverride = $true; Value = $false }; captureDefense = [ordered]@{ IsOverride = $false; Value = 0.0 } }
     )
 }

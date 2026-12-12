@@ -18,6 +18,8 @@ namespace BaanishArmory.Editor
 
         private static readonly (string aircraft, string label, int set, string mount)[] Cases =
         {
+            ("FastBomber1", "AB-4", 0, "AShM1_internalx2"),
+            ("FastBomber1", "AB-4", 1, "AShM1_internalx2"),
             ("FastBomber1", "AB-4", 0, "AShM1_internalx4_stack"),
             ("FastBomber1", "AB-4", 1, "AShM1_internalx4_stack"),
             ("FastBomber1", "AB-4", 3, "AShM1x2"),
@@ -127,7 +129,7 @@ namespace BaanishArmory.Editor
                                 origin = new Vector3(seats.Average(s => s.localPosition.x), origin.y, seats.Average(s => s.localPosition.z));
                             var interloper = Object.Instantiate(prefab, mount);
                             interloper.transform.localRotation = seat.localRotation;
-                            interloper.transform.localPosition = origin + seat.localRotation * new Vector3(0, round.max.y - body.max.y, round.center.z - body.center.z);
+                            interloper.transform.localPosition = origin + seat.localRotation * Lrmc2AssetBuild.ModelOffset(round, body);
                             placements.Add(new Placement
                             {
                                 interloper = interloper,
