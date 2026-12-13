@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using HarmonyLib;
@@ -42,6 +43,25 @@ internal static class Lrmc2Dispenser
                     : NearestKnownHostile(___missile, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) == null)
                 return;
             ___missile.Damage(___dmgID, new DamageInfo(0f, 0f, 0f, 1f));
+        }
+    }
+
+    [HarmonyPatch(typeof(AircraftSelectionMenu), nameof(AircraftSelectionMenu.DisplayInfo))]
+    private static class PayloadStats
+    {
+        private static void Postfix(AircraftSelectionMenu __instance, WeaponInfo weaponInfo)
+        {
+            if (weaponInfo == null || weaponInfo.weaponIcon == null || weaponInfo.cargo || weaponInfo.troops || weaponInfo.weaponPrefab == null ||
+                !weaponInfo.weaponPrefab.TryGetComponent(out Missile carrier) || carrier.definition == null ||
+                carrier.definition.jsonKey != Lrmc2Policy.MissileKey || !weaponInfo.weaponPrefab.TryGetComponent(out SubmunitionDispenser dispenser))
+                return;
+            Traverse seats = Traverse.Create(dispenser);
+            WeaponInfo type = seats.Field<WeaponInfo>("submunitionType").Value;
+            (float pierce, float yield) payload = Lrmc2Policy.PayloadDamage(seats.Field<GameObject[]>("submunitions").Value
+                .Select(seat => SeatWeapon(seat, type).weaponPrefab.GetComponent<Missile>()).Select(round => (round.GetPierce(), round.GetYield())));
+            Traverse menu = Traverse.Create(__instance);
+            menu.Field("weaponAP").Property("text").SetValue($"AP: {payload.pierce}");
+            menu.Field("weaponHE").Property("text").SetValue("HE: " + UnitConverter.YieldReading(payload.yield));
         }
     }
 

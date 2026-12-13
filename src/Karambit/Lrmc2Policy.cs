@@ -26,6 +26,15 @@ internal static class Lrmc2Policy
     // A tracked target is in release reach once it is within ReleaseRange across the ground, whatever its height.
     public static bool InReleaseReach(float dx, float dz) => dx * dx + dz * dz <= ReleaseRange * ReleaseRange;
 
+    // The carrier body is inert, so the loadout panel lists its damage as the sum of the rounds it releases.
+    public static (float pierce, float yield) PayloadDamage(IEnumerable<(float pierce, float yield)> rounds)
+    {
+        (float pierce, float yield) total = (0f, 0f);
+        foreach ((float pierce, float yield) round in rounds)
+            total = (total.pierce + round.pierce, total.yield + round.yield);
+        return total;
+    }
+
     // With the datalink retarget option on, an untargeted carrier takes a known hostile inside this cone off its nose.
     public const float RetargetConeDegrees = 15f;
 
