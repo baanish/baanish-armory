@@ -99,6 +99,7 @@ namespace BaanishArmory.Editor
                 remap[Load<Object>(Stock("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset"))] = Load<Object>(Prefix + mount.suffix + ".asset");
             }
             var scythe = Load<Object>(Stock("MonoBehaviour/AAM2_info_PLACEHOLDER.asset"));
+            var icon = ImportIcon();
 
             EditAsset(Prefix + "_definition.asset", remap, so =>
             {
@@ -121,6 +122,7 @@ namespace BaanishArmory.Editor
                 Set(so, "targetRequirements.maxAltitude", 100000f);
                 Set(so, "targetRequirements.maxSpeed", 100000f);
                 Set(so, "maxSpeed", CruiseSpeed);
+                so.FindProperty("weaponIcon").objectReferenceValue = icon;
             });
             foreach (var mount in Mounts)
                 EditAsset(Prefix + mount.suffix + ".asset", remap, so =>
@@ -300,6 +302,25 @@ namespace BaanishArmory.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // The carrier's own line art (art/source/lrmc2/lrmc2_icon.py), imported with the Eyeball-XL icon's settings since both
+        // share the stock icons' canvas.
+        private static Sprite ImportIcon()
+        {
+            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
+            var path = Prefix + "_icon.png";
+            File.Copy(Path.Combine(workspace, "art", "source", "lrmc2", "lrmc2_icon.png"), path, true);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var reference = (TextureImporter)AssetImporter.GetAtPath("Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_icon.png");
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var settings = new TextureImporterSettings();
+            reference.ReadTextureSettings(settings);
+            importer.SetTextureSettings(settings);
+            importer.maxTextureSize = reference.maxTextureSize;
+            importer.textureCompression = reference.textureCompression;
+            importer.SaveAndReimport();
+            return Load<Sprite>(path);
         }
 
         private static void Set(SerializedObject so, string path, object value)
