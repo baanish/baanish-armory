@@ -114,6 +114,8 @@ namespace BaanishArmory.Editor
                 Set(so, "weaponName", Name);
                 Set(so, "shortName", ShortName);
                 Set(so, "description", Description);
+                Set(so, "costPerRound", Lrmc2Stats.CarrierCost(StockCost("info_CruiseMissile1_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER")));
+                Set(so, "targetRequirements.maxRange", Lrmc2Stats.CarrierRange(StockBurnTime("CruiseMissile1_PLACEHOLDER"), CruiseSpeed));
                 Set(so, "effectiveness.antiSurface", 0f);
                 Set(so, "effectiveness.antiAir", 1f);
                 Set(so, "targetRequirements.maxAltitude", 100000f);
@@ -239,6 +241,15 @@ namespace BaanishArmory.Editor
             Set(so, "ejectSpeed", EjectSpeed);
             Set(so, "dispenseDistance", DispenseDistance);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static float StockCost(string info) =>
+            new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + info + ".asset"))).FindProperty("costPerRound").floatValue;
+
+        private static float StockBurnTime(string prefab)
+        {
+            var missile = Load<GameObject>(Stock("GameObject/" + prefab + ".prefab")).GetComponents<Component>().Single(c => c != null && c.GetType().Name == "Missile");
+            return new SerializedObject(missile).FindProperty("motors.Array.data[0].burnTime").floatValue;
         }
 
         private static T Load<T>(string path) where T : Object =>
