@@ -381,10 +381,11 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
 
 
 DUCT = material("duct", (0.004, 0.004, 0.005), roughness=0.95)
-throat_r, throat_y = 0.125, 0.42
+# The exhaust closes at the turbine face, with a tail cone at its centre, as the stock missiles' nozzles end.
+FACE_Y, FACE_R, CONE_R, CONE_TIP_Y = 0.30, 0.13, 0.06, 0.14
 lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (NOZZLE_RADIUS, 0.0),
-                 (NOZZLE_RADIUS - 0.018, 0.0), (0.135, 0.2), (throat_r, throat_y)], [NOZZLE, DARK, DUCT],
-      centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 0, 0, 1, 2)[p], recalc=False)
+                 (NOZZLE_RADIUS - 0.018, 0.0), (0.14, 0.18), (FACE_R, FACE_Y), (CONE_R, FACE_Y), (0.0, CONE_TIP_Y)],
+      [NOZZLE, DARK, DUCT], centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 0, 0, 1, 1, 2, 0)[p], recalc=False)
 # Liner ribs down the convergent section.
 nv, nf = [], []
 for k in range(18):
@@ -398,53 +399,79 @@ detail(mesh_object("NozzleLiner", nv, nf, [NOZZLE], smooth=False))
 
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
+INTAKE_LIP_Y, INTAKE_BACK_Y = 4.05, 3.05
+INTAKE_HALF_WIDTH, INTAKE_DEPTH, INTAKE_WALL, INTAKE_N = 0.42, 0.30, 0.025, 2.4
+# The duct narrows into the gap between the bays before it climbs, then rises in an S to the engine face, whose floor
+# sits above the mouth's roof: no straight sight line through the mouth reaches it.
+ENGINE_FACE_Y, ENGINE_FACE = 3.30, (BAY_INNER_X - 0.015, 0.15, -0.09)   # station; half-width, half-height, centre z
+DUCT_NARROW_Y, DUCT_CLIMB_Y = 3.72, 3.72
+INTAKE_RING = 64
+INTAKE_ANGLES = [2 * math.pi * k / INTAKE_RING for k in range(INTAKE_RING)]
+
+
+def intake_ring(y, inset=0.0):
+    u = smoothstep(INTAKE_BACK_Y, INTAKE_LIP_Y - 0.25, y)
+    a, _, b, zc = section(y)[:4]
+    half_w = INTAKE_HALF_WIDTH * (0.6 + 0.4 * u) - inset
+    floor = zc - b - INTAKE_DEPTH * u + inset
+    pts = []
+    for t in INTAKE_ANGLES:
+        c, s = math.cos(t), math.sin(t)
+        x = half_w * math.copysign(abs(c) ** (2 / INTAKE_N), c)
+        roof, w = bottom_z(x, y), abs(s) ** (2 / INTAKE_N)
+        pts.append((x, y, roof + (0.02 - inset) * w if s >= 0 else lerp(roof, min(floor, roof), w)))
+    return pts
+
+
+def duct_ring(y):
+    mouth = intake_ring(INTAKE_LIP_Y, INTAKE_WALL)
+    fw = smoothstep(INTAKE_LIP_Y - 0.02, DUCT_NARROW_Y, y)
+    fz = smoothstep(DUCT_CLIMB_Y, ENGINE_FACE_Y, y)
+    fa, fb, fz0 = ENGINE_FACE
+    pts = []
+    for (x, _, z), t in zip(mouth, INTAKE_ANGLES):
+        c, s = math.cos(t), math.sin(t)
+        ex = fa * math.copysign(abs(c) ** (2 / INTAKE_N), c)
+        ez = fz0 + fb * math.copysign(abs(s) ** (2 / INTAKE_N), s)
+        pts.append((lerp(x, ex, fw), y, lerp(z, ez, fz)))
+    return pts
+
+
+DUCT_YS = list(np.linspace(INTAKE_LIP_Y - 0.02, ENGINE_FACE_Y, 12))
+
+
 def intake():
-    """A rounded U under the belly with a dark return that curves up between the bay liners."""
-    lip_y, back_y, duct_y = 4.05, 3.05, 3.65
-    half_width, depth, wall = 0.375, 0.21, 0.025
-    n = 2.4
+    """A rounded U under the belly, its duct climbing in an S to a dark engine face with a hub at its centre."""
     steps = 40
-    ring_n = 64
-    angles = [2 * math.pi * k / ring_n for k in range(ring_n)]
-    duct_r, duct_z = 0.085, bottom_z(0, duct_y) - 0.095
-
-    def ring(y, inset=0.0):
-        u = smoothstep(back_y, lip_y - 0.25, y)
-        a, _, b, zc = section(y)[:4]
-        half_w, floor = half_width * (0.6 + 0.4 * u) - inset, zc - b - depth * u + inset
-        pts = []
-        for t in angles:
-            c, s = math.cos(t), math.sin(t)
-            x = half_w * math.copysign(abs(c) ** (2 / n), c)
-            roof, w = bottom_z(x, y), abs(s) ** (2 / n)
-            pts.append((x, y, roof + (0.02 - inset) * w if s >= 0 else lerp(roof, min(floor, roof), w)))
-        return pts
-
-    def duct_ring(y):
-        f = smoothstep(lip_y - 0.02, duct_y, y)
-        return [(lerp(x, duct_r * math.cos(t), f), y, lerp(z, duct_z + duct_r * math.sin(t), f))
-                for (x, _, z), t in zip(ring(y, wall), angles)]
-
-    loops = [ring(y) for y in np.linspace(back_y, lip_y, steps)]
-    loops.append(ring(lip_y + 0.012, wall / 2))
-    loops.append(ring(lip_y, wall))
-    loops += [duct_ring(y) for y in np.linspace(lip_y - 0.02, duct_y, 8)]
-    for y, z, r in ((3.5, -0.27, duct_r), (3.15, -0.04, duct_r), (2.9, 0.04, duct_r),
-                    (1.0, NOZZLE_Z, duct_r), (throat_y, NOZZLE_Z, throat_r)):
-        loops.append([(r * math.cos(t), y, z + r * math.sin(t)) for t in angles])
+    loops = [intake_ring(y) for y in np.linspace(INTAKE_BACK_Y, INTAKE_LIP_Y, steps)]
+    loops.append(intake_ring(INTAKE_LIP_Y + 0.012, INTAKE_WALL / 2))
+    loops.append(intake_ring(INTAKE_LIP_Y, INTAKE_WALL))
+    loops += [duct_ring(y) for y in DUCT_YS]
+    fa, fb, fz0 = ENGINE_FACE
+    hub = [(0.35 * x, ENGINE_FACE_Y, fz0 + 0.35 * (z - fz0)) for x, _, z in loops[-1]]
+    loops.append(hub)
     iv, iface, imat = [], [], []
     for loop in loops:
         iv += loop
     for p in range(len(loops) - 1):
-        for k in range(ring_n):
-            k1 = (k + 1) % ring_n
-            iface.append([p * ring_n + k, (p + 1) * ring_n + k, (p + 1) * ring_n + k1, p * ring_n + k1])
+        for k in range(INTAKE_RING):
+            k1 = (k + 1) % INTAKE_RING
+            iface.append([p * INTAKE_RING + k, (p + 1) * INTAKE_RING + k, (p + 1) * INTAKE_RING + k1, p * INTAKE_RING + k1])
             imat.append(0 if p < steps - 1 else 2 if p <= steps else 1 if p < steps + 4 else 3)
-    iface.append(list(range(ring_n)))
+    tip = len(iv)
+    iv.append((0.0, ENGINE_FACE_Y + 0.07, fz0))
+    base = (len(loops) - 1) * INTAKE_RING
+    for k in range(INTAKE_RING):
+        iface.append([base + k, tip, base + (k + 1) % INTAKE_RING])
+        imat.append(2)
+    iface.append(list(range(INTAKE_RING)))
     imat.append(0)
-    mouth = np.array([(x, min(z, bottom_z(x, lip_y))) for x, _, z in ring(lip_y, wall)])
+    # Above the bay floors the duct must stay between the bays' inner walls.
+    for x, y, z in (v for loop in loops[steps + 2:] for v in loop):
+        assert z < -DOOR_BOTTOM - 0.005 or abs(x) <= BAY_INNER_X - 0.01, f"intake duct enters a bay at {x:.3f}, {y:.3f}, {z:.3f}"
+    mouth = np.array([(x, min(z, bottom_z(x, INTAKE_LIP_Y))) for x, _, z in intake_ring(INTAKE_LIP_Y, INTAKE_WALL)])
     area = 0.5 * abs(np.dot(mouth[:, 0], np.roll(mouth[:, 1], 1)) - np.dot(mouth[:, 1], np.roll(mouth[:, 0], 1)))
-    width, height = 2 * mouth[:, 0].max(), bottom_z(0, lip_y) - mouth[:, 1].min()
+    width, height = 2 * mouth[:, 0].max(), bottom_z(0, INTAKE_LIP_Y) - mouth[:, 1].min()
     print(f"interloper: intake mouth {width:.3f} x {height:.3f} m, area {area:.4f} m2")
     return mesh_object("ChinIntake", iv, iface, [PAINT, DARK, LIP, DUCT], mat_index=imat, recalc=False)
 
