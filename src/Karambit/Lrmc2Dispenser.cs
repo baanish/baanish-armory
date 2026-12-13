@@ -75,7 +75,7 @@ internal static class Lrmc2Dispenser
         if (target == null)
             return;
         Unit[] targets = Lrmc2Policy.AssignTargets(target, Lrmc2Policy.SpreadsRounds(carrier.definition.jsonKey) ?
-            KnownHostilesInSight(carrier, SeatWeapon(seats[0], type).targetRequirements.maxRange) : new List<(Unit, float)>(), seats.Length);
+            KnownHostilesInRange(carrier, SeatWeapon(seats[0], type).targetRequirements.maxRange) : new List<(Unit, float)>(), seats.Length);
         GameObject[] prefabs = new GameObject[seats.Length];
         Transform[] stowed = new Transform[seats.Length];
         for (int i = 0; i < seats.Length; i++)
@@ -192,8 +192,9 @@ internal static class Lrmc2Dispenser
 
     private static float SideOf(Missile carrier, Vector3 position) => Vector3.Dot(position - carrier.transform.position, carrier.transform.right);
 
-    // Hostile aircraft its side knows about and the carrier can see, with their real distance from it.
-    private static List<(Unit, float)> KnownHostilesInSight(Missile carrier, float range)
+    // Hostile aircraft its side tracks within range, with their real distance from it. The carrier's own sight of them is not
+    // needed: low over land it seldom sees past the next crest, and each round acquires its target after release.
+    private static List<(Unit, float)> KnownHostilesInRange(Missile carrier, float range)
     {
         List<Unit> units = new();
         BattlefieldGrid.GetUnitsInRangeNonAlloc(carrier.GlobalPosition(), range, units);
@@ -201,7 +202,7 @@ internal static class Lrmc2Dispenser
         foreach (Unit candidate in units)
         {
             if (candidate is not Aircraft || candidate.disabled || candidate.NetworkHQ == null || candidate.NetworkHQ == carrier.NetworkHQ ||
-                !carrier.NetworkHQ.TryGetKnownPosition(candidate, out _) || !candidate.LineOfSight(carrier.transform.position, 1000f))
+                !carrier.NetworkHQ.TryGetKnownPosition(candidate, out _))
                 continue;
             float distance = FastMath.Distance(candidate.GlobalPosition(), carrier.GlobalPosition());
             if (distance <= range)
