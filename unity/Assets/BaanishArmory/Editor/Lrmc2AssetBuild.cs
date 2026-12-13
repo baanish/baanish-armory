@@ -154,6 +154,9 @@ namespace BaanishArmory.Editor
                 Set(so, "gLimit", CruiseGLimit);
                 Set(so, "maxTurnRate", CruiseTurnRate);
                 Set(so, "seekerMode", 3);
+                // The carrier is inert: its damage comes from the rounds it releases, so the body keeps no C450 warhead.
+                Set(so, "blastYield", 0f);
+                Set(so, "pierceDamage", 0f);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 AddSarhSeeker(root, missile);
                 AddDispenser(root, missile, scythe);
