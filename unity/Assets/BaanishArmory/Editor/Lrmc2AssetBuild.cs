@@ -99,6 +99,7 @@ namespace BaanishArmory.Editor
                 remap[Load<Object>(Stock("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset"))] = Load<Object>(Prefix + mount.suffix + ".asset");
             }
             var scythe = Load<Object>(Stock("MonoBehaviour/AAM2_info_PLACEHOLDER.asset"));
+            var icon = ImportIcon();
 
             EditAsset(Prefix + "_definition.asset", remap, so =>
             {
@@ -108,17 +109,21 @@ namespace BaanishArmory.Editor
                 Set(so, "length", Length);
                 Set(so, "mass", Mass);
                 Set(so, "radarSize", RadarSize);
+                // The game prices a weapon from its missile's definition value, overwriting the info asset's cost on load.
+                Set(so, "value", Lrmc2Stats.CarrierCost(StockCost("info_CruiseMissile1_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER")));
             });
             EditAsset(Prefix + "_info.asset", remap, so =>
             {
                 Set(so, "weaponName", Name);
                 Set(so, "shortName", ShortName);
                 Set(so, "description", Description);
+                Set(so, "targetRequirements.maxRange", Lrmc2Stats.CarrierRange(StockBurnTime("CruiseMissile1_PLACEHOLDER"), CruiseSpeed));
                 Set(so, "effectiveness.antiSurface", 0f);
                 Set(so, "effectiveness.antiAir", 1f);
                 Set(so, "targetRequirements.maxAltitude", 100000f);
                 Set(so, "targetRequirements.maxSpeed", 100000f);
                 Set(so, "maxSpeed", CruiseSpeed);
+                so.FindProperty("weaponIcon").objectReferenceValue = icon;
             });
             foreach (var mount in Mounts)
                 EditAsset(Prefix + mount.suffix + ".asset", remap, so =>
@@ -152,6 +157,9 @@ namespace BaanishArmory.Editor
                 Set(so, "gLimit", CruiseGLimit);
                 Set(so, "maxTurnRate", CruiseTurnRate);
                 Set(so, "seekerMode", 3);
+                // The carrier is inert: its damage comes from the rounds it releases, so the body keeps no C450 warhead.
+                Set(so, "blastYield", 0f);
+                Set(so, "pierceDamage", 0f);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 AddSarhSeeker(root, missile);
                 AddDispenser(root, missile, scythe);
@@ -190,11 +198,15 @@ namespace BaanishArmory.Editor
         // The carrier rides the launching jet's radar like the stock radar SAMs, in place of the C450's sea-skimming cruise seeker.
         private static void AddSarhSeeker(GameObject root, Component missile)
         {
-            foreach (var cruise in root.GetComponents<Component>().Where(c => c != null && c.GetType().Name == "OpticalSeekerCruiseMissile").ToArray())
-                Object.DestroyImmediate(cruise);
             var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SARHSeeker")).FirstOrDefault(t => t != null)
                 ?? throw new InvalidDataException("The game's SARHSeeker type is not loaded.");
-            var so = new SerializedObject(root.AddComponent(type));
+            // The C450's cruise seeker stays for the plugin to fly the cruise leg on; the missile drives the first seeker it
+            // finds, so the SARH seeker goes ahead of it.
+            var cruise = root.GetComponents<Component>().Single(c => c != null && c.GetType().Name == "OpticalSeekerCruiseMissile");
+            var seeker = root.AddComponent(type);
+            while (Array.IndexOf(root.GetComponents<Component>(), seeker) > Array.IndexOf(root.GetComponents<Component>(), cruise))
+                UnityEditorInternal.ComponentUtility.MoveComponentUp(seeker);
+            var so = new SerializedObject(seeker);
             so.FindProperty("missile").objectReferenceValue = missile;
             Set(so, "triggerMissileWarning", true);
             Set(so, "proximityFuse", true);
@@ -235,6 +247,15 @@ namespace BaanishArmory.Editor
             Set(so, "ejectSpeed", EjectSpeed);
             Set(so, "dispenseDistance", DispenseDistance);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static float StockCost(string info) =>
+            new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + info + ".asset"))).FindProperty("costPerRound").floatValue;
+
+        private static float StockBurnTime(string prefab)
+        {
+            var missile = Load<GameObject>(Stock("GameObject/" + prefab + ".prefab")).GetComponents<Component>().Single(c => c != null && c.GetType().Name == "Missile");
+            return new SerializedObject(missile).FindProperty("motors.Array.data[0].burnTime").floatValue;
         }
 
         private static T Load<T>(string path) where T : Object =>
@@ -282,6 +303,25 @@ namespace BaanishArmory.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // The carrier's own line art (art/source/lrmc2/lrmc2_icon.py), imported with the Eyeball-XL icon's settings since both
+        // share the stock icons' canvas.
+        private static Sprite ImportIcon()
+        {
+            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
+            var path = Prefix + "_icon.png";
+            File.Copy(Path.Combine(workspace, "art", "source", "lrmc2", "lrmc2_icon.png"), path, true);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var reference = (TextureImporter)AssetImporter.GetAtPath("Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_icon.png");
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var settings = new TextureImporterSettings();
+            reference.ReadTextureSettings(settings);
+            importer.SetTextureSettings(settings);
+            importer.maxTextureSize = reference.maxTextureSize;
+            importer.textureCompression = reference.textureCompression;
+            importer.SaveAndReimport();
+            return Load<Sprite>(path);
         }
 
         private static void Set(SerializedObject so, string path, object value)
