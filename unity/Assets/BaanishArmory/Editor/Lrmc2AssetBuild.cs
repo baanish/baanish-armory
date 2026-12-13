@@ -109,13 +109,14 @@ namespace BaanishArmory.Editor
                 Set(so, "length", Length);
                 Set(so, "mass", Mass);
                 Set(so, "radarSize", RadarSize);
+                // The game prices a weapon from its missile's definition value, overwriting the info asset's cost on load.
+                Set(so, "value", Lrmc2Stats.CarrierCost(StockCost("info_CruiseMissile1_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER")));
             });
             EditAsset(Prefix + "_info.asset", remap, so =>
             {
                 Set(so, "weaponName", Name);
                 Set(so, "shortName", ShortName);
                 Set(so, "description", Description);
-                Set(so, "costPerRound", Lrmc2Stats.CarrierCost(StockCost("info_CruiseMissile1_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER"), StockCost("AAM2_info_PLACEHOLDER")));
                 Set(so, "targetRequirements.maxRange", Lrmc2Stats.CarrierRange(StockBurnTime("CruiseMissile1_PLACEHOLDER"), CruiseSpeed));
                 Set(so, "effectiveness.antiSurface", 0f);
                 Set(so, "effectiveness.antiAir", 1f);
