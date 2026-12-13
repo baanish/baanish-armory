@@ -24,7 +24,7 @@ MonoBehaviour:
     minAltitude: 0
     maxAltitude: 100000
     minRange: 2000
-    maxRange: 1000000
+    maxRange: 180000
     maxSpeed: 100000
     minIR: 0
     minRadar: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
   gravMult: 1
   pierceDamage: 700
   blastDamage: 120
-  weaponIcon: {fileID: 21300000, guid: cdf427a76c2df784088b2e14228dac22, type: 2}
+  weaponIcon: {fileID: 21300000, guid: cf1d22cd19fc8c146b1536b20501867b, type: 3}
   armorTierEffectiveness: 9
   airburstHeight: 0
   visibilityWhenFired: 0
