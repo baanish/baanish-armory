@@ -145,16 +145,23 @@ def airframe(m, lod):
 def duct(body, lod):
     source = bpy.data.objects["ChinIntake"].data
     n = (16, 10, 6)[lod]
-    path = [(0, 13, 25, 39, 40, 41, 44, 49, 50, 51, 52, 53, 54),
-            (0, 22, 39, 41, 49, 50, 52, 54), (0, 39, 41, 49, 52, 54)][lod]
+    path = [(0, 13, 25, 39, 40, 41, 45, 48, 51, 53), (0, 22, 39, 41, 46, 50, 53), (0, 39, 41, 47, 53)][lod]
     rings = [[source.vertices[i*64 + round(j*64/n)].co.copy() for j in range(n)] for i in path]
     body.face(rings[0], 0)
     for a,b,i in zip(rings,rings[1:],path):
         body.strip(a,b,0 if i < 39 else 3 if i < 41 else 1)
-    for y,r in ((.18,.14), (0,.192), (0,.21), (.06,.21)):
-        loop = [(.0 + r*cos(j*2*pi/n), y, .1+r*sin(j*2*pi/n)) for j in range(n)]
-        body.strip(rings[-1],loop,1 if y == .18 else 3)
-        rings.append(loop)
+    centre = sum(rings[-1], Vector()) / n
+    hub = [centre + (p - centre) * .35 for p in rings[-1]]
+    body.strip(rings[-1], hub, 1)
+    tip = centre + Vector((0, .07, 0))
+    for j in range(n):
+        body.face([hub[j], tip, hub[(j+1) % n]], 3)
+    nozzle = [[(r*cos(j*2*pi/n), y, .1+r*sin(j*2*pi/n)) for j in range(n)]
+              for r,y in ((.06,.3), (.13,.3), (.14,.18), (.192,0), (.21,0), (.21,.06))]
+    for j in range(n):
+        body.face([(0, .14, .1), nozzle[0][j], nozzle[0][(j+1) % n]], 3)
+    for a,b,tile in zip(nozzle, nozzle[1:], (1, 1, 3, 3, 3)):
+        body.strip(a, b, tile)
 
 
 def foil(m, name, lod):
