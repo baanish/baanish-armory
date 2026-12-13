@@ -65,7 +65,7 @@ internal static class Lrmc2Dispenser
                 SideOf(carrier, stowed[1].position), SideOf(carrier, targets[1].transform.position)))
             (targets[0], targets[1]) = (targets[1], targets[0]);
         Lrmc2Animation? bay = Lrmc2Animation.OpenBay(carrier.transform);
-        Unit owner = carrier.owner != null && !carrier.owner.disabled ? carrier.owner : carrier;
+        Unit owner = carrier.owner != null ? carrier.owner : carrier;
         CancellationToken cancel = dispenser.destroyCancellationToken;
         await UniTask.WaitUntil(() => bay == null || !bay.enabled, PlayerLoopTiming.FixedUpdate);
         if (cancel.IsCancellationRequested || carrier.disabled)
@@ -77,6 +77,9 @@ internal static class Lrmc2Dispenser
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
                 Vector3 velocity = carrier.rb.velocity + side * ejectSpeed;
                 Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, targets[i], owner);
+                // A stock missile keeps crediting its launcher after the pilot ejects or the launcher is lost; so do the rounds.
+                if (!carrier.ownerID.NotValid)
+                    round.NetworkownerID = carrier.ownerID;
                 // Missile.StartMissile moves the round to its owner's position plus this offset on the next physics step, after
                 // the owner has flown that step: lead the offset by the step so the speed gap to the owner does not shift it.
                 round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.velocity : Vector3.zero)) * Time.fixedDeltaTime;
