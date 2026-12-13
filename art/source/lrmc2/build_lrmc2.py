@@ -359,13 +359,14 @@ mesh_object("BayL", *mirrored(liner_v, liner_f), [LINER], smooth=False, recalc=F
 
 
 # ---- Lathed parts ----------------------------------------------------------------------------------------
-def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smooth=True, recalc=True):
-    """Revolve [(radius, y)] about the Y axis through centre (x, z)."""
+def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smooth=True, recalc=True, radius_of=None):
+    """Revolve [(radius, y)] about the Y axis through centre (x, z); a radius of None takes radius_of(angle)."""
     lv, lf, li = [], [], []
     for r, y in profile:
         for k in range(segments):
             a = 2 * math.pi * k / segments
-            lv.append((centre[0] + r * math.cos(a), y, centre[1] + r * math.sin(a)))
+            rk = radius_of(a) if r is None else r
+            lv.append((centre[0] + rk * math.cos(a), y, centre[1] + rk * math.sin(a)))
     for p in range(len(profile) - 1):
         for k in range(segments):
             k1 = (k + 1) % segments
@@ -381,21 +382,15 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
 
 
 DUCT = material("duct", (0.004, 0.004, 0.005), roughness=0.95)
-# The exhaust closes at the turbine face, with a tail cone at its centre, as the stock missiles' nozzles end.
-FACE_Y, FACE_R, CONE_R, CONE_TIP_Y = 0.30, 0.13, 0.06, 0.14
-lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (NOZZLE_RADIUS, 0.0),
-                 (NOZZLE_RADIUS - 0.018, 0.0), (0.14, 0.18), (FACE_R, FACE_Y), (CONE_R, FACE_Y), (0.0, CONE_TIP_Y)],
-      [NOZZLE, DARK, DUCT], centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 0, 0, 1, 1, 2, 0)[p], recalc=False)
-# Liner ribs down the convergent section.
-nv, nf = [], []
-for k in range(18):
-    a = 2 * math.pi * k / 18
-    path = [((NOZZLE_RADIUS - 0.02 - 0.285 * y) * math.cos(a), y, NOZZLE_Z + (NOZZLE_RADIUS - 0.02 - 0.285 * y)
-             * math.sin(a)) for y in (0.012, 0.19)]
-    pv_, pf_ = pipe_mesh(path, 0.004, segments=4)
-    nf += [[len(nv) + q for q in f] for f in pf_]
-    nv += pv_
-detail(mesh_object("NozzleLiner", nv, nf, [NOZZLE], smooth=False))
+# The exhaust follows the stock cruise missiles: a heat-darkened boattail, a bright lip and a black tailpipe. Deep
+# inside, a lobed mixer rings a short plug, so the pipe reads as a jet's exhaust rather than an empty tube.
+MIXER_Y, MIXER_LOBES = 0.3, 8
+lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (0.2, 0.0), (0.185, 0.0),
+                 (0.155, MIXER_Y)], [NOZZLE, LIP, DUCT], centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 0, 1, 2)[p],
+      recalc=False)
+lathe("Mixer", [(0.155, MIXER_Y), (None, MIXER_Y - 0.03), (0.06, MIXER_Y + 0.03), (0.045, 0.25), (0.0, 0.2)],
+      [NOZZLE, DUCT], centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 1, 0, 0)[p],
+      radius_of=lambda a: 0.112 + 0.028 * math.cos(MIXER_LOBES * a), recalc=False)
 
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
