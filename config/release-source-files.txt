@@ -78,6 +78,8 @@ unity/Assets/BaanishArmory/Editor/Lrmc2FitCheck.cs
 unity/Assets/BaanishArmory/Editor/Lrmc2FitCheck.cs.meta
 unity/Assets/BaanishArmory/Editor/Lrmc2ModelImport.cs
 unity/Assets/BaanishArmory/Editor/Lrmc2ModelImport.cs.meta
+unity/Assets/BaanishArmory/Editor/Lrmc2Stats.cs
+unity/Assets/BaanishArmory/Editor/Lrmc2Stats.cs.meta
 unity/Assets/BaanishArmory/Editor/PrototypeBuild.cs
 unity/Assets/BaanishArmory/Editor/PrototypeBuild.cs.meta
 unity/Assets/BaanishArmory/Lrmc2.meta

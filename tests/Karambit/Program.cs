@@ -185,6 +185,11 @@ Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 100f), "LRMC-2
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
 float fullExtension = pusherExtension.Max(key => key.X);
 Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExtension - key.X < 1e-4f).Time, "rounds leave at the first Interloper clip key with the pushers fully extended");
+const float StockC450Cost = 1.5f, StockScytheCost = 0.89f, StockAgm48Cost = 0.09f, StockMmrS3Cost = 0.36f;
+Equal(4.78f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockScytheCost), 2), "the Interloper costs two C450s and two Scythes ($4.78m)");
+Equal(3.36f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockAgm48Cost, StockAgm48Cost, StockAgm48Cost, StockAgm48Cost), 2), "the Trojan costs two C450s and four AGM-48s ($3.36m)");
+Equal(4.25f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockMmrS3Cost), 2), "the Assassin costs two C450s, a Scythe and an MMR-S3 ($4.25m)");
+Equal(180000f, BaanishArmory.Editor.Lrmc2Stats.CarrierRange(600f, 300f), "a carrier's 600 s burn at 300 m/s cruise shows as 180 km (97.2 nm)");
 Console.WriteLine($"PASS: {checks} Karambit and LRMC-2 profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");
 
 static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "../.."));
