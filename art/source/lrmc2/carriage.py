@@ -156,11 +156,13 @@ def duct(body, lod):
     tip = centre + Vector((0, .07, 0))
     for j in range(n):
         body.face([hub[j], tip, hub[(j+1) % n]], 3)
-    nozzle = [[(r*cos(j*2*pi/n), y, .1+r*sin(j*2*pi/n)) for j in range(n)]
-              for r,y in ((.06,.3), (.13,.3), (.14,.18), (.192,0), (.21,0), (.21,.06))]
+    lobe = (.028, .028, 0)[lod]
+    nozzle = [[(r(j)*cos(j*2*pi/n), y, .1+r(j)*sin(j*2*pi/n)) for j in range(n)]
+              for r,y in ((lambda j: .045, .25), (lambda j: .06, .33), (lambda j: .112 + lobe*(-1)**j, .27),
+                          (lambda j: .155, .3), (lambda j: .185, 0), (lambda j: .2, 0), (lambda j: .21, .06))]
     for j in range(n):
-        body.face([(0, .14, .1), nozzle[0][j], nozzle[0][(j+1) % n]], 3)
-    for a,b,tile in zip(nozzle, nozzle[1:], (1, 1, 3, 3, 3)):
+        body.face([(0, .2, .1), nozzle[0][j], nozzle[0][(j+1) % n]], 5)
+    for a,b,tile in zip(nozzle, nozzle[1:], (5, 2, 2, 1, 4, 5)):
         body.strip(a, b, tile)
 
 
