@@ -65,7 +65,7 @@ swap = Matrix(((1,0,0,0),(0,0,1,0),(0,1,0,0),(0,0,0,1)))
 
 
 def node(name, parent=ROOT, frame=Matrix.Identity(4), moving=None):
-    interior = name == "Interior" or name.startswith("Pusher")
+    interior = name.startswith("Pusher")
     for lod, level in enumerate(levels):
         mesh = level.get(name)
         if lod and not mesh:
