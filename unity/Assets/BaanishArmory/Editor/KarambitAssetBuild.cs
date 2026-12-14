@@ -246,6 +246,9 @@ namespace BaanishArmory.Editor
                     "External missile meshes clear the hardpoint plane by 10 mm; neutral internal asset centers are unchanged.\n" +
                     "Mounted body capsules clear each other before and after aircraft-relative pitch correction.\n" +
                     "Stock bay rails and doors retained. Flight profile/seeker supplied by runtime plugin.\n");
+                Lrmc2AssetBuild.Build(output);
+                if (errors.Count != 0)
+                    throw new InvalidDataException("Interloper bundle build failed:\n" + string.Join("\n", errors));
                 Debug.Log("[BaanishArmory] Karambit build complete: " + output);
             }
             finally { Application.logMessageReceived -= capture; }

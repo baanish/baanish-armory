@@ -1,9 +1,12 @@
 """Compose the Interloper atlas from exported UVs and bay detail.
 
-Run with Python, Pillow, NumPy and SciPy: compose_skin.py <export_dir> <bold_font.ttf>
+Run with Python, Pillow, NumPy and SciPy: compose_skin.py <export_dir> <bold_font.ttf> [--variant <key>]
+With --variant, paints only that carrier variant's color atlas, marked with the Name its row in the asset build's
+Variants table gives, to the Skin file that row names.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +17,15 @@ from scipy.ndimage import gaussian_filter
 N = 4096
 INK = "#26272a"
 SEAMS = (.03152, .12, .1832, .342, .638, .79, .9032)
+VARIANTS = Path(__file__).resolve().parents[3] / "unity/Assets/BaanishArmory/Editor/Lrmc2AssetBuild.cs"
+
+
+def variant_markings(key):
+    row = re.search(r'Key = "%s", Name = "([^"]+)"[^{}]*?Skin = "([^"]+)"' % re.escape(key), VARIANTS.read_text())
+    if not row:
+        raise SystemExit("No variant with a Skin for " + key)
+    designation, name = row[1].split(" ", 1)
+    return designation, name.upper(), row[2]
 
 
 def pt(u, v):
@@ -24,8 +36,14 @@ def box(l, b, r, t):
     return (*pt(l, t), *pt(r, b))
 
 
-def stencil(atlas, font, text, center, width, height, bounds, flip):
+def stencil(atlas, font, text, center, width, height, bounds, flip, sized_for):
     face = ImageFont.truetype(str(font), 180)
+    # Other text keeps the letter shape the box gives sized_for: narrower text narrows the box, wider text lowers it to fit.
+    stretch = face.getlength(text) / face.getlength(sized_for)
+    if stretch > 1:
+        height /= stretch
+    else:
+        width *= stretch
     glyph = Image.new("L", (int(face.getlength(text))+32, 256))
     ImageDraw.Draw(glyph).text((12, 0), text, 255, font=face)
     glyph = glyph.crop(glyph.getbbox()).resize((round(width*N), round(height*N)), Image.Resampling.LANCZOS)
@@ -52,7 +70,7 @@ def bay_paint(folder, atlas, relief):
     relief.paste(Image.fromarray(np.clip(128 + detail*7, 55, 201).astype("uint8")), origin)
 
 
-def compose(folder, font):
+def compose(folder, font, designation="LRMC-2", name="INTERLOPER", skin="Interloper.png"):
     nodes = json.loads((folder / "interloper.json").read_text())["nodes"]
     atlas = Image.new("RGB", (N, N), "#77787d")
     color = ImageDraw.Draw(atlas)
@@ -94,8 +112,8 @@ def compose(folder, font):
         mid = (b+t)/2
         if node["name"].endswith("Upper"):
             row = mid + (.014 if flip else -.014)
-            stencil(atlas, font, "LRMC-2", (.71, row), .076, .012, (l,b,r,t), flip)
-            stencil(atlas, font, "INTERLOPER", (.553, row), .085, .0085, (l,b,r,t), flip)
+            stencil(atlas, font, designation, (.71, row), .076, .012, (l,b,r,t), flip, "LRMC-2")
+            stencil(atlas, font, name, (.553, row), .085, .0085, (l,b,r,t), flip, "INTERLOPER")
             color.rectangle(box(.759, row-.008, .779, row+.008), "#b5b5b4")
             for j in range(-2, 3):
                 v = row + j*.002
@@ -121,7 +139,14 @@ def compose(folder, font):
         for v in (.302, .323):
             x,y = pt(u+.001, v)
             color.ellipse((x-2,y-2,x+2,y+2), "#999fa2")
-    atlas.save(folder / "Interloper.png")
+    # Alpha is the material's smoothness: full everywhere but the black void swatch, which stays matte so the
+    # intake and tailpipe read as holes at any light angle.
+    gloss = Image.new("L", atlas.size, 255)
+    ImageDraw.Draw(gloss).rectangle(box(.045 + .09 - .03, .42, .045 + .09 + .03, .48), 0)
+    atlas.putalpha(gloss)
+    atlas.save(folder / skin)
+    if skin != "Interloper.png":
+        return
     h = np.asarray(relief.filter(ImageFilter.GaussianBlur(1.25)), dtype=np.float32) / 64
     dy, dx = np.gradient(h)
     normal = np.stack((-dx, dy, np.ones_like(h)), axis=2)
@@ -133,5 +158,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("font", type=Path)
+    parser.add_argument("--variant")
     args = parser.parse_args()
-    compose(args.folder, args.font)
+    if args.variant:
+        compose(args.folder, args.font, *variant_markings(args.variant))
+    else:
+        compose(args.folder, args.font)

@@ -36,10 +36,11 @@ foreach ($folder in @($destination, $missionDestination)) {
         foreach ($file in Get-ChildItem -LiteralPath $folder -File -Force) { Assert-PlainPath $file.FullName }
     }
 }
+$bundleNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-lrmc2_0.1.0.nobp')
 if (Test-Path -LiteralPath $pluginsPath) {
     $destinationPrefix = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($destination)) + [IO.Path]::DirectorySeparatorChar
     foreach ($file in Get-ChildItem -LiteralPath $pluginsPath -File -Recurse -Force) {
-        if ($file.Name -in @('Baanish.Karambit.dll', 'baanish-karambit-prototype_0.1.0.nobp') -and
+        if ($file.Name -in ($bundleNames + 'Baanish.Karambit.dll') -and
             -not [IO.Path]::GetFullPath($file.FullName).StartsWith($destinationPrefix, [StringComparison]::OrdinalIgnoreCase)) {
             throw "Karambit is already enabled outside the prototype destination: $($file.FullName)"
         }
@@ -48,10 +49,8 @@ if (Test-Path -LiteralPath $pluginsPath) {
 if (Get-Process -Name NuclearOption -ErrorAction SilentlyContinue) { throw 'Close Nuclear Option before installing.' }
 $runtimeFiles = @(Get-ChildItem -LiteralPath (Join-Path $build 'runtime') -Filter '*.dll')
 if ($runtimeFiles.Count -ne 1) { throw 'Build the Karambit runtime first.' }
-$bundle = Join-Path $build 'baanish-karambit-prototype_0.1.0.nobp'
-if (-not (Test-Path -LiteralPath $bundle)) { throw 'Build the Karambit bundle first.' }
 $checksums = @(Get-Content -LiteralPath (Join-Path $build 'SHA256SUMS.txt'))
-$files = @($runtimeFiles[0].FullName, $bundle)
+$files = @($runtimeFiles[0].FullName) + @($bundleNames | ForEach-Object { Join-Path $build $_ })
 foreach ($file in $files) {
     $relative = [IO.Path]::GetRelativePath($build, $file).Replace('\', '/')
     $expected = (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant() + '  ' + $relative
@@ -76,8 +75,9 @@ if ($Update) {
         }
     }
     $oldMeta = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+    $previousBundles = @($previous.files | Where-Object { $_.path -ieq (Join-Path $destination 'baanish-lrmc2_0.1.0.nobp') })
     if ($oldMeta.id -cne 'dev.baanish.karambit' -or
-        @(Get-ChildItem -LiteralPath $destination -Force).Count -ne 3 -or
+        @(Get-ChildItem -LiteralPath $destination -Force).Count -ne (3 + $previousBundles.Count) -or
         @(Get-ChildItem -LiteralPath $missionDestination -Force).Count -ne 2) {
         throw 'The existing prototype or mission contains unexpected files.'
     }
@@ -146,5 +146,5 @@ if ($receipt.blueprinterWasDisabled) {
     Move-Item -LiteralPath $blueprinterDisabled -Destination $blueprinterEnabled
 }
 [IO.File]::WriteAllText($receiptPath, ($receipt | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
-Write-Host "Installed SAAM-18 Karambit and saved mission: $missionName"
+Write-Host "Installed SAAM-18 Karambit, LRMC-2 Interloper and saved mission: $missionName"
 Write-Host "Receipt: $receiptPath"

@@ -74,7 +74,7 @@ try {
     $nommName = "baanish-armory-v$($modInfo.version)-nomm.zip"
     $assets = @((Get-Item -LiteralPath (Join-Path $releaseDirectory $nommName))) +
         @(Get-ChildItem -LiteralPath $releaseDirectory -File | Where-Object Name -NE $nommName | Sort-Object Name)
-    if ($assets.Count -ne 12) { throw 'Expected exactly twelve verified release files.' }
+    if ($assets.Count -ne 13) { throw 'Expected exactly thirteen verified release files.' }
     # Creating the ref fails atomically if another release claimed this version during the build.
     $createdTag = Invoke-ReleaseGh -Arguments @('api', '--method', 'POST', "repos/$repoName/git/refs",
         '-f', "ref=refs/tags/$tag", '-f', "sha=$commit") | ConvertFrom-Json
