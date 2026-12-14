@@ -140,7 +140,10 @@ internal static class Lrmc2Seeker
         // lock the target again every probe and stack a warning entry each time, so a blocked sight skips the probe.
         bool radarTrack = ___radarSourcePoint != null && RadarSees(___radarSourcePoint, ___targetUnit) &&
             (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal;
-        bool datalinkTrack = ___missile.NetworkHQ != null && ___missile.NetworkHQ.IsTargetBeingTracked(___targetUnit);
+        // A ground target still where its side last saw it needs no fresh track: the LRMC-4G keeps it rather than dropping
+        // it two seconds after launch and opening on whatever hostile it passes first.
+        bool datalinkTrack = ___missile.NetworkHQ != null && (___missile.NetworkHQ.IsTargetBeingTracked(___targetUnit) ||
+            ___missile.definition.jsonKey == Lrmc2Policy.GroundMissileKey && ___missile.NetworkHQ.IsTargetPositionAccurate(___targetUnit, Lrmc2Policy.GroundTrackTolerance));
         Lrmc2GuidanceSource source = Lrmc2Policy.GuidanceSource(radarTrack, datalinkTrack, jammed);
         ReportSource(___missile, ___targetUnit, source);
         if (source == Lrmc2GuidanceSource.Radar)

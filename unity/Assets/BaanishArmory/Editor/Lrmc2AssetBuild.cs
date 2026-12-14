@@ -11,7 +11,8 @@ namespace BaanishArmory.Editor
 {
     // Authors the LRMC-2 Interloper gameplay prototype as its own mod: the stock ALM-C450 flight round scaled up,
     // carrying a submunition dispenser that releases two stock AAM-29 Scythes at 8,047 m, on a copy of the
-    // single AShM-300 pylon mount. The LRMC-2B is the same carrier with one Scythe and one stock MMR-S3.
+    // single AShM-300 pylon mount. The LRMC-2B is the same carrier with one Scythe and one stock MMR-S3, and the LRMC-4G
+    // the same carrier with four stock AGM-48s for ground targets.
     // Re-runnable: each run refreshes the copies from stock and keeps their GUIDs.
     public static class Lrmc2AssetBuild
     {
@@ -27,7 +28,8 @@ namespace BaanishArmory.Editor
         private const float DispenseDistance = 8047, EjectSpeed = 3, MountMass = 30;
 
         // A seat is named after the stock mount whose missile it launches, and sits at a model marker for a round's aft end,
-        // moved forward along the round's axis.
+        // moved forward along the round's axis. The AGM-48s ride two to a bay in tandem, one over each pusher: the forward
+        // pair sits the 1.85 m pusher spacing ahead, leaving 0.25 m between the 1.6 m rounds and 0.25 m to the bay's end.
         internal sealed class Variant
         {
             public string Key, Name, ShortName, Description;
@@ -52,6 +54,16 @@ namespace BaanishArmory.Editor
                 Key = "baanish_lrmc2b", Name = "LRMC-2B Assassin", ShortName = "LRMC-2B", AntiAir = true, Skin = "Interloper2B.png",
                 Description = "Long range missile carrier. Rides the launching jet's radar to its target and at 8 km releases an AAM-29 Scythe and an MMR-S3 at it, one radar and one infrared.",
                 Seats = new[] { ("AAM2_single", "ScytheSeatR", 0f), ("AAM1_single", "ScytheSeatL", 0f) },
+            },
+            new Variant
+            {
+                Key = "baanish_lrmc4g", Name = "LRMC-4G Trojan", ShortName = "LRMC-4G", AntiAir = false, Skin = "Interloper4G.png",
+                Description = "Long range missile carrier for ground targets. Flies to its target and at 8 km releases four AGM-48s, one at the target and one each at the nearest other hostile vehicles or ships it can see.",
+                Seats = new[]
+                {
+                    ("AGM1_single", "ScytheSeatL", 0f), ("AGM1_single", "ScytheSeatR", 0f),
+                    ("AGM1_single", "ScytheSeatL", 1.85f), ("AGM1_single", "ScytheSeatR", 1.85f),
+                },
             },
         };
 
