@@ -40,5 +40,5 @@ internal static class Lrmc2Targeting
     }
 
     private static bool IsLrmc2(WeaponInfo info) =>
-        info?.weaponPrefab != null && info.weaponPrefab.GetComponent<Missile>()?.definition?.jsonKey == Lrmc2Policy.MissileKey;
+        info?.weaponPrefab != null && Lrmc2Policy.IsCarrier(info.weaponPrefab.GetComponent<Missile>()?.definition?.jsonKey);
 }

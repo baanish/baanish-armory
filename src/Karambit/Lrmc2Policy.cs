@@ -15,6 +15,11 @@ internal static class Lrmc2Policy
 {
     public const string MissileKey = "baanish_lrmc2";
 
+    // The LRMC-2B flies the same carrier with one Scythe and one MMR-S3 in its bays.
+    public const string AssassinMissileKey = "baanish_lrmc2b";
+
+    public static bool IsCarrier(string? jsonKey) => jsonKey == MissileKey || jsonKey == AssassinMissileKey;
+
     // An ambush weapon: the target's missile warning stays silent until the carrier is inside 15 statute miles.
     public const float WarningRange = 24140.16f;
 
@@ -92,6 +97,30 @@ internal static class Lrmc2Policy
 
     public static bool InZone(float distance, float offNoseDegrees, float range, float coneDegrees) =>
         distance <= range && offNoseDegrees <= coneDegrees;
+
+    // The stock IR seeker only locks at launch (IRSeeker.Initialize): its target needs an IR signature, its side's known
+    // position within 500 m of where it really is, and a clear line from the seeker. A round that misses any of them flies
+    // blind and self-destructs, so an IR round keeps the carrier's target only if it can lock it.
+    public const float InfraredLockKnownError = 500f;
+
+    public static bool InfraredLockable(bool irSignature, float knownError, bool lineOfSight) =>
+        irSignature && knownError <= InfraredLockKnownError && lineOfSight;
+
+    // The carrier's target when the seeker can lock it, else the nearest lockable candidate, else the carrier's target.
+    public static T InfraredTarget<T>(T designated, bool designatedLockable, IEnumerable<(T unit, float distance, bool lockable)> others) where T : class
+    {
+        if (designatedLockable)
+            return designated;
+        T? nearest = null;
+        float best = float.MaxValue;
+        foreach ((T unit, float distance, bool lockable) in others)
+            if (lockable && distance < best)
+            {
+                best = distance;
+                nearest = unit;
+            }
+        return nearest ?? designated;
+    }
 
     // Which carriers spread their rounds over several targets (AssignTargets); any other keeps every round on its own target.
     public static bool SpreadsRounds(string? jsonKey) => jsonKey == MissileKey;

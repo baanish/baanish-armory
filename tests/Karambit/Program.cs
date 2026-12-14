@@ -175,6 +175,14 @@ Equal(true, Lrmc2Policy.InZone(30000f, 15f, 40000f, Lrmc2Policy.RetargetConeDegr
 Equal(false, Lrmc2Policy.InZone(30000f, 15.1f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile past 15 degrees is outside the retarget cone");
 Equal("B", Lrmc2Policy.NearestInCone(new[] { ("A", 9000f, 20f), ("B", 12000f, 10f), ("C", 15000f, 2f) }, 40000f, Lrmc2Policy.RetargetConeDegrees), "retarget takes the nearest hostile inside the cone, past a nearer one outside it");
 Equal(null, Lrmc2Policy.NearestInCone(new[] { ("A", 9000f, 16f), ("B", 41000f, 0f) }, 40000f, Lrmc2Policy.RetargetConeDegrees), "retarget finds nothing when every hostile is outside the cone or range");
+Equal(true, Lrmc2Policy.IsCarrier("baanish_lrmc2b") && Lrmc2Policy.IsCarrier("baanish_lrmc2") && !Lrmc2Policy.IsCarrier("baanish_karambit") && !Lrmc2Policy.IsCarrier(null), "both Interloper keys fly the carrier rules");
+Equal(true, Lrmc2Policy.InfraredLockable(true, 500f, true), "an IR seeker locks a track 500 m off the target");
+Equal(false, Lrmc2Policy.InfraredLockable(true, 500.1f, true), "an IR seeker does not lock a track more than 500 m off");
+Equal(false, Lrmc2Policy.InfraredLockable(false, 0f, true), "an IR seeker does not lock a target with no IR signature");
+Equal(false, Lrmc2Policy.InfraredLockable(true, 0f, false), "an IR seeker does not lock through terrain");
+Equal("T", Lrmc2Policy.InfraredTarget("T", true, new[] { ("A", 100f, true) }), "the MMR-S3 follows the Scythe to a target it can lock");
+Equal("B", Lrmc2Policy.InfraredTarget("T", false, new[] { ("A", 100f, false), ("C", 900f, true), ("B", 400f, true) }), "the MMR-S3 takes the nearest lockable hostile when it cannot lock the target");
+Equal("T", Lrmc2Policy.InfraredTarget("T", false, new[] { ("A", 100f, false) }), "with nothing lockable the MMR-S3 stays on the target");
 string Assigned(string designated, int rounds, params (string, float)[] others) => string.Join(",", Lrmc2Policy.AssignTargets(designated, others, rounds));
 Equal("T,A", Assigned("T", 2, ("B", 2000f), ("A", 500f)), "the LRMC-2's second Scythe goes to the hostile nearest the carrier");
 Equal("T,T", Assigned("T", 2), "with no other hostile both Scythes go to the carrier's target");
