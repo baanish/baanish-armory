@@ -146,7 +146,7 @@ def airframe(m, lod):
 
 def wing_post(body, m, lod):
     """The pivot post both wings turn on, from the belly down through the stacked wing roots to its retainer."""
-    n = (8, 8, 6)[lod]
+    n = (10, 8, 6)[lod]
     y0, z0 = m["WING_PIVOT_Y"], m["belly_z"]
     rings = [[(r*cos(k*2*pi/n), y0 + r*sin(k*2*pi/n), z0 + z) for k in range(n)]
              for r,z in ((.04, .012), (.04, -.092), (.1, -.092), (.1, -.102), (.07, -.11))]
@@ -158,7 +158,7 @@ def wing_post(body, m, lod):
 def duct(body, lod):
     source = bpy.data.objects["ChinIntake"].data
     n = (16, 10, 6)[lod]
-    path = [(0, 25, 39, 40, 41, 44, 46, 48, 49), (0, 22, 39, 41, 45, 48, 49), (0, 39, 41, 46, 49)][lod]
+    path = [(0, 13, 25, 39, 40, 41, 46, 49), (0, 22, 39, 41, 46, 49), (0, 39, 41, 49)][lod]
     rings = [[source.vertices[i*64 + round(j*64/n)].co.copy() for j in range(n)] for i in path]
     body.face(rings[0], 0)
     for a,b,i in zip(rings,rings[1:],path):
