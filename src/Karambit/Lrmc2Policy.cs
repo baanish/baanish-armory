@@ -56,6 +56,12 @@ internal static class Lrmc2Policy
 
     public static bool WarningAllowed(float distance) => distance <= WarningRange;
 
+    // Inside this range, half again the release range, the carrier's radar warning pings read as targeting the player (red
+    // lines); from the warning range in to here they read as detecting (yellow).
+    public const float TrackPingRange = 12000f;
+
+    public static bool TrackPing(float distance) => distance <= TrackPingRange;
+
     // The stock SARH radar horizon: a source and target see each other while the distance between them is inside the sum of
     // their horizon distances on a 6,371 km Earth.
     public static bool WithinRadarHorizon(float sourceAltitude, float targetAltitude, float distance) =>

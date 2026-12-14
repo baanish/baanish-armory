@@ -152,6 +152,8 @@ Equal(true, highLaunch.CaptureTime > 0f, "1000 m launch bounded-turn model captu
 Equal(24140.16f, Lrmc2Policy.WarningRange, "LRMC-2 warning starts at 15 statute miles");
 Equal(true, Lrmc2Policy.WarningAllowed(24140f), "LRMC-2 inside 15 miles warns");
 Equal(false, Lrmc2Policy.WarningAllowed(24141f), "LRMC-2 beyond 15 miles stays silent");
+Equal(true, Lrmc2Policy.TrackPing(12000f), "LRMC-2 pings as targeting (red) inside 12 km");
+Equal(false, Lrmc2Policy.TrackPing(12001f), "LRMC-2 pings as detecting (yellow) beyond 12 km");
 Equal(8046.72f, Lrmc2Policy.ReleaseRange, "LRMC-2 releases at 5 statute miles");
 Equal(100000f, Lrmc2Policy.AiLaunchRange, "AI shooters hold LRMC-2s until a target is inside 100 km");
 Equal(Lrmc2GuidanceSource.Radar, Lrmc2Policy.GuidanceSource(true, true, false), "LRMC-2 guides on the shooter's radar over its side's datalink");
