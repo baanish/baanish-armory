@@ -41,8 +41,9 @@ internal static class Lrmc2WarningDelay
 
 // Stock SARH dead-reckons on the last known velocity once its lock lapses, but never locks again, and self-destructs
 // with no target. The LRMC-2 guides on its side's datalink track while the launcher's radar has none, relocks when the
-// radar tracks its target again. It holds the heading and altitude it had when it first lacked a target (or, with RetargetInCone on,
-// takes a known hostile inside a 15 degree cone).
+// radar tracks its target again. A jam leaves it the radar alone, so it loses its lock as stock SARH does, and a carrier
+// whose lock lapses while jammed stays on stock SARH's lost track for good. It holds the heading and altitude it had when
+// it first lacked a target (or, with RetargetInCone on, takes a known hostile inside a 15 degree cone).
 [HarmonyPatch(typeof(SARHSeeker), nameof(SARHSeeker.Seek))]
 internal static class Lrmc2Seeker
 {
@@ -50,6 +51,7 @@ internal static class Lrmc2Seeker
     public static ManualLogSource? Log;
     private static readonly ConditionalWeakTable<Missile, StraightCourse> Courses = new();
     private static readonly ConditionalWeakTable<Missile, StrongBox<Lrmc2GuidanceSource>> Sources = new();
+    private static readonly ConditionalWeakTable<Missile, object> JammedOff = new();
     private static readonly MethodInfo TrackingStrength = AccessTools.Method(typeof(SARHSeeker), "GetTrackingStrength");
     private static readonly MethodInfo OnJam = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnJam");
     private static readonly MethodInfo OnChaff = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnChaff");
@@ -89,7 +91,7 @@ internal static class Lrmc2Seeker
     }
 
     private static bool Prefix(SARHSeeker __instance, Missile ___missile, ref Unit? ___targetUnit, ref Transform? ___targetTransform,
-        Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, bool ___guidance, ref GlobalPosition ___knownPos,
+        Radar? ___radarSource, Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, bool ___guidance, ref GlobalPosition ___knownPos,
         ref Vector3 ___knownVel, ref Vector3 ___knownAccel)
     {
         if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
@@ -115,12 +117,24 @@ internal static class Lrmc2Seeker
         // Stock reads the radar source before checking it, so with the launcher gone the carrier drops its radar target.
         if (___radarSourcePoint == null)
             ___targetTransform = null;
+        if (JammedOff.TryGetValue(___missile, out _))
+            return true;
+        // Stock SARH loses its lock to the target's own ECM, a jamming pod on the launcher's radar or a jam on the seeker,
+        // through the tracking strength; while any of them is on, the side's datalink track stands in for none of it.
+        bool jammed = JamAccumulation(__instance) > JamTolerance(__instance) || (___radarSource != null && ___radarSource.IsJammed()) ||
+            (___targetUnit is IRadarReturn echo && echo.GetECMIntensity() > 0f);
+        if (jammed && ___targetTransform == null)
+        {
+            JammedOff.Add(___missile, new object());
+            Log?.LogInfo($"LRMC-2 lock lost id={___missile.persistentID} target={___targetUnit.persistentID} jammed flight_s={___missile.timeSinceSpawn:F1}");
+            return true;
+        }
         // Stock's probe clears the missile's target when the radar's sight is blocked; restoring it on the datalink would
         // lock the target again every probe and stack a warning entry each time, so a blocked sight skips the probe.
         bool radarTrack = ___radarSourcePoint != null && RadarSees(___radarSourcePoint, ___targetUnit) &&
             (float)TrackingStrength.Invoke(__instance, new object[] { ___targetUnit }) >= ___radarParams.minSignal;
         bool datalinkTrack = ___missile.NetworkHQ != null && ___missile.NetworkHQ.IsTargetBeingTracked(___targetUnit);
-        Lrmc2GuidanceSource source = Lrmc2Policy.GuidanceSource(radarTrack, datalinkTrack);
+        Lrmc2GuidanceSource source = Lrmc2Policy.GuidanceSource(radarTrack, datalinkTrack, jammed);
         ReportSource(___missile, ___targetUnit, source);
         if (source == Lrmc2GuidanceSource.Radar)
         {
