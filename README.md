@@ -1,12 +1,12 @@
 # baanish-armory
 
-A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, and SAAM-18 Karambit intercepts cruise missiles and other airborne targets.
+A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, SAAM-18 Karambit intercepts cruise missiles and other airborne targets, and the LRMC carriers fly missiles out to a distant target and release them close in.
 
 Requires Nuclear Option 0.34.2, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases).
 
 ## Install
 
-Download `baanish-armory_0.3.0-manual-install.zip` from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep both `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
+Download `baanish-armory_0.3.0-manual-install.zip` from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
@@ -54,9 +54,31 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
 - **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 3.25 kN for 6 s. A low-altitude shot from a subsonic launcher peaks near Mach 2.5. Faster or higher launches go faster. The 12 nautical mile launch envelope is nominal, not a guaranteed interception range.
 - **Seeker and guidance:** The radar prefers the designated track and can fall back to another aircraft or missile near the last cue. Shots do not share target assignments and can lock onto the same fallback target. Karambit flies low against sea-skimming cruise missiles when terrain allows. It leads aircraft, anti-air and ballistic missiles, and climbing or higher targets. The prefab has a proximity fuse, blast yield 8, and pierce damage 400.
 
+### LRMC carriers
+
+Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body with folding wings and two internal bays. A carrier rides the launching jet's radar (or its side's datalink track) low over the terrain at 300 m/s, then opens its bays 5 miles from the target and releases the missiles it carries.
+
+| Carrier | Payload | Targets | Cost |
+| --- | --- | --- | --- |
+| LRMC-2 Interloper | 2 AAM-29 Scythe | aircraft, spread over two | $4.78m |
+| LRMC-2B Assassin | 1 AAM-29 Scythe, 1 MMR-S3 | aircraft, one radar and one infrared round | $4.25m |
+| LRMC-4G Trojan | 4 AGM-48 | ground vehicles and ships, spread over four | $3.36m |
+
+- **Carriage:** one carrier per pylon or bay hardpoint:
+  - KR-67 Ifrit: inner wing pylons
+  - FS-12 Revoker: wing pylons
+  - FS-20 Vortex: inner wing pylons
+  - EW-25 Medusa: inner wing pylons
+  - Alkyon AB-4: wing pylons
+  - SFB-81 Darkreach: inner front, inner rear and outer weapon bays (six carriers)
+- **Mass and reach:** 1,300 kg per carrier. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
+- **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
+- **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.
+- **Damage:** the carrier body is inert. All its damage comes from the missiles it releases.
+
 ## Compatibility and known limits
 
-All three weapons are experimental. Multiplayer is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch.
+The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp` and `baanish-lrmc2_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
 
 ## Development and licensing
 

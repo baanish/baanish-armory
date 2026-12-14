@@ -91,3 +91,29 @@ Eyeball-XL is a bigger Eyeball with a real loadout cost. It fits only the Medusa
 ### No launch warning
 
 Enemy aircraft get no warning when an XL launches. A brief optical-lock warning without homing was considered. It could be a fair drawback or a free decoy, especially if it warned every aircraft on the map, so it is not in the mod.
+
+## LRMC carriers
+
+### Why a carrier
+
+The carrier takes two to four stock missiles most of the way to a distant target and lets them go 5 miles out, where they cannot be outrun. It cruises subsonic and low, on the stock ALM-C450's terrain-following cruise, so one 600 s burn carries it 180 km and it stays hard to see on the way.
+
+### An ambush weapon
+
+The target's missile warning stays silent until the carrier is inside 15 miles, and AI pilots, who evade from the same warning list, stay unaware until then too. From 15 miles in, the warning sounds and the carrier shows on the target's radar warning receiver.
+
+### Release by distance, not by sight
+
+On a tracked target the carrier releases at 5 miles across the ground, whether or not it can see the target, so its missiles have room to turn and find the target after a crest. Low over hills that is also its weakness: a missile released behind a ridge can fly into it.
+
+### Jamming ends the attack
+
+A carrier whose lock is lost to jamming flies on without a target for the rest of its flight, as a stock SARH missile never relocks. It falls back to the carrier's fired-without-target mode: it releases only if a hostile aircraft comes within 5 miles and 60 degrees of its nose.
+
+### Inert body
+
+The carrier carries no warhead of its own. A carrier that never releases does no damage, and the loadout panel shows the payload's damage instead.
+
+### One carrier per bay hardpoint
+
+Folded, the carrier is 1.94 m across and 0.88 m tall. The Darkreach's bays take one carrier per hardpoint, six in all: a sweep of shifted, staggered, nested and rolled layouts found none that fits a second carrier with the doors shut and a clear drop for every carrier. The AB-4's forward and rear bays would take one carrier each, too few to give up a bay for, so the AB-4 carries them on its wing pylons only. A narrower fold does not help. With the tail fins folded down the flanks at full span, the stowed carrier is 1.24 m wide but 1.15 m tall, and the Darkreach's outer bays take none. Cut short to end at the belly line, the fins leave it 1.24 m wide and no taller than the body, and still no bay takes a second carrier per hardpoint. So the fins keep their full span and fold flat across the top.

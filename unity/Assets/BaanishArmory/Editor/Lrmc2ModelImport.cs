@@ -17,7 +17,7 @@ namespace BaanishArmory.Editor
         private const string ModelFolder = "Assets/BaanishArmory/Lrmc2";
         internal const string PrefabPath = ModelFolder + "/baanish_lrmc2_interloper.prefab";
         private const string MeshPath = ModelFolder + "/baanish_lrmc2_interloper_mesh.asset";
-        private const string MaterialPath = ModelFolder + "/Interloper.mat";
+        internal const string MaterialPath = ModelFolder + "/Interloper.mat";
         private const string ClipPath = ModelFolder + "/Interloper.anim";
         private static readonly string[] Channels =
         {
@@ -165,6 +165,8 @@ namespace BaanishArmory.Editor
             material.SetTexture("_BaseMap", color);
             material.SetTexture("_BumpMap", normal);
             material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_SmoothnessTextureChannel", 1);
+            material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
             EditorUtility.SetDirty(material);
             return material;
         }

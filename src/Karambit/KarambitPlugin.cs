@@ -24,6 +24,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         stockFields = StockFields.Resolve(out string missing);
         if (stockFields == null)
             Logger.LogWarning($"SAAM-18 Karambit flies on the stock radar seeker; game fields not found: {missing}");
+        Lrmc2Seeker.Log = Logger;
         harmony = new Harmony(PluginGuid);
         harmony.PatchAll(typeof(KarambitPlugin).Assembly);
         Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
@@ -86,6 +87,18 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             // Native rail traversal finishes before spawning the free missile.
             if (owner is Aircraft aircraft && missile.GetComponent<Missile>()?.definition?.jsonKey == KarambitPolicy.MissileKey)
                 rotation = aircraft.transform.rotation * Quaternion.Euler(KarambitPolicy.LaunchAngleDegrees, 0f, 0f);
+        }
+    }
+
+    // Every peer starts its copy of a missile here, the server from Spawner.SpawnMissile and each client when the spawn
+    // reaches it, so each one unfolds the carrier it draws.
+    [HarmonyPatch(typeof(Missile), "OnStartNetwork")]
+    private static class Lrmc2UnfoldPatch
+    {
+        private static void Postfix(Missile __instance)
+        {
+            if (Lrmc2Policy.IsCarrier(__instance.definition?.jsonKey))
+                Lrmc2Animation.Unfold(__instance.transform);
         }
     }
 
