@@ -193,7 +193,7 @@ Repeat it by hand:
 
 Proves an AI pilot fires a carrier on its own and the carrier releases.
 
-Latest result, Observed. An AI KR-67 Ifrit with Trojans on its inner wing pylons and four hostile trucks 30 km ahead launched two Trojans at 27.3 and 27.5 km. The first released its four AGM-48s at 7.7 km.
+Latest result, Observed. An AI KR-67 Ifrit with Trojans on its inner wing pylons and four hostile trucks 30 km ahead launched two Trojans at 27.3 and 27.5 km. Both released their four AGM-48s 6.7 to 8.0 km from their trucks, splitting the rounds between the two trucks its side tracked.
 
 Repeat it by hand:
 
