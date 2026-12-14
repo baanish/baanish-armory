@@ -14,7 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponJsonKey: baanish_lrmc4g_bay
   aircraft:
-  - aircraftJsonKey: FastBomber1
-    hardpointIndices: 00000000
   - aircraftJsonKey: Darkreach
     hardpointIndices: 02000000

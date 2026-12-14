@@ -68,9 +68,10 @@ namespace BaanishArmory.Editor
         };
 
         // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it. A bay
-        // mount carries one folded carrier per hardpoint, shifted up and forward from the top of the stock stack's rounds:
-        // clear of the AB-4's airframe and within minor clipping of the Darkreach's. Lrmc2FitCheck's bay sweep finds no
-        // shifted, staggered, nested or rolled layout that fits a second carrier on any of these hardpoints.
+        // mount carries one folded carrier per hardpoint, shifted up and forward from the top of the stock stack's rounds,
+        // within minor clipping of the Darkreach's airframe. Lrmc2FitCheck's bay sweep finds no shifted, staggered, nested or
+        // rolled layout that fits a second carrier on any of these hardpoints. The AB-4 has no bay mount: its forward and rear
+        // bays take one carrier each, too few to give up a bay for.
         internal static readonly (string stock, string suffix, (string aircraft, int[] sets)[] hardpoints, (float up, float forward)? bay)[] Mounts =
         {
             ("AShM1_single", "_single", new[]
@@ -83,12 +84,10 @@ namespace BaanishArmory.Editor
             }, null),
             ("AShM1_internalx4_stack", "_bay", new[]
             {
-                ("FastBomber1", new[] { 0 }),       // Alkyon AB-4: Forward Weapon Bay
                 ("Darkreach", new[] { 2 }),         // SFB-81 Darkreach: Inner Weapon Bays (Front)
             }, (-0.2f, -0.5f)),
             ("AShM1_internalx4_stack", "_bayaft", new[]
             {
-                ("FastBomber1", new[] { 1 }),       // Alkyon AB-4: Rear Weapon Bay
                 ("Darkreach", new[] { 1 }),         // SFB-81 Darkreach: Inner Weapon Bays (Rear)
             }, (-0.2f, 0.5f)),
             ("AShM1_internalx4_stack", "_bayouter", new[]

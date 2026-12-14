@@ -168,8 +168,7 @@ Proves the bay carriers drop clear one after another without hitting each other 
 Latest result, Observed:
 
 - SFB-81 Darkreach with six Interlopers (inner front, inner rear and outer bays): all six left the bays 2 s apart and were all still flying 3 s after the last, and one released its Scythes. A single Interloper from a bay released at 8,142 m and destroyed a CI-22.
-- Alkyon AB-4 with an Interloper in each bay: both left and flew on.
-- Trojan from the bays: the AB-4 destroyed four of four trucks in one run and three of four in another, and the Darkreach three of four in two runs. In each miss, the round to the carrier's own target, the farthest truck, flew into the ground in front of it.
+- Trojan from the bays: the Darkreach destroyed three of four trucks in two runs. In each miss, the round to the carrier's own target, the farthest truck, flew into the ground in front of it.
 
 Repeat it by hand:
 
