@@ -139,22 +139,42 @@ def airframe(m, lod):
         if lod == 0:
             bay_detail(m, inside, side)
     duct(body, lod)
+    exhaust(body, angles[:-1])
+    wing_post(body, m, lod)
     return parts
+
+
+def wing_post(body, m, lod):
+    """The pivot post both wings turn on, from the belly down through the stacked wing roots to its retainer."""
+    n = (10, 8, 6)[lod]
+    y0, z0 = m["WING_PIVOT_Y"], m["belly_z"]
+    rings = [[(r*cos(k*2*pi/n), y0 + r*sin(k*2*pi/n), z0 + z) for k in range(n)]
+             for r,z in ((.04, .012), (.04, -.092), (.1, -.092), (.1, -.102), (.07, -.11))]
+    for a,b in zip(rings, rings[1:]):
+        body.strip(a, b, 2)
+    body.face(rings[-1], 2, True)
 
 
 def duct(body, lod):
     source = bpy.data.objects["ChinIntake"].data
     n = (16, 10, 6)[lod]
-    path = [(0, 13, 25, 39, 40, 41, 44, 49, 50, 51, 52, 53, 54),
-            (0, 22, 39, 41, 49, 50, 52, 54), (0, 39, 41, 49, 52, 54)][lod]
+    path = [(0, 13, 25, 39, 40, 41, 46, 49), (0, 22, 39, 41, 46, 49), (0, 39, 41, 49)][lod]
     rings = [[source.vertices[i*64 + round(j*64/n)].co.copy() for j in range(n)] for i in path]
     body.face(rings[0], 0)
     for a,b,i in zip(rings,rings[1:],path):
         body.strip(a,b,0 if i < 39 else 3 if i < 41 else 1)
-    for y,r in ((.18,.14), (0,.192), (0,.21), (.06,.21)):
-        loop = [(.0 + r*cos(j*2*pi/n), y, .1+r*sin(j*2*pi/n)) for j in range(n)]
-        body.strip(rings[-1],loop,1 if y == .18 else 3)
-        rings.append(loop)
+    body.face(rings[-1], 1, True)
+
+
+def exhaust(body, angles):
+    """A tail cone in a black tailpipe; its outer ring shares the body's nozzle vertices so no crack opens."""
+    rings = [[(r*cos(t), y, .1+r*sin(t)) for t in angles]
+             for r,y in ((.075, .3), (.16, .3), (.185, 0), (.2, 0), (.21, .06))]
+    n = len(angles)
+    for j in range(n):
+        body.face([(0, .1, .1), rings[0][j], rings[0][(j+1) % n]], 2)
+    for a,b,tile in zip(rings, rings[1:], (1, 1, 4, 5)):
+        body.strip(a, b, tile)
 
 
 def foil(m, name, lod):
@@ -198,7 +218,7 @@ def build(m, lod):
         parts[name+"Barrel"] = tube(n,.038,.075,2)
         for i,r in enumerate((.026,.02,.014)):
             parts[name+f"Stage{i}"] = tube(n,r,1,4)
-        v,f = m["box_mesh"](-.098,-.083,-.08,.08,-.052,.052)
+        v,f = m["box_mesh"](-m["SHOE_RADIUS"]-.015,-m["SHOE_RADIUS"],-.08,.08,-.052,.052)
         pad = Surface()
         for face in f:
             pad.face([(side*v[i][0],*v[i][1:]) for i in face],2,side < 0)

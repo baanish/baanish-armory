@@ -335,6 +335,60 @@
       "path": "Texture2D/weapons4_b_PLACEHOLDER.png",
       "guid": "a3c0096cd4f33724a8beff9509062842",
       "objects": [{ "fileId": 2800000, "type": "UnityEngine.Texture2D, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "AudioClip/CruiseMissileRunning.ogg",
+      "path": "AudioClip/CruiseMissileRunning_PLACEHOLDER.ogg",
+      "guid": "457ec72ecbdc50b4e8986842cfd55cee",
+      "objects": [{ "fileId": 8300000, "type": "UnityEngine.AudioClip, UnityEngine.AudioModule" }]
+    },
+    {
+      "exportPath": "AudioClip/CruiseMissileStart.ogg",
+      "path": "AudioClip/CruiseMissileStart_PLACEHOLDER.ogg",
+      "guid": "69d57c6f93ba895448517cd9ddc8e6a1",
+      "objects": [{ "fileId": 8300000, "type": "UnityEngine.AudioClip, UnityEngine.AudioModule" }]
+    },
+    {
+      "exportPath": "GameObject/UnderwaterExplosion_1000kg.prefab",
+      "path": "GameObject/UnderwaterExplosion_1000kg_PLACEHOLDER.prefab",
+      "guid": "4895a8ef9ea142b4495235dd57844eff",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "GameObject/WaterSurfaceExplosion_1000kg.prefab",
+      "path": "GameObject/WaterSurfaceExplosion_1000kg_PLACEHOLDER.prefab",
+      "guid": "9237d774a4e28004b9d746eaf983e926",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "GameObject/explosion_1000kg.prefab",
+      "path": "GameObject/explosion_1000kg_PLACEHOLDER.prefab",
+      "guid": "93122ea04d925804a9c44f04d3434790",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "GameObject/explosion_1000kg_dusty.prefab",
+      "path": "GameObject/explosion_1000kg_dusty_PLACEHOLDER.prefab",
+      "guid": "8e1c42280fe39f948aec7e5a7175ee3e",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "GameObject/fire_med.prefab",
+      "path": "GameObject/fire_med_PLACEHOLDER.prefab",
+      "guid": "c20039d1744eae948af8f89141fff371",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "GameObject/fireball_medium.prefab",
+      "path": "GameObject/fireball_medium_PLACEHOLDER.prefab",
+      "guid": "fef76bc86bd905d4cb6b695c5a764998",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
+      "exportPath": "Sprite/weaponIcon_cruiseMissile.asset",
+      "path": "Sprite/weaponIcon_cruiseMissile_PLACEHOLDER.asset",
+      "guid": "cdf427a76c2df784088b2e14228dac22",
+      "objects": [{ "fileId": 21300000, "type": "UnityEngine.Sprite, UnityEngine.CoreModule" }]
     }
   ]
 }
