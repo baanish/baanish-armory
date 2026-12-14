@@ -15,6 +15,20 @@ internal static class Lrmc2Policy
 {
     public const string MissileKey = "baanish_lrmc2";
 
+    // The LRMC-4G flies the same carrier with four AGM-48s in its bays, each released at a different ground target.
+    public const string GroundMissileKey = "baanish_lrmc4g";
+
+    // How far a ground target may be from where its side last saw it and still count as tracked: the stock dispenser's
+    // detection range, the same test it applies before opening on a target.
+    public const float GroundTrackTolerance = 400f;
+
+    // The LRMC-4G's rounds leave this far apart. Released in one physics step they collide once they turn solid at 0.25 s and
+    // start steering: a tandem pair sits 0.2 m nose to tail, and rounds from opposite bays cross on their way to different
+    // targets. 0.3 s apart, each round has accelerated tens of metres clear before the next one turns.
+    public const float GroundRoundInterval = 0.3f;
+
+    public static bool IsCarrier(string? jsonKey) => jsonKey == MissileKey || jsonKey == GroundMissileKey;
+
     // An ambush weapon: the target's missile warning stays silent until the carrier is inside 15 statute miles.
     public const float WarningRange = 24140.16f;
 
@@ -94,7 +108,7 @@ internal static class Lrmc2Policy
         distance <= range && offNoseDegrees <= coneDegrees;
 
     // Which carriers spread their rounds over several targets (AssignTargets); any other keeps every round on its own target.
-    public static bool SpreadsRounds(string? jsonKey) => jsonKey == MissileKey;
+    public static bool SpreadsRounds(string? jsonKey) => jsonKey == MissileKey || jsonKey == GroundMissileKey;
 
     // One target per round: the carrier's own target first, since the shooter picked it, then the other candidates nearest
     // the carrier first. With fewer targets than rounds the rounds go round robin over them, and a unit listed twice counts once.

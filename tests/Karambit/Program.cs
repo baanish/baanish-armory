@@ -181,12 +181,18 @@ Equal("T,T", Assigned("T", 2), "with no other hostile both Scythes go to the car
 Equal("T,A", Assigned("T", 2, ("T", 100f), ("A", 500f), ("A", 500f)), "the target listed again, or a hostile listed twice, takes one slot");
 Equal("T,A,B,T", Assigned("T", 4, ("B", 2000f), ("A", 500f)), "fewer targets than rounds go round robin");
 Equal("T,A,B,C", Assigned("T", 4, ("C", 900f), ("A", 500f), ("B", 700f)), "four rounds with three other tracked hostiles go one to each, nearest first");
+Equal("V1,V3,V2,V5", Assigned("V1", 4, ("V2", 3100f), ("V3", 2400f), ("V4", 5200f), ("V5", 3900f)), "the Trojan's four AGM-48s go to its target and the three nearest of four other tracked trucks");
 Equal(true, Lrmc2Policy.InReleaseReach(8000f, 850f), "a target 8,045 m away across the ground is in release reach at any height");
 Equal(false, Lrmc2Policy.InReleaseReach(8000f, 900f), "8,050 m across the ground is not");
 Equal(true, Lrmc2Policy.SpreadsRounds("baanish_lrmc2") && !Lrmc2Policy.SpreadsRounds("baanish_lrmc2b") && !Lrmc2Policy.SpreadsRounds(null), "the Interloper spreads its rounds; the Assassin keeps both on its target");
 Equal(true, Lrmc2Policy.RoundsCross(1f, -5f, -1f, 5f), "a right-bay round bound left and a left-bay round bound right cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, 5f, -1f, -5f), "rounds bound for their own sides do not cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, -5f, -1f, -5f), "two rounds bound for one side do not cross");
+Equal("T,A,B,C", Assigned("T", 4, ("D", 4000f), ("B", 2000f), ("A", 500f), ("C", 3000f)), "LRMC-4G rounds go to its target, then the three hostiles nearest the carrier");
+Equal("T,T,T,T", Assigned("T", 4), "a lone target takes every round");
+Equal("T,A,B,C", Assigned("T", 4, ("A", 500f), ("A", 500f), ("T", 100f), ("B", 600f), ("C", 700f)), "a hostile listed twice, or the target listed again, takes one slot");
+Equal(true, Lrmc2Policy.IsCarrier("baanish_lrmc4g") && Lrmc2Policy.IsCarrier("baanish_lrmc2") && !Lrmc2Policy.IsCarrier("baanish_karambit"), "both Interloper keys fly the carrier rules");
+Equal(true, Lrmc2Policy.SpreadsRounds("baanish_lrmc4g"), "the LRMC-4G spreads its four AGM-48s");
 Equal(9.81f * 2.5f / 300f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 300f), "LRMC-2 cruise: 2.5 g at 300 m/s holds pitch and yaw under 4.7 degrees per second");
 Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 100f), "LRMC-2 at 100 m/s is held by its 10 degree per second turn rate");
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
