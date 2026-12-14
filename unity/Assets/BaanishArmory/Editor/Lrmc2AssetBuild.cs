@@ -68,8 +68,9 @@ namespace BaanishArmory.Editor
         };
 
         // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it. A bay
-        // mount carries one folded carrier per hardpoint, hung up and forward of the top of the stock stack's rounds by the
-        // shift Lrmc2FitCheck's bay search finds clear: the bays are too shallow for a second layer and too narrow for a second column.
+        // mount carries one folded carrier per hardpoint, shifted up and forward from the top of the stock stack's rounds:
+        // clear of the AB-4's airframe and within minor clipping of the Darkreach's. Lrmc2FitCheck's bay sweep finds no
+        // shifted, staggered, nested or rolled layout that fits a second carrier on any of these hardpoints.
         internal static readonly (string stock, string suffix, (string aircraft, int[] sets)[] hardpoints, (float up, float forward)? bay)[] Mounts =
         {
             ("AShM1_single", "_single", new[]
