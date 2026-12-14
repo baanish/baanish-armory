@@ -165,6 +165,8 @@ namespace BaanishArmory.Editor
             material.SetTexture("_BaseMap", color);
             material.SetTexture("_BumpMap", normal);
             material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_SmoothnessTextureChannel", 1);
+            material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
             EditorUtility.SetDirty(material);
             return material;
         }
