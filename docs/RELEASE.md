@@ -4,7 +4,7 @@ Releases come from `main`. Each one is a GitHub prerelease whose first asset is 
 
 ## Bump the version
 
-Open a pull request that moves every pinned version together: `modinfo.json` in all three mod folders, `KarambitAssetBuild.cs`, `Lrmc2AssetBuild.cs`, `src/Karambit/Karambit.csproj`, `KarambitPlugin.cs`, the asset baseline (renamed to the new version), `config/game-asset-references.json`, and the checks in `Test-Source.ps1`, `Prepare-Release.ps1`, `GameAssetSetup.cs`, `PrototypeBuild.cs` and `PrepareRelease.Tests.ps1`. Update the archive names in the README, `docs/INSTALL.md` and `docs/BUILD.md`. Write the player-facing release notes in the pull request.
+Open a pull request that moves every pinned version together: `modinfo.json` in all three mod folders, `KarambitAssetBuild.cs`, `Lrmc2AssetBuild.cs`, the bundle names in `Build-Karambit.ps1`, `src/Karambit/Karambit.csproj`, `KarambitPlugin.cs`, the asset baseline (renamed to the new version, with its line in `config/release-source-files.txt`), `config/game-asset-references.json`, and the checks in `Test-Source.ps1`, `Prepare-Release.ps1`, `GameAssetSetup.cs`, `PrototypeBuild.cs` and `PrepareRelease.Tests.ps1`. Update the archive names in the README, `docs/INSTALL.md` and `docs/BUILD.md`. Write the player-facing release notes in the pull request.
 
 Never rename a published weapon or mount key. `Test-Source.ps1` pins them.
 

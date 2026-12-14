@@ -73,7 +73,8 @@ if ($modInfo.version -cne $baseline.modVersion -or $editorVersion.Count -ne 1 -o
 }
 
 # Missions, saved loadouts and other mods that offer these weapons as optional extras refer to them by these keys, so a
-# published key never changes. A new weapon or mount adds its key here.
+# published key never changes. A new weapon or mount adds its key here. Each key also names its asset (a weapon's asset adds
+# _definition), so a key cannot move to another weapon or mount.
 $publishedWeaponKeys = @('baanish_agk4_lance', 'baanish_eyeball_xl', 'baanish_karambit', 'baanish_lrmc2', 'baanish_lrmc2b', 'baanish_lrmc4g')
 $publishedMountKeys = @(
     'baanish_agk4_lance_4pod', 'baanish_eyeball_xl_single',
@@ -88,6 +89,9 @@ $offeredKeys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordi
 foreach ($name in $sourceFiles -cmatch '^unity/Assets/Blueprinter/Mods/[^/]+/[^/]+\.asset$') {
     foreach ($line in [IO.File]::ReadAllLines((Join-Path $workspacePath $name))) {
         if ($line -cmatch '^  jsonKey: (\S+)$') {
+            if ($Matches[1] -cne ([IO.Path]::GetFileNameWithoutExtension($name) -creplace '_definition$', '')) {
+                throw "Key $($Matches[1]) does not name its asset: $name"
+            }
             if ($name.EndsWith('_definition.asset', [StringComparison]::Ordinal)) { $weaponKeys.Add($Matches[1]) } else { $mountKeys.Add($Matches[1]) }
         } elseif ($line -cmatch '^  weaponJsonKey: (\S+)$') {
             [void]$offeredKeys.Add($Matches[1])
