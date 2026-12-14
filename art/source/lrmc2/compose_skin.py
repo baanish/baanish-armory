@@ -121,6 +121,11 @@ def compose(folder, font):
         for v in (.302, .323):
             x,y = pt(u+.001, v)
             color.ellipse((x-2,y-2,x+2,y+2), "#999fa2")
+    # Alpha is the material's smoothness: full everywhere but the black void swatch, which stays matte so the
+    # intake and tailpipe read as holes at any light angle.
+    gloss = Image.new("L", atlas.size, 255)
+    ImageDraw.Draw(gloss).rectangle(box(.045 + .09 - .03, .42, .045 + .09 + .03, .48), 0)
+    atlas.putalpha(gloss)
     atlas.save(folder / "Interloper.png")
     h = np.asarray(relief.filter(ImageFilter.GaussianBlur(1.25)), dtype=np.float32) / 64
     dy, dx = np.gradient(h)

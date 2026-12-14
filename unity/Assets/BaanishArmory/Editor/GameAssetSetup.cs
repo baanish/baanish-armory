@@ -82,7 +82,7 @@ namespace BaanishArmory.Editor
                 if (!imported || errors.Count != 0)
                     throw new InvalidDataException("Game asset import failed: " + string.Join("\n", errors));
                 VerifyImportedReferences(map);
-                Debug.Log("[BaanishArmory] Verified 55 game asset GUIDs and 56 object references.");
+                Debug.Log("[BaanishArmory] Verified 64 game asset GUIDs and 65 object references.");
             }
             finally
             {
@@ -105,9 +105,9 @@ namespace BaanishArmory.Editor
             RequireUnredirectedPath(mapPath);
             var map = JsonUtility.FromJson<ReferenceMap>(File.ReadAllText(mapPath));
             if (map == null || map.schemaVersion != 1 || map.modVersion != "0.3.0" || map.gameVersion != "0.34.2" ||
-                map.assets == null || map.assets.Length != 55 ||
+                map.assets == null || map.assets.Length != 64 ||
                 map.assets.Any(asset => asset == null || asset.objects == null) ||
-                map.assets.Sum(asset => asset.objects.Length) != 56)
+                map.assets.Sum(asset => asset.objects.Length) != 65)
                 throw new InvalidDataException("Expected the reviewed 0.3.0 game asset reference map.");
             return map;
         }
@@ -127,7 +127,7 @@ namespace BaanishArmory.Editor
         private static Dictionary<string, string> Preflight(string projectRoot, string exportRoot, ReferenceMap map, Func<string, string> findGuid)
         {
             if (map == null || map.schemaVersion != 1 || map.modVersion != "0.3.0" || map.gameVersion != "0.34.2" ||
-                map.assets == null || map.assets.Length != 55)
+                map.assets == null || map.assets.Length != 64)
                 throw new InvalidDataException("Expected the reviewed 0.3.0 game asset reference map.");
             RequireUnredirectedPath(projectRoot);
             RequireUnredirectedPath(exportRoot);
@@ -176,8 +176,8 @@ namespace BaanishArmory.Editor
                     seeds.Add(meta, "fileFormatVersion: 2\nguid: " + asset.guid + "\n");
                 }
             }
-            if (objectCount != 56)
-                throw new InvalidDataException("Expected 56 reviewed game object references.");
+            if (objectCount != 65)
+                throw new InvalidDataException("Expected 65 reviewed game object references.");
             var exportPaths = map.assets.ToDictionary(asset => asset.path, asset => asset.exportPath, StringComparer.OrdinalIgnoreCase);
             foreach (var file in exportFiles)
             {
