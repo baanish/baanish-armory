@@ -167,27 +167,26 @@ internal static class Lrmc2Dispenser
 
     // The zone is measured to where a known hostile really is: its side's known position stays where it was last spotted,
     // so against a dead-reckoning carrier closing on a fighter that stale point falls outside the zone before the fighter does.
-    public static Unit? NearestKnownHostile(Missile carrier, float range, float coneDegrees)
+    public static Unit? NearestKnownHostile(Missile carrier, float range, float coneDegrees) =>
+        NearestKnownHostile(carrier, range, coneDegrees, carrier.transform.forward);
+
+    // The nearest hostile aircraft the carrier's side knows of inside a cone around axis.
+    public static Unit? NearestKnownHostile(Missile carrier, float range, float coneDegrees, Vector3 axis)
     {
         if (carrier.NetworkHQ == null)
             return null;
         List<Unit> units = new();
         BattlefieldGrid.GetUnitsInRangeNonAlloc(carrier.GlobalPosition(), range, units);
-        Unit? nearest = null;
-        float best = float.MaxValue;
+        List<(Unit, float, float)> candidates = new();
         foreach (Unit candidate in units)
         {
             if (candidate is not Aircraft || candidate.disabled || candidate.NetworkHQ == null || candidate.NetworkHQ == carrier.NetworkHQ ||
                 !carrier.NetworkHQ.TryGetKnownPosition(candidate, out _))
                 continue;
             Vector3 toward = candidate.GlobalPosition() - carrier.GlobalPosition();
-            float distance = toward.magnitude;
-            if (!Lrmc2Policy.InZone(distance, Vector3.Angle(carrier.transform.forward, toward), range, coneDegrees) || distance >= best)
-                continue;
-            best = distance;
-            nearest = candidate;
+            candidates.Add((candidate, toward.magnitude, Vector3.Angle(axis, toward)));
         }
-        return nearest;
+        return Lrmc2Policy.NearestInCone(candidates, range, coneDegrees);
     }
 
     private static float SideOf(Missile carrier, Vector3 position) => Vector3.Dot(position - carrier.transform.position, carrier.transform.right);

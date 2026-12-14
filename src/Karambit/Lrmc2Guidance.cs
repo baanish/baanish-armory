@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -42,12 +41,12 @@ internal static class Lrmc2WarningDelay
 // Stock SARH dead-reckons on the last known velocity once its lock lapses, but never locks again, and self-destructs
 // with no target. The LRMC-2 guides on its side's datalink track while the launcher's radar has none, relocks when the
 // radar tracks its target again. A jam leaves it the radar alone, so it loses its lock as stock SARH does, and a carrier
-// whose lock lapses while jammed stays on stock SARH's lost track for good. It holds the heading and altitude it had when
-// it first lacked a target (or, with RetargetInCone on, takes a known hostile inside a 15 degree cone).
+// whose lock lapses while jammed stays on stock SARH's lost track for good. When its target is destroyed it takes the
+// nearest hostile aircraft its side tracks within 15 degrees of the bearing to the wreck; with none, or with no target from
+// launch, it holds the heading and altitude it had when it first lacked a target.
 [HarmonyPatch(typeof(SARHSeeker), nameof(SARHSeeker.Seek))]
 internal static class Lrmc2Seeker
 {
-    public static ConfigEntry<bool>? RetargetInCone;
     public static ManualLogSource? Log;
     private static readonly ConditionalWeakTable<Missile, StraightCourse> Courses = new();
     private static readonly ConditionalWeakTable<Missile, StrongBox<Lrmc2GuidanceSource>> Sources = new();
@@ -99,10 +98,17 @@ internal static class Lrmc2Seeker
             return true;
         if (___targetUnit == null || ___targetUnit.disabled)
         {
-            if (RetargetInCone?.Value == true && ___radarSourcePoint != null &&
-                Lrmc2Dispenser.NearestKnownHostile(___missile, ___radarParams.maxRange, Lrmc2Policy.RetargetConeDegrees) is Unit picked &&
+            // The missile keeps a destroyed target's id, and a jam-lost carrier never relocks. The pick is tried once, at the loss:
+            // clearing the id leaves a carrier with nothing in the cone on its straight course.
+            GlobalPosition wreck = ___targetUnit != null ? ___targetUnit.GlobalPosition() : ___knownPos;
+            bool destroyed = ___missile.targetID.IsValid && !JammedOff.TryGetValue(___missile, out _);
+            if (destroyed)
+                ___missile.SetTarget(null);
+            if (destroyed && Lrmc2Dispenser.NearestKnownHostile(___missile, ___radarParams.maxRange, Lrmc2Policy.RetargetConeDegrees,
+                    wreck - ___missile.GlobalPosition()) is Unit picked &&
                 ___missile.NetworkHQ.TryGetKnownPosition(picked, out GlobalPosition known))
             {
+                Log?.LogInfo($"LRMC-2 retarget id={___missile.persistentID} target={picked.persistentID} flight_s={___missile.timeSinceSpawn:F1} range_m={Vector3.Distance(___missile.transform.position, picked.transform.position):F0}");
                 ___targetUnit = picked;
                 ___knownPos = known;
                 ___knownVel = picked.rb != null ? picked.rb.velocity : Vector3.zero;
