@@ -5,7 +5,7 @@
 ## Repository layout
 
 - `unity/Assets/Blueprinter/Mods/baanish-armory/`: Blueprinter mod source (`0.4.0`) for Eyeball-XL and AGK-4 Lance.
-- `unity/Assets/Blueprinter/Mods/baanish-karambit-prototype/`: separate Blueprinter mod source (`0.1.0`) for SAAM-18 Karambit assets and mounts.
+- `unity/Assets/Blueprinter/Mods/baanish-karambit/`: separate Blueprinter mod source (`0.4.0`) for SAAM-18 Karambit assets and mounts.
 - `unity/Assets/BaanishArmory/Editor/`: Unity Editor scripts for reference seeding, weapon authoring, dependency bundling, and asset validation.
 - `src/Karambit/`: `netstandard2.1` BepInEx 5 + Harmony plugin (`Baanish.Karambit.dll`, version `0.4.0`, GUID `dev.baanish.karambit`).
 - `art/source/lance/` and `art/source/karambit/`: procedural mesh, pod, stencil, and icon generators.
@@ -51,7 +51,7 @@ Close the Unity Editor before running batch builds. From the repository root in 
 Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
 
 - `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 49 baseline hashes, verifies stock references, and validates the Eyeball-XL and Lance prefabs. It writes `baanish-armory_0.4.0.nobp`, `baanish-armory_0.4.0.source.zip`, and `patch_manifest.json` under `.local/builds/prototype-<timestamp>/`.
-- `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` (`Baanish.Karambit.dll`), runs `BaanishArmory.Editor.KarambitAssetBuild.Build`, and writes `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `baanish-lrmc2_0.1.0.nobp`, `runtime/Baanish.Karambit.dll`, `patch_manifest.json`, `asset-validation.txt`, and `SHA256SUMS.txt` under `.local/karambit-build/`.
+- `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` (`Baanish.Karambit.dll`), runs `BaanishArmory.Editor.KarambitAssetBuild.Build`, and writes `baanish-karambit_0.4.0.nobp`, `baanish-karambit_0.4.0.source.zip`, `baanish-lrmc_0.4.0.nobp`, `runtime/Baanish.Karambit.dll`, `patch_manifest.json`, `asset-validation.txt`, and `SHA256SUMS.txt` under `.local/karambit-build/`.
   - A full build records the Interloper bundle and asset hashes in `interloper-inputs.txt`. Packaging rejects a bundle if its prefab or model assets have changed since the build.
   - Pass `-RuntimeOnly` to rebuild only `Baanish.Karambit.dll` against the verified bundles. This keeps the original asset hashes.
   - Pass `-AuthorAssets` to rerun `art/source/karambit/build_karambit.py` and `KarambitAssetBuild.AuthorAndBuild` before packaging.
@@ -81,16 +81,17 @@ The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `l
   -KarambitBuildDirectory '.local/karambit-build'
 ```
 
-`Prepare-Release.ps1` verifies both build checksums, compares both exported `.source.zip` archives against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.4.0.0`, runs `Test-Source.ps1`, and writes 13 files under `.local/releases/0.4.0-<timestamp>/`:
+`Prepare-Release.ps1` verifies both build checksums, compares both exported `.source.zip` archives against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.4.0.0`, runs `Test-Source.ps1`, and writes 14 files under `.local/releases/0.4.0-<timestamp>/`:
 
 - `baanish-armory-v0.4.0-nomm.zip` contains the 9 install entries at the archive root, since NOMM supplies the install folder: all three `.nobp` bundles, `Baanish.Karambit.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files. Its name sorts first among the release assets, since the NOMM catalog imports the first asset.
+- `baanish-armory-v0.4.0-nomnom.json`, the NOMNOM catalog listing generated from `packaging/NOMNOM-MANIFEST.template.json`, with the NOMM archive's SHA-256 and download URL. See [RELEASE.md](RELEASE.md).
 - `baanish-armory-v0.4.0-plugin-only.zip` contains the same entries under `BepInEx/plugins/baanish-armory/`, to extract into the game folder.
 - `baanish-armory_0.4.0-manual-install.zip` contains the same entries under `baanish-armory/`.
 - `baanish-armory_0.4.0-repository-source.zip`
-- Loose copies of `baanish-armory_0.4.0.nobp`, `baanish-armory_0.4.0.source.zip`, `baanish-karambit-prototype_0.1.0.nobp`, `baanish-karambit-prototype_0.1.0.source.zip`, `baanish-lrmc2_0.1.0.nobp`, `Baanish.Karambit.dll`
+- Loose copies of `baanish-armory_0.4.0.nobp`, `baanish-armory_0.4.0.source.zip`, `baanish-karambit_0.4.0.nobp`, `baanish-karambit_0.4.0.source.zip`, `baanish-lrmc_0.4.0.nobp`, `Baanish.Karambit.dll`
 - `meta.json`, `release-manifest.json`, and `SHA256SUMS.txt`
 
-The build and packaging checks pin version `0.4.0`. For a new version, update the release metadata, runtime version, asset baseline, game reference map and matching validation checks together. Karambit's internal bundle name can stay `0.1.0`.
+The build and packaging checks pin version `0.4.0`. For a new version, update the release metadata, runtime version, asset baseline, game reference map and matching validation checks together. The Karambit and LRMC bundles carry the same version, set in `KarambitAssetBuild.cs`, `Lrmc2AssetBuild.cs` and their `modinfo.json`.
 
 `Publish-Release.ps1` automates clean-tree validation, both builds, and `Prepare-Release.ps1` locally; passing `-Publish -NotesFile <path>` tags the commit, uploads a draft GitHub prerelease, verifies uploaded SHA-256 digests, and publishes it. Before building, it runs the three offline checks under [Tests and checks](#tests-and-checks) and stops at the first failure. After the Karambit build, it stops unless the product version of `Baanish.Karambit.dll` names the commit being released.
 
@@ -104,9 +105,9 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ./tests/Release/PrepareRelease.Tests.ps1
 ```
 
-- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 49 baseline hashes in `config/prototype-baseline-0.4.0.json` plus `modinfo.json` and Unity editor versions.
+- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 49 baseline hashes in `config/prototype-baseline-0.4.0.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
 - `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
-- `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 13-file release output, NOMM metadata, the 9 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
+- `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 14-file release output, NOMM metadata, the catalog listing, the 9 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
 
 [TESTING.md](TESTING.md) records the in-game checks for each weapon, their latest results, and how to repeat each by hand.
 
@@ -116,7 +117,7 @@ These scripts support local single-player testing. CI does not run them:
 
 - `scripts/New-KarambitMission.ps1`: builds the custom `SAAM-18 Karambit - Ignus Interception` mission (an Ifrit with 20 Karambits and 4 comparison Scythes, a friendly Medusa with Radome, a friendly patrol boat, and 20 inbound `AShM1` missiles) from a JsonVersion 6 airborne Ifrit template.
 - `scripts/New-KarambitStockMission.ps1`: patches a locally exported copy of the stock `04. Cruise Missile Interception` mission (verified by SHA-256) to arm the Revoker with 20 Karambits (`baanish_karambit_4_internal` and `baanish_karambit_6_external`).
-- `scripts/Install-Karambit.ps1`: installs `.local/karambit-build` into `BepInEx/plugins/baanish-karambit-prototype` alongside the generated mission. Do not install this development folder alongside the combined `baanish-armory` release folder.
+- `scripts/Install-Karambit.ps1`: installs `.local/karambit-build` into `BepInEx/plugins/baanish-karambit` alongside the generated mission. Do not install this development folder alongside the combined `baanish-armory` release folder.
 
 ## Weapon assets and runtime
 
@@ -147,7 +148,7 @@ Lance uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-armory/`
 
 ### SAAM-18 Karambit assets
 
-Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baanish-karambit-prototype/` from stock AAM-29 Scythe (`AAM2`) placeholders and `.local/karambit-art/` outputs from `art/source/karambit/build_karambit.py`:
+Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baanish-karambit/` from stock AAM-29 Scythe (`AAM2`) placeholders and `.local/karambit-art/` outputs from `art/source/karambit/build_karambit.py`:
 
 - `baanish_karambit.prefab`: 1.814801 m custom mesh (2,096 triangles, 2,814 vertices, budget 2,106) with stock `Weapons4` material (submesh 0) and matte blue `baanish_karambit_blue_band.mat` (submesh 1). Sets `Missile` (`mass: 62.97749`, booster `8772.262 N / 2 s / 8.772262 kg`, sustainer `3252.737 N / 6 s / 10.455226 kg`, `finArea: 0.15`, `maxTurnRate: 10`, `gLimit: 15`, `blastYield: 8`, `pierceDamage: 400`) and `ARHSeeker` (`loftAmount: 0`, `jamTolerance: 0.6`, `homeOnJam: false`, `jinkEvasion.amount: 0`, inherited `maxRange: 15000`, `minSignal: 0.5`, `maxTrackingAngle: 60`, `terminalRange: 12000`).
 - Six mounts (`baanish_karambit_{2,4,6}_{internal,external}`) double each stock Scythe lane into front and rear tandem seats. Rack seats take `priority: 0` (front) and `10` (rear), bay seats `20` and `30`, so every rack round fires before the bay opens. External racks deform the stock `launchpylon1` mesh per lane to match the 5-degree nose-down tandem bodies while keeping the stock `pylon_double1` adapter on 4- and 6-round mounts.

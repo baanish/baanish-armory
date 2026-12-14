@@ -15,7 +15,7 @@ $missionName = 'SAAM-18 Karambit - Ignus Interception'
 $missionSource = Join-Path $workspace ".local/karambit-mission/$missionName"
 $bep = Join-Path $GameDir 'BepInEx'
 $pluginsPath = Join-Path $bep 'plugins'
-$destination = Join-Path $pluginsPath 'baanish-karambit-prototype'
+$destination = Join-Path $pluginsPath 'baanish-karambit'
 $metadataPath = Join-Path $destination 'meta.json'
 $missionDestination = Join-Path $MissionRoot $missionName
 $blueprinterEnabled = Join-Path $bep 'plugins/com.nikkorap.blueprinter'
@@ -36,7 +36,7 @@ foreach ($folder in @($destination, $missionDestination)) {
         foreach ($file in Get-ChildItem -LiteralPath $folder -File -Force) { Assert-PlainPath $file.FullName }
     }
 }
-$bundleNames = @('baanish-karambit-prototype_0.1.0.nobp', 'baanish-lrmc2_0.1.0.nobp')
+$bundleNames = @('baanish-karambit_0.4.0.nobp', 'baanish-lrmc_0.4.0.nobp')
 if (Test-Path -LiteralPath $pluginsPath) {
     $destinationPrefix = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($destination)) + [IO.Path]::DirectorySeparatorChar
     foreach ($file in Get-ChildItem -LiteralPath $pluginsPath -File -Recurse -Force) {
@@ -75,7 +75,7 @@ if ($Update) {
         }
     }
     $oldMeta = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
-    $previousBundles = @($previous.files | Where-Object { $_.path -ieq (Join-Path $destination 'baanish-lrmc2_0.1.0.nobp') })
+    $previousBundles = @($previous.files | Where-Object { $_.path -ieq (Join-Path $destination 'baanish-lrmc_0.4.0.nobp') })
     if ($oldMeta.id -cne 'dev.baanish.karambit' -or
         @(Get-ChildItem -LiteralPath $destination -Force).Count -ne (3 + $previousBundles.Count) -or
         @(Get-ChildItem -LiteralPath $missionDestination -Force).Count -ne 2) {

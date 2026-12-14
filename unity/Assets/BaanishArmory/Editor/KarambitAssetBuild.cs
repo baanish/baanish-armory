@@ -11,10 +11,10 @@ namespace BaanishArmory.Editor
 {
     public static class KarambitAssetBuild
     {
-        private const string ModName = "baanish-karambit-prototype";
+        private const string ModName = "baanish-karambit";
         private const string ModFolder = "Assets/Blueprinter/Mods/" + ModName;
         private const string Prefix = ModFolder + "/baanish_karambit";
-        private const string Version = "0.1.0";
+        private const string Version = "0.4.0";
         private const string WeaponName = "SAAM-18 Karambit";
         private const string Description = "Small active-radar interceptor for airborne targets. Prototype nominal envelope: 12 nautical miles. Requires the Karambit guidance plugin.";
         private const float Mass = 62.97749f, Cost = 0.5f, MaxRange = 22224f;
