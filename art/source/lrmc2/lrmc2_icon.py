@@ -2,7 +2,7 @@
 
 Run: python art/source/lrmc2/lrmc2_icon.py [output.png]
 Light line art on black, like the stock icons and the AGK-4 Lance icon: the side outline, nose left, with the chin
-intake and its mouth, the closed nozzle, a canted tail fin, the wing root edge-on under the belly and the flank bay
+intake and its mouth, the nozzle, a canted tail fin, the wing root edge-on under the belly and the flank bay
 doors. The LRMC-4G and LRMC-2B fly the same airframe, so this one drawing serves all three. Same 1774 x 887 canvas as
 the Eyeball-XL icon, so the same import settings apply.
 """
@@ -18,7 +18,7 @@ source = BUILD.read_text(encoding="utf8")
 shape = {"math": math}
 exec(source[source.index("LENGTH = 5.0"):source.index("RING = ")], shape)
 exec(source[source.index("def smoothstep"):source.index("def material")], shape)
-exec(source[source.index("INTAKE_LIP_Y, INTAKE_BACK_Y ="):source.index("# The duct narrows")], shape)
+exec(source[source.index("INTAKE_LIP_Y, INTAKE_BACK_Y ="):source.index("# The duct is the scoop's own inside")], shape)
 S = type("Shape", (), shape)
 
 WIDTH, HEIGHT = 1774, 887
