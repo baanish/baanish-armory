@@ -359,14 +359,13 @@ mesh_object("BayL", *mirrored(liner_v, liner_f), [LINER], smooth=False, recalc=F
 
 
 # ---- Lathed parts ----------------------------------------------------------------------------------------
-def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smooth=True, recalc=True, radius_of=None):
-    """Revolve [(radius, y)] about the Y axis through centre (x, z); a radius of None takes radius_of(angle)."""
+def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smooth=True, recalc=True):
+    """Revolve [(radius, y)] about the Y axis through centre (x, z)."""
     lv, lf, li = [], [], []
     for r, y in profile:
         for k in range(segments):
             a = 2 * math.pi * k / segments
-            rk = radius_of(a) if r is None else r
-            lv.append((centre[0] + rk * math.cos(a), y, centre[1] + rk * math.sin(a)))
+            lv.append((centre[0] + r * math.cos(a), y, centre[1] + r * math.sin(a)))
     for p in range(len(profile) - 1):
         for k in range(segments):
             k1 = (k + 1) % segments
@@ -382,24 +381,19 @@ def lathe(name, profile, mats, segments=64, centre=(0.0, 0.0), mat_of=None, smoo
 
 
 DUCT = material("duct", (0.004, 0.004, 0.005), roughness=0.95)
-# The exhaust follows the stock cruise missiles: a heat-darkened boattail, a bright lip and a black tailpipe. Deep
-# inside, a lobed mixer rings a short plug, so the pipe reads as a jet's exhaust rather than an empty tube.
-MIXER_Y, MIXER_LOBES = 0.3, 8
+# The exhaust follows the stock cruise missiles: a heat-darkened boattail, a bright lip and a black tailpipe, with a
+# tail cone at its centre and nothing modelled behind the black back wall.
 lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004, TAIL_Y), (0.2, 0.0), (0.185, 0.0),
-                 (0.155, MIXER_Y)], [NOZZLE, LIP, DUCT], centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 0, 1, 2)[p],
-      recalc=False)
-lathe("Mixer", [(0.155, MIXER_Y), (None, MIXER_Y - 0.03), (0.06, MIXER_Y + 0.03), (0.045, 0.25), (0.0, 0.2)],
-      [NOZZLE, DUCT], centre=(0, NOZZLE_Z), mat_of=lambda p: (0, 1, 0, 0)[p],
-      radius_of=lambda a: 0.112 + 0.028 * math.cos(MIXER_LOBES * a), recalc=False)
+                 (0.16, 0.3), (0.075, 0.3), (0.0, 0.1)], [NOZZLE, LIP, DUCT, TUBE], centre=(0, NOZZLE_Z),
+      mat_of=lambda p: (0, 0, 1, 2, 2, 3)[p], recalc=False)
 
 
 # ---- Chin intake -----------------------------------------------------------------------------------------
 INTAKE_LIP_Y, INTAKE_BACK_Y = 4.05, 3.05
 INTAKE_HALF_WIDTH, INTAKE_DEPTH, INTAKE_WALL, INTAKE_N = 0.42, 0.30, 0.025, 2.4
-# The duct narrows into the gap between the bays before it climbs, then rises in an S to the engine face, whose floor
-# sits above the mouth's roof: no straight sight line through the mouth reaches it.
-ENGINE_FACE_Y, ENGINE_FACE = 3.30, (BAY_INNER_X - 0.015, 0.15, -0.09)   # station; half-width, half-height, centre z
-DUCT_NARROW_Y, DUCT_CLIMB_Y = 3.72, 3.72
+# The duct runs straight back under the belly skin and stops at a black back wall, so the mouth reads as a dark hole
+# without modelling anything inside the body.
+DUCT_END_Y = 3.45
 INTAKE_RING = 64
 INTAKE_ANGLES = [2 * math.pi * k / INTAKE_RING for k in range(INTAKE_RING)]
 
@@ -418,33 +412,16 @@ def intake_ring(y, inset=0.0):
     return pts
 
 
-def duct_ring(y):
-    mouth = intake_ring(INTAKE_LIP_Y, INTAKE_WALL)
-    fw = smoothstep(INTAKE_LIP_Y - 0.02, DUCT_NARROW_Y, y)
-    fz = smoothstep(DUCT_CLIMB_Y, ENGINE_FACE_Y, y)
-    fa, fb, fz0 = ENGINE_FACE
-    pts = []
-    for (x, _, z), t in zip(mouth, INTAKE_ANGLES):
-        c, s = math.cos(t), math.sin(t)
-        ex = fa * math.copysign(abs(c) ** (2 / INTAKE_N), c)
-        ez = fz0 + fb * math.copysign(abs(s) ** (2 / INTAKE_N), s)
-        pts.append((lerp(x, ex, fw), y, lerp(z, ez, fz)))
-    return pts
-
-
-DUCT_YS = list(np.linspace(INTAKE_LIP_Y - 0.02, ENGINE_FACE_Y, 12))
+DUCT_YS = list(np.linspace(INTAKE_LIP_Y - 0.02, DUCT_END_Y, 4))
 
 
 def intake():
-    """A rounded U under the belly, its duct climbing in an S to a dark engine face with a hub at its centre."""
+    """A rounded U under the belly, its short duct ending at a black wall below the belly skin."""
     steps = 40
     loops = [intake_ring(y) for y in np.linspace(INTAKE_BACK_Y, INTAKE_LIP_Y, steps)]
     loops.append(intake_ring(INTAKE_LIP_Y + 0.012, INTAKE_WALL / 2))
     loops.append(intake_ring(INTAKE_LIP_Y, INTAKE_WALL))
-    loops += [duct_ring(y) for y in DUCT_YS]
-    fa, fb, fz0 = ENGINE_FACE
-    hub = [(0.35 * x, ENGINE_FACE_Y, fz0 + 0.35 * (z - fz0)) for x, _, z in loops[-1]]
-    loops.append(hub)
+    loops += [intake_ring(y, INTAKE_WALL) for y in DUCT_YS]
     iv, iface, imat = [], [], []
     for loop in loops:
         iv += loop
@@ -452,13 +429,10 @@ def intake():
         for k in range(INTAKE_RING):
             k1 = (k + 1) % INTAKE_RING
             iface.append([p * INTAKE_RING + k, (p + 1) * INTAKE_RING + k, (p + 1) * INTAKE_RING + k1, p * INTAKE_RING + k1])
-            imat.append(0 if p < steps - 1 else 2 if p <= steps else 1 if p < steps + 4 else 3)
-    tip = len(iv)
-    iv.append((0.0, ENGINE_FACE_Y + 0.07, fz0))
+            imat.append(0 if p < steps - 1 else 2 if p <= steps else 1)
     base = (len(loops) - 1) * INTAKE_RING
-    for k in range(INTAKE_RING):
-        iface.append([base + k, tip, base + (k + 1) % INTAKE_RING])
-        imat.append(2)
+    iface.append(list(range(base + INTAKE_RING - 1, base - 1, -1)))
+    imat.append(3)
     iface.append(list(range(INTAKE_RING)))
     imat.append(0)
     # Above the bay floors the duct must stay between the bays' inner walls.

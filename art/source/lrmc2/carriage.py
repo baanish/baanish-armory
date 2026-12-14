@@ -139,30 +139,41 @@ def airframe(m, lod):
         if lod == 0:
             bay_detail(m, inside, side)
     duct(body, lod)
+    exhaust(body, angles[:-1])
+    wing_post(body, m, lod)
     return parts
+
+
+def wing_post(body, m, lod):
+    """The pivot post both wings turn on, from the belly down through the stacked wing roots to its retainer."""
+    n = (10, 8, 6)[lod]
+    y0, z0 = m["WING_PIVOT_Y"], m["belly_z"]
+    rings = [[(r*cos(k*2*pi/n), y0 + r*sin(k*2*pi/n), z0 + z) for k in range(n)]
+             for r,z in ((.04, .012), (.04, -.092), (.1, -.092), (.1, -.102), (.07, -.11))]
+    for a,b in zip(rings, rings[1:]):
+        body.strip(a, b, 2)
+    body.face(rings[-1], 2, True)
 
 
 def duct(body, lod):
     source = bpy.data.objects["ChinIntake"].data
     n = (16, 10, 6)[lod]
-    path = [(0, 13, 25, 39, 40, 41, 45, 48, 51, 53), (0, 22, 39, 41, 46, 50, 53), (0, 39, 41, 47, 53)][lod]
+    path = [(0, 13, 25, 39, 40, 41, 43, 45), (0, 22, 39, 41, 45), (0, 39, 41, 45)][lod]
     rings = [[source.vertices[i*64 + round(j*64/n)].co.copy() for j in range(n)] for i in path]
     body.face(rings[0], 0)
     for a,b,i in zip(rings,rings[1:],path):
         body.strip(a,b,0 if i < 39 else 3 if i < 41 else 1)
-    centre = sum(rings[-1], Vector()) / n
-    hub = [centre + (p - centre) * .35 for p in rings[-1]]
-    body.strip(rings[-1], hub, 1)
-    tip = centre + Vector((0, .07, 0))
+    body.face(rings[-1], 1, True)
+
+
+def exhaust(body, angles):
+    """A tail cone in a black tailpipe; its outer ring shares the body's nozzle vertices so no crack opens."""
+    rings = [[(r*cos(t), y, .1+r*sin(t)) for t in angles]
+             for r,y in ((.075, .3), (.16, .3), (.185, 0), (.2, 0), (.21, .06))]
+    n = len(angles)
     for j in range(n):
-        body.face([hub[j], tip, hub[(j+1) % n]], 3)
-    lobe = (.028, .028, 0)[lod]
-    nozzle = [[(r(j)*cos(j*2*pi/n), y, .1+r(j)*sin(j*2*pi/n)) for j in range(n)]
-              for r,y in ((lambda j: .045, .25), (lambda j: .06, .33), (lambda j: .112 + lobe*(-1)**j, .27),
-                          (lambda j: .155, .3), (lambda j: .185, 0), (lambda j: .2, 0), (lambda j: .21, .06))]
-    for j in range(n):
-        body.face([(0, .2, .1), nozzle[0][j], nozzle[0][(j+1) % n]], 5)
-    for a,b,tile in zip(nozzle, nozzle[1:], (5, 2, 2, 1, 4, 5)):
+        body.face([(0, .1, .1), rings[0][j], rings[0][(j+1) % n]], 2)
+    for a,b,tile in zip(rings, rings[1:], (1, 1, 4, 5)):
         body.strip(a, b, tile)
 
 
