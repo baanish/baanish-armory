@@ -23,6 +23,7 @@ namespace BaanishArmory.Editor
             ("FastBomber1", "AB-4", 0, "AShM1_internalx4_stack"),
             ("FastBomber1", "AB-4", 1, "AShM1_internalx4_stack"),
             ("FastBomber1", "AB-4", 3, "AShM1x2"),
+            ("FastBomber1", "AB-4", 3, "AShM1_single"),
             ("Darkreach", "Darkreach", 1, "AShM1_internalx2"),
             ("Darkreach", "Darkreach", 1, "AShM1_internalx4_stack"),
             ("Darkreach", "Darkreach", 2, "AShM1_internalx2"),
@@ -155,6 +156,8 @@ namespace BaanishArmory.Editor
                             var lowest = own.Min(r => r.bounds.min.y);
                             line += $"; lowest point {lowest - ground:F3} m above the wheel bottoms (stock rounds {stockLowest - ground:F3} m)";
                         }
+                        if (mountName == "AShM1_single" && own.Length > 0)
+                            line += "; " + Drop(visible, own, placement, placements);
                         yield return "  " + placement.where + ": " + line;
                     }
                 }
@@ -263,6 +266,39 @@ namespace BaanishArmory.Editor
             foreach (var triangle in Triangles(renderer, renderer.name))
                 tree.Check(obstacles, triangle, result);
             return result.ToString();
+        }
+
+        private const float MaxDrop = 0.8f, DropStep = 0.01f;
+
+        // How far the carrier must drop along its own down axis below a single pylon before none of its triangles cross the
+        // airframe's. The mount's own rack and the other carriers are left out: an adapter replaces the first, and the second
+        // move with it.
+        private static string Drop(Renderer[] visible, Renderer[] own, Placement placement, List<Placement> all)
+        {
+            var root = placement.interloper.transform;
+            var down = -root.up;
+            var mine = own.SelectMany(r => Triangles(r, r.name)).ToList();
+            var box = own[0].bounds;
+            foreach (var renderer in own)
+                box.Encapsulate(renderer.bounds);
+            box.Expand(2 * (Reach + MaxDrop));
+            var obstacles = visible.Where(r => !r.transform.IsChildOf(root.parent) && !all.Any(p => r.transform.IsChildOf(p.interloper.transform))
+                    && r.bounds.Intersects(box))
+                .SelectMany(r => Triangles(r, r.name)).Where(t => t.box.Intersects(box)).ToList();
+            if (obstacles.Count == 0)
+                return "no airframe within reach";
+            var tree = new Node(obstacles, 0, obstacles.Count);
+            Result result = null;
+            for (var drop = 0f; drop <= MaxDrop + DropStep / 2; drop += DropStep)
+            {
+                result = new Result();
+                var offset = down * drop;
+                foreach (var t in mine)
+                    tree.Check(obstacles, new Triangle(t.a + offset, t.b + offset, t.c + offset, t.owner), result);
+                if (result.crossings.Count == 0)
+                    return drop == 0 ? "no airframe crossings" : $"clears the airframe at a {drop:F2} m drop (sampled clearance {Mathf.Sqrt(result.nearest):F3} m, {result.pair})";
+            }
+            return $"still crosses the airframe at a {MaxDrop:F2} m drop: " + string.Join(", ", result.crossings);
         }
 
         private sealed class Result

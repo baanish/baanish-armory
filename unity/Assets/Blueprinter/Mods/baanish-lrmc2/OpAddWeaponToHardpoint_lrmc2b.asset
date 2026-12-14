@@ -14,5 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponJsonKey: baanish_lrmc2b_single
   aircraft:
+  - aircraftJsonKey: Fighter1
+    hardpointIndices: 02000000
+  - aircraftJsonKey: SmallFighter1
+    hardpointIndices: 03000000
   - aircraftJsonKey: Multirole1
     hardpointIndices: 04000000
+  - aircraftJsonKey: EW1
+    hardpointIndices: 03000000
+  - aircraftJsonKey: FastBomber1
+    hardpointIndices: 03000000

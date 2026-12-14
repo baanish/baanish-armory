@@ -72,7 +72,11 @@ namespace BaanishArmory.Editor
         {
             ("AShM1_single", "_single", new[]
             {
+                ("Fighter1", new[] { 2 }),          // FS-12 Revoker: Wing Pylons
+                ("SmallFighter1", new[] { 3 }),     // FS-20 Vortex: Inner wing pylons
                 ("Multirole1", new[] { 4 }),        // KR-67 Ifrit: Inner Wing Pylons
+                ("EW1", new[] { 3 }),               // EW-25 Medusa: Inner Wing Pylons
+                ("FastBomber1", new[] { 3 }),       // Alkyon AB-4: Wing Pylons
             }),
         };
 
