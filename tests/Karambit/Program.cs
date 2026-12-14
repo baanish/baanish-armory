@@ -173,6 +173,8 @@ Equal(0.0996f, Lrmc2Policy.JamAfterDecay(0.1f, 0f, 0.02f), "linked carrier decay
 Equal(0f, Lrmc2Policy.JamAfterDecay(0.001f, 1f, 1f), "jam decay stops at zero");
 Equal(true, Lrmc2Policy.InZone(30000f, 15f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile 15 degrees off the nose is inside the retarget cone");
 Equal(false, Lrmc2Policy.InZone(30000f, 15.1f, 40000f, Lrmc2Policy.RetargetConeDegrees), "hostile past 15 degrees is outside the retarget cone");
+Equal("B", Lrmc2Policy.NearestInCone(new[] { ("A", 9000f, 20f), ("B", 12000f, 10f), ("C", 15000f, 2f) }, 40000f, Lrmc2Policy.RetargetConeDegrees), "retarget takes the nearest hostile inside the cone, past a nearer one outside it");
+Equal(null, Lrmc2Policy.NearestInCone(new[] { ("A", 9000f, 16f), ("B", 41000f, 0f) }, 40000f, Lrmc2Policy.RetargetConeDegrees), "retarget finds nothing when every hostile is outside the cone or range");
 string Assigned(string designated, int rounds, params (string, float)[] others) => string.Join(",", Lrmc2Policy.AssignTargets(designated, others, rounds));
 Equal("T,A", Assigned("T", 2, ("B", 2000f), ("A", 500f)), "the LRMC-2's second Scythe goes to the hostile nearest the carrier");
 Equal("T,T", Assigned("T", 2), "with no other hostile both Scythes go to the carrier's target");

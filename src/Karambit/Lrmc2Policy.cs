@@ -35,8 +35,19 @@ internal static class Lrmc2Policy
         return total;
     }
 
-    // With the datalink retarget option on, an untargeted carrier takes a known hostile inside this cone off its nose.
+    // A carrier whose target is destroyed takes a known hostile inside this cone around the bearing to the wreck.
     public const float RetargetConeDegrees = 15f;
+
+    // The nearest candidate inside range and the cone, by its angle off the cone's axis; null when none is.
+    public static T? NearestInCone<T>(IEnumerable<(T unit, float distance, float offAxisDegrees)> candidates, float range, float coneDegrees) where T : class
+    {
+        T? nearest = null;
+        float best = float.MaxValue;
+        foreach ((T unit, float distance, float offAxisDegrees) in candidates)
+            if (InZone(distance, offAxisDegrees, range, coneDegrees) && distance < best)
+                (nearest, best) = (unit, distance);
+        return nearest;
+    }
 
     // The carrier cruises at 300 m/s for 600 s, so its reach is set by the shooter's track rather than its fuel: an AI shooter
     // takes any target inside 100 km, past where its side usually tracks a fighter. A player can still fire from any range.
