@@ -391,9 +391,11 @@ lathe("Nozzle", [(NOZZLE_RADIUS + 0.004, TAIL_Y + 0.05), (NOZZLE_RADIUS + 0.004,
 # ---- Chin intake -----------------------------------------------------------------------------------------
 INTAKE_LIP_Y, INTAKE_BACK_Y = 4.05, 3.05
 INTAKE_HALF_WIDTH, INTAKE_DEPTH, INTAKE_WALL, INTAKE_N = 0.42, 0.30, 0.025, 2.4
-# The duct runs straight back under the belly skin and stops at a black back wall, so the mouth reads as a dark hole
-# without modelling anything inside the body.
-DUCT_END_Y = 3.45
+# Behind the mouth the duct narrows into the keel between the bays, rises through the floor in an S and runs aft at
+# mid-body height to a black end wall. The wall sits far above the mouth's roof, so no sight line through the mouth
+# reaches it.
+DUCT_RUN = (BAY_INNER_X - 0.015, 0.1, 0.03)   # half-width, half-height, centre z of the level run
+DUCT_NARROW_Y, DUCT_RISE, DUCT_END_Y = 3.8, (3.8, 3.3), 2.75
 INTAKE_RING = 64
 INTAKE_ANGLES = [2 * math.pi * k / INTAKE_RING for k in range(INTAKE_RING)]
 
@@ -412,16 +414,30 @@ def intake_ring(y, inset=0.0):
     return pts
 
 
-DUCT_YS = list(np.linspace(INTAKE_LIP_Y - 0.02, DUCT_END_Y, 4))
+def duct_ring(y):
+    mouth = intake_ring(INTAKE_LIP_Y, INTAKE_WALL)
+    fw = smoothstep(INTAKE_LIP_Y - 0.02, DUCT_NARROW_Y, y)
+    fz = smoothstep(*DUCT_RISE, y)
+    fa, fb, fz0 = DUCT_RUN
+    pts = []
+    for (x, _, z), t in zip(mouth, INTAKE_ANGLES):
+        c, s = math.cos(t), math.sin(t)
+        ex = fa * math.copysign(abs(c) ** (2 / INTAKE_N), c)
+        ez = fz0 + fb * math.copysign(abs(s) ** (2 / INTAKE_N), s)
+        pts.append((lerp(x, ex, fw), y, lerp(z, ez, fz)))
+    return pts
+
+
+DUCT_YS = list(np.linspace(INTAKE_LIP_Y - 0.02, DUCT_RISE[1], 7)) + [DUCT_END_Y]
 
 
 def intake():
-    """A rounded U under the belly, its short duct ending at a black wall below the belly skin."""
+    """A rounded U under the belly, its duct rising in an S to a level run that ends at a hidden black wall."""
     steps = 40
     loops = [intake_ring(y) for y in np.linspace(INTAKE_BACK_Y, INTAKE_LIP_Y, steps)]
     loops.append(intake_ring(INTAKE_LIP_Y + 0.012, INTAKE_WALL / 2))
     loops.append(intake_ring(INTAKE_LIP_Y, INTAKE_WALL))
-    loops += [intake_ring(y, INTAKE_WALL) for y in DUCT_YS]
+    loops += [duct_ring(y) for y in DUCT_YS]
     iv, iface, imat = [], [], []
     for loop in loops:
         iv += loop
