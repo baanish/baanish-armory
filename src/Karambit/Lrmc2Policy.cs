@@ -49,9 +49,10 @@ internal static class Lrmc2Policy
     public const float StraightAimDistance = 20000f;
 
     // The carrier's kinematics only reach past its shooter's radar, so a target its side's datalink tracks counts as a lock: the
-    // shooter's own radar first, then the side's track, and only with neither does it dead-reckon the last known motion.
-    public static Lrmc2GuidanceSource GuidanceSource(bool radarTrack, bool datalinkTrack) =>
-        radarTrack ? Lrmc2GuidanceSource.Radar : datalinkTrack ? Lrmc2GuidanceSource.Datalink : Lrmc2GuidanceSource.DeadReckoning;
+    // shooter's own radar first, then the side's track, and only with neither does it dead-reckon the last known motion. While
+    // jammed it has the radar alone, which keeps its lock only where it burns through, as stock SARH does.
+    public static Lrmc2GuidanceSource GuidanceSource(bool radarTrack, bool datalinkTrack, bool jammed) =>
+        radarTrack ? Lrmc2GuidanceSource.Radar : datalinkTrack && !jammed ? Lrmc2GuidanceSource.Datalink : Lrmc2GuidanceSource.DeadReckoning;
 
     public static bool WarningAllowed(float distance) => distance <= WarningRange;
 
@@ -60,8 +61,8 @@ internal static class Lrmc2Policy
     public static bool WithinRadarHorizon(float sourceAltitude, float targetAltitude, float distance) =>
         (float)Math.Sqrt(12742000f * sourceAltitude) + (float)Math.Sqrt(12742000f * targetAltitude) > distance;
 
-    // The stock SARH jam decay per tick, which runs on whatever source the carrier guides on so a jam it shrugs off on the
-    // datalink no longer blinds the radar once it is back in view.
+    // The stock SARH jam decay per tick, which also runs while the carrier guides on the datalink, as stock runs it on every
+    // locked tick.
     public static float JamAfterDecay(float jam, float tolerance, float deltaTime)
     {
         float decayed = jam - Math.Max(jam, 0.2f) * Math.Max(tolerance, 0.1f) * deltaTime;
