@@ -84,7 +84,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     {
         private static void Postfix(Missile __result)
         {
-            if (__result != null && __result.definition?.jsonKey == Lrmc2Policy.MissileKey)
+            if (__result != null && Lrmc2Policy.IsCarrier(__result.definition?.jsonKey))
                 Lrmc2Animation.Unfold(__result.transform);
         }
 

@@ -13,14 +13,15 @@ namespace Baanish.Karambit;
 // keeps) the LRMC-2 opens when any hostile aircraft its side knows of enters the Scythes' no-escape zone. Its Scythes go
 // to the carrier's target, else the nearest hostile in that zone, else the nearest hostile aircraft its side tracks, and
 // fly owned by the launching aircraft so they credit it. The rounds spread over the carrier's target and the hostiles nearest
-// it inside the Scythe's own reach at release (Lrmc2Policy.AssignTargets), so a pair of Scythes takes two aircraft.
+// it inside the Scythe's own reach at release (Lrmc2Policy.AssignTargets), so a pair of Scythes takes two aircraft. The
+// LRMC-2B releases a Scythe and an MMR-S3 the same way; its MMR-S3 goes to the hostile its IR seeker can lock (InfraredTarget).
 [HarmonyPatch(typeof(SubmunitionDispenser), nameof(SubmunitionDispenser.AssignSubmunitionTargets))]
 internal static class Lrmc2Dispenser
 {
     private static bool Prefix(ref UniTask __result, SubmunitionDispenser __instance, Missile ___missile, GameObject[] ___submunitions,
         WeaponInfo ___submunitionType, float ___ejectSpeed, float ___dispenseDistance)
     {
-        if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+        if (___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
             return true;
         __result = Dispense(__instance, ___missile, ___submunitions, ___submunitionType, ___ejectSpeed, ___dispenseDistance);
         return false;
@@ -35,7 +36,7 @@ internal static class Lrmc2Dispenser
         // at range and acquire after the crest, as an AGM-48 launched from an aircraft does.
         private static void Postfix(Missile ___missile, bool ___dispensed, byte ___dmgID, float ___detectionRange)
         {
-            if (___dispensed || ___missile.NetworkHQ == null || ___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+            if (___dispensed || ___missile.NetworkHQ == null || ___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
                 return;
             bool tracked = ___missile.targetID.TryGetUnit(out Unit target) && !target.disabled && ___missile.NetworkHQ.IsTargetPositionAccurate(target, ___detectionRange);
             Vector3 toTarget = tracked ? target.GlobalPosition() - ___missile.GlobalPosition() : Vector3.zero;
@@ -53,7 +54,7 @@ internal static class Lrmc2Dispenser
         {
             if (weaponInfo == null || weaponInfo.weaponIcon == null || weaponInfo.cargo || weaponInfo.troops || weaponInfo.weaponPrefab == null ||
                 !weaponInfo.weaponPrefab.TryGetComponent(out Missile carrier) || carrier.definition == null ||
-                carrier.definition.jsonKey != Lrmc2Policy.MissileKey || !weaponInfo.weaponPrefab.TryGetComponent(out SubmunitionDispenser dispenser))
+                !Lrmc2Policy.IsCarrier(carrier.definition.jsonKey) || !weaponInfo.weaponPrefab.TryGetComponent(out SubmunitionDispenser dispenser))
                 return;
             Traverse seats = Traverse.Create(dispenser);
             WeaponInfo type = seats.Field<WeaponInfo>("submunitionType").Value;
@@ -98,7 +99,8 @@ internal static class Lrmc2Dispenser
             {
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
                 Vector3 velocity = carrier.rb.velocity + side * ejectSpeed;
-                Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, targets[i], owner);
+                Unit roundTarget = prefabs[i].GetComponent<IRSeeker>() != null ? InfraredTarget(carrier, stowed[i].position, targets[i]) : targets[i];
+                Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, roundTarget, owner);
                 // A stock missile keeps crediting its launcher after the pilot ejects or the launcher is lost; so do the rounds.
                 if (!carrier.ownerID.NotValid)
                     round.NetworkownerID = carrier.ownerID;
@@ -106,7 +108,7 @@ internal static class Lrmc2Dispenser
                 // the owner has flown that step: lead the offset by the step so the speed gap to the owner does not shift it.
                 round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.velocity : Vector3.zero)) * Time.fixedDeltaTime;
                 Lrmc2Seeker.Log?.LogInfo($"{carrier.definition.unitName} release id={carrier.persistentID} round={i + 1}/{seats.Length} weapon={seats[i].name} " +
-                    $"target={targets[i].persistentID} type={targets[i].unitName} name={targets[i].UniqueName} range_m={Vector3.Distance(carrier.transform.position, targets[i].transform.position):F0}");
+                    $"target={roundTarget.persistentID} type={roundTarget.unitName} name={roundTarget.UniqueName} range_m={Vector3.Distance(carrier.transform.position, roundTarget.transform.position):F0}");
             }
             seats[i].SetActive(false);
         }
@@ -164,6 +166,28 @@ internal static class Lrmc2Dispenser
     private static WeaponInfo SeatWeapon(GameObject seat, WeaponInfo fallback) =>
         Encyclopedia.WeaponLookup != null && Encyclopedia.WeaponLookup.TryGetValue(seat.name, out WeaponMount mount) && mount.info != null &&
         mount.info.weaponPrefab != null ? mount.info : fallback;
+
+    // Hostile aircraft in the release zone count as candidates for an IR round, each marked by whether the seeker it
+    // spawns with at this seat could lock it.
+    private static Unit InfraredTarget(Missile carrier, Vector3 seat, Unit target)
+    {
+        List<Unit> units = new();
+        BattlefieldGrid.GetUnitsInRangeNonAlloc(carrier.GlobalPosition(), Lrmc2Policy.ReleaseRange, units);
+        List<(Unit, float, bool)> others = new();
+        foreach (Unit candidate in units)
+        {
+            if (candidate is not Aircraft || candidate == target || candidate.disabled || candidate.NetworkHQ == null || candidate.NetworkHQ == carrier.NetworkHQ)
+                continue;
+            Vector3 toward = candidate.GlobalPosition() - carrier.GlobalPosition();
+            if (Lrmc2Policy.InZone(toward.magnitude, Vector3.Angle(carrier.transform.forward, toward), Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees))
+                others.Add((candidate, toward.magnitude, InfraredLockable(carrier, seat, candidate)));
+        }
+        return Lrmc2Policy.InfraredTarget(target, InfraredLockable(carrier, seat, target), others);
+    }
+
+    private static bool InfraredLockable(Missile carrier, Vector3 seat, Unit unit) =>
+        carrier.NetworkHQ!.TryGetKnownPosition(unit, out GlobalPosition known) &&
+        Lrmc2Policy.InfraredLockable(unit.HasIRSignature(), FastMath.Distance(unit.GlobalPosition(), known), unit.LineOfSight(seat, 1000f));
 
     // The zone is measured to where a known hostile really is: its side's known position stays where it was last spotted,
     // so against a dead-reckoning carrier closing on a fighter that stale point falls outside the zone before the fighter does.

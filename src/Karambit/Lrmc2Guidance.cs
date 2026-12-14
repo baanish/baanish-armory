@@ -21,7 +21,7 @@ internal static class Lrmc2WarningDelay
         for (int i = ___unknownMissiles.Count - 1; i >= 0; i--)
         {
             Missile missile = ___unknownMissiles[i];
-            if (missile == null || missile.disabled || missile.definition == null || missile.definition.jsonKey != Lrmc2Policy.MissileKey ||
+            if (missile == null || missile.disabled || missile.definition == null || !Lrmc2Policy.IsCarrier(missile.definition.jsonKey) ||
                 Lrmc2Policy.WarningAllowed(Vector3.Distance(missile.transform.position, __instance.transform.position)))
                 continue;
             (__state ??= new List<Missile>()).Add(missile);
@@ -94,7 +94,7 @@ internal static class Lrmc2Seeker
         Radar? ___radarSource, Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, bool ___guidance, ref GlobalPosition ___knownPos,
         ref Vector3 ___knownVel, ref Vector3 ___knownAccel)
     {
-        if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+        if (___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
             return true;
         if (___targetUnit == null || ___targetUnit.disabled)
         {
@@ -181,7 +181,7 @@ internal static class Lrmc2Seeker
     // attack to hold itself up, sinks over a long chase and goes far too fast once untargeted. Full fin area restores lift.
     private static void Postfix(Missile ___missile, Unit? ___targetUnit)
     {
-        if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+        if (___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
             return;
         CurrentFinArea(___missile) = FinArea(___missile);
         FlyCruiseLeg(___missile);
@@ -250,7 +250,7 @@ internal static class Lrmc2RadarPing
 
     private static bool Prefix(Aircraft __instance, Unit emitter)
     {
-        if (emitter is not Missile missile || missile.definition == null || missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+        if (emitter is not Missile missile || missile.definition == null || !Lrmc2Policy.IsCarrier(missile.definition.jsonKey))
             return true;
         OnRadarWarning(__instance)?.Invoke(new Aircraft.OnRadarWarning
         {
@@ -277,7 +277,7 @@ internal static class Lrmc2RateLimit
 
     private static void Prefix(Missile __instance)
     {
-        if (__instance.definition == null || __instance.definition.jsonKey != Lrmc2Policy.MissileKey)
+        if (__instance.definition == null || !Lrmc2Policy.IsCarrier(__instance.definition.jsonKey))
             return;
         float limit = Lrmc2Policy.BodyRateLimit(MaxTurnRate(__instance), GLimit(__instance), __instance.speed);
         ref Vector3 rate = ref LocalAngularVel(__instance);
