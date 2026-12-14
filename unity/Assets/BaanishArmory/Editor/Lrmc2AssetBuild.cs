@@ -67,8 +67,10 @@ namespace BaanishArmory.Editor
             },
         };
 
-        // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it.
-        internal static readonly (string stock, string suffix, (string aircraft, int[] sets)[] hardpoints)[] Mounts =
+        // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it. A bay
+        // mount carries one folded carrier per hardpoint, hung up and forward of the top of the stock stack's rounds by the
+        // shift Lrmc2FitCheck's bay search finds clear: the bays are too shallow for a second layer and too narrow for a second column.
+        internal static readonly (string stock, string suffix, (string aircraft, int[] sets)[] hardpoints, (float up, float forward)? bay)[] Mounts =
         {
             ("AShM1_single", "_single", new[]
             {
@@ -77,7 +79,21 @@ namespace BaanishArmory.Editor
                 ("Multirole1", new[] { 4 }),        // KR-67 Ifrit: Inner Wing Pylons
                 ("EW1", new[] { 3 }),               // EW-25 Medusa: Inner Wing Pylons
                 ("FastBomber1", new[] { 3 }),       // Alkyon AB-4: Wing Pylons
-            }),
+            }, null),
+            ("AShM1_internalx4_stack", "_bay", new[]
+            {
+                ("FastBomber1", new[] { 0 }),       // Alkyon AB-4: Forward Weapon Bay
+                ("Darkreach", new[] { 2 }),         // SFB-81 Darkreach: Inner Weapon Bays (Front)
+            }, (-0.2f, -0.5f)),
+            ("AShM1_internalx4_stack", "_bayaft", new[]
+            {
+                ("FastBomber1", new[] { 1 }),       // Alkyon AB-4: Rear Weapon Bay
+                ("Darkreach", new[] { 1 }),         // SFB-81 Darkreach: Inner Weapon Bays (Rear)
+            }, (-0.2f, 0.5f)),
+            ("AShM1_internalx4_stack", "_bayouter", new[]
+            {
+                ("Darkreach", new[] { 3 }),         // SFB-81 Darkreach: Outer weapon bays
+            }, (-0.5f, 0f)),
         };
 
         private static string Stock(string relative) => BlueprinterSettings.GameAssetRootFolder + "/" + relative;
@@ -186,6 +202,11 @@ namespace BaanishArmory.Editor
             foreach (var mount in Mounts)
                 EditAsset(prefix + mount.suffix + ".asset", remap, so =>
                 {
+                    if (mount.bay != null)
+                    {
+                        so.FindProperty("prefab").objectReferenceValue = Load<GameObject>(prefix + mount.suffix + ".prefab");
+                        Set(so, "ammo", 1);
+                    }
                     var ammo = so.FindProperty("ammo").intValue;
                     var emptyMass = mount.suffix == "_single" ? MountMass : 0f;
                     Set(so, "jsonKey", variant.Key + mount.suffix);
@@ -227,6 +248,22 @@ namespace BaanishArmory.Editor
                 EditPrefab(prefix + mount.suffix + ".prefab", remap, root =>
                 {
                     root.name = Path.GetFileNameWithoutExtension(prefix + mount.suffix);
+                    if (mount.bay is (float up, float forward))
+                    {
+                        var seats = root.transform.Cast<Transform>().Where(t => t.name.StartsWith("ASHM1", StringComparison.Ordinal)).ToList();
+                        var (top, rotation) = Lrmc2FitCheck.StackTop(root.transform, seats);
+                        foreach (var extra in seats.Skip(1))
+                            Object.DestroyImmediate(extra.gameObject);
+                        var bayModel = ReplaceVisuals(seats[0], skin);
+                        var folded = Lrmc2FitCheck.FoldedEnvelope(bayModel.gameObject);
+                        var bodyZ = bayModel.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds.center.z;
+                        // The model sits where it sits in flight, so the carrier does not jump when the bay lets it go.
+                        bayModel.localPosition = Vector3.back * bodyZ;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(bayModel);
+                        var centre = top + new Vector3(0, up - folded.size.y * 0.5f, forward);
+                        seats[0].localPosition = rotation * (centre - folded.center + Vector3.forward * bodyZ);
+                        return;
+                    }
                     var seat = root.transform.Find("ASHM1");
                     var round = seat.GetComponent<MeshFilter>().sharedMesh.bounds;
                     var model = ReplaceVisuals(seat, skin);

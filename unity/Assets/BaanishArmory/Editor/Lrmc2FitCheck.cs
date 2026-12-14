@@ -39,6 +39,20 @@ namespace BaanishArmory.Editor
             ("SmallFighter1", "FS-20 Vortex", 3, "AShM1_single"),
         };
 
+        // Bays that could take a stacked rack of carriers. The grid hangs from the top of the stock AShM-300 x4 stack's highest
+        // round, centred on its rounds: the frame Lrmc2AssetBuild authors the bay mounts in.
+        private static readonly (string aircraft, string label, int set, string mount)[] BayCases =
+        {
+            ("FastBomber1", "AB-4", 0, "AShM1_internalx4_stack"),
+            ("FastBomber1", "AB-4", 1, "AShM1_internalx4_stack"),
+            ("FastBomber1", "AB-4", 2, "AShM1_internalx4_stack"),
+            ("Darkreach", "Darkreach", 0, "AShM1_internalx4_stack"),
+            ("Darkreach", "Darkreach", 1, "AShM1_internalx4_stack"),
+            ("Darkreach", "Darkreach", 2, "AShM1_internalx4_stack"),
+            ("Darkreach", "Darkreach", 3, "AShM1_internalx4_stack"),
+        };
+        private const float GridGap = 0.08f;
+
         private sealed class Placement
         {
             public GameObject interloper;
@@ -82,6 +96,9 @@ namespace BaanishArmory.Editor
                 Write("Single pylons use a reference rack, not a claim that the stock loadout offers it.");
                 foreach (var c in selected)
                     foreach (var line in Check(scene, c.aircraft, c.label, c.set, c.mount, prefab, body))
+                        Write(line);
+                foreach (var c in BayCases.Where(b => selected.Any(s => s.aircraft == b.aircraft)))
+                    foreach (var line in BayGrid(scene, c.aircraft, c.label, c.set, c.mount, prefab, folded))
                         Write(line);
                 Write("Complete");
             }
@@ -167,6 +184,96 @@ namespace BaanishArmory.Editor
                 }
             }
         }
+
+        // For each grid of folded carriers at GridGap spacing, the shift that crosses the fewest airframe triangles.
+        private static IEnumerable<string> BayGrid(Scene scene, string aircraftName, string label, int setIndex, string mountName, GameObject prefab, Bounds folded)
+        {
+            var aircraft = (GameObject)PrefabUtility.InstantiatePrefab(Load(Stock("GameObject/" + aircraftName + "_PLACEHOLDER.prefab")), scene);
+            try
+            {
+                var set = HardpointSets(aircraft).GetArrayElementAtIndex(setIndex);
+                var hardpoints = set.FindPropertyRelative("hardpoints");
+                yield return $"{label} set {setIndex} {set.FindPropertyRelative("name").stringValue}, carrier grid under {mountName} ({hardpoints.arraySize} hardpoints):";
+                var mounts = new List<(Transform mount, Vector3 top, Quaternion rotation)>();
+                for (var h = 0; h < hardpoints.arraySize; h++)
+                {
+                    var hardpoint = (Transform)hardpoints.GetArrayElementAtIndex(h).FindPropertyRelative("transform").objectReferenceValue;
+                    var mount = Object.Instantiate(Load(Stock("GameObject/" + mountName + "_PLACEHOLDER.prefab")), hardpoint).transform;
+                    var seats = mount.Cast<Transform>().Where(t => t.GetComponent("MountedMissile") != null).ToList();
+                    if (seats.Count == 0)
+                        throw new InvalidDataException(mountName + " has no rounds");
+                    var (top, rotation) = StackTop(mount, seats);
+                    foreach (var seat in seats)
+                        Object.DestroyImmediate(seat.gameObject);
+                    mounts.Add((mount, top, rotation));
+                }
+                var airframe = Visible(aircraft).Where(r => !mounts.Any(m => r.transform.IsChildOf(m.mount))).ToArray();
+                var wheels = airframe.Where(r => r.name.IndexOf("wheel", StringComparison.OrdinalIgnoreCase) >= 0
+                    || r.name.IndexOf("tire", StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                var ground = wheels.Count > 0 ? wheels.Min(r => r.bounds.min.y) : float.NaN;
+                var reach = new Bounds(mounts[0].mount.position, Vector3.zero);
+                foreach (var m in mounts)
+                    reach.Encapsulate(m.mount.position);
+                reach.Expand(new Vector3(8, 4, 10));
+                var obstacles = airframe.Where(r => r.bounds.Intersects(reach)).SelectMany(r => Triangles(r, r.name)).Where(t => t.box.Intersects(reach)).ToList();
+                var tree = new Node(obstacles, 0, obstacles.Count);
+                var probe = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                var mine = Visible(probe).SelectMany(r => Triangles(r, r.name)).ToList();
+                Object.DestroyImmediate(probe);
+                var pitch = folded.size + Vector3.one * GridGap;
+                foreach (var (columns, layers, tandem) in new[] { (1, 1, 1), (2, 1, 1), (1, 2, 1), (1, 1, 2), (2, 2, 1) })
+                {
+                    (int crossed, float dy, float dz, SortedSet<string> parts, float lowest) best = (int.MaxValue, 0, 0, null, 0);
+                    var table = new SortedDictionary<float, SortedDictionary<float, int>>();
+                    for (var dy = -0.6f; dy <= 0.31f; dy += 0.1f)
+                    for (var dz = -1.5f; dz <= 1.51f; dz += 0.25f)
+                    {
+                        var result = new Result();
+                        var lowest = float.MaxValue;
+                        foreach (var (mount, top, rotation) in mounts)
+                            for (var layer = 0; layer < layers; layer++)
+                            for (var row = 0; row < tandem; row++)
+                            for (var column = 0; column < columns; column++)
+                            {
+                                var centre = top + new Vector3((column - (columns - 1) * 0.5f) * pitch.x,
+                                    dy - folded.size.y * 0.5f - layer * pitch.y, dz + (row - (tandem - 1) * 0.5f) * pitch.z);
+                                var pose = mount.localToWorldMatrix * Matrix4x4.TRS(rotation * (centre - folded.center), rotation, Vector3.one);
+                                foreach (var t in mine)
+                                {
+                                    var placed = new Triangle(pose.MultiplyPoint3x4(t.a), pose.MultiplyPoint3x4(t.b), pose.MultiplyPoint3x4(t.c), t.owner);
+                                    lowest = Mathf.Min(lowest, placed.box.min.y);
+                                    tree.Check(obstacles, placed, result);
+                                }
+                            }
+                        if (!table.ContainsKey(dy)) table[dy] = new SortedDictionary<float, int>();
+                        table[dy][dz] = result.crossed;
+                        if (result.crossed < best.crossed || result.crossed == best.crossed && Mathf.Abs(dy) + Mathf.Abs(dz) < Mathf.Abs(best.dy) + Mathf.Abs(best.dz))
+                            best = (result.crossed, dy, dz, new SortedSet<string>(result.crossings.Select(c => c.Substring(c.IndexOf(" / ", StringComparison.Ordinal) + 3))), lowest);
+                    }
+                    yield return $"  {columns}x{layers}x{tandem} = {mounts.Count * columns * layers * tandem}: best at {best.dy:+0.00;-0.00;0.00} m up, {best.dz:+0.00;-0.00;0.00} m forward: " +
+                        (best.crossed == 0 ? "no airframe crossings" : $"{best.crossed} carrier triangles cross " + string.Join(", ", best.parts)) +
+                        (float.IsNaN(ground) ? "" : $"; lowest point {best.lowest - ground:F3} m above the wheel bottoms");
+                    if (columns * layers * tandem == 1)
+                        foreach (var row in table.Where(r => r.Key > -0.35f))
+                            yield return $"    {row.Key:+0.00;-0.00;0.00} m up, crossings by forward shift: " + string.Join(" ", row.Value.Select(c => $"{c.Key:+0.00;-0.00;0.00}:{c.Value}"));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(aircraft);
+            }
+        }
+
+        // The top centre of a stock rack's rounds, in its rounds' own frame: a bay carrier hangs from here.
+        internal static (Vector3 top, Quaternion rotation) StackTop(Transform mount, IList<Transform> seats)
+        {
+            var rotation = seats[0].localRotation;
+            var points = seats.SelectMany(s => s.GetComponentsInChildren<MeshFilter>().SelectMany(f => f.sharedMesh.vertices
+                .Select(v => Quaternion.Inverse(rotation) * mount.InverseTransformPoint(f.transform.TransformPoint(v))))).ToList();
+            return (new Vector3((points.Min(v => v.x) + points.Max(v => v.x)) / 2, points.Max(v => v.y), (points.Min(v => v.z) + points.Max(v => v.z)) / 2), rotation);
+        }
+
+        internal static Bounds FoldedEnvelope(GameObject model) => Envelope(model.transform, Visible(model));
 
         private static IEnumerable<Renderer> Visible(GameObject root)
         {
@@ -307,6 +414,7 @@ namespace BaanishArmory.Editor
             public string pair;
             public readonly SortedSet<string> crossings = new SortedSet<string>();
             public readonly SortedSet<string> contacts = new SortedSet<string>();
+            public int crossed;
 
             public override string ToString()
             {
@@ -435,7 +543,10 @@ namespace BaanishArmory.Editor
                         result.pair = own.owner + " / " + other.owner;
                     }
                     if (separation < -Contact)
+                    {
                         result.crossings.Add(own.owner + " / " + other.owner);
+                        result.crossed++;
+                    }
                     else if (separation <= Contact || distance <= Contact * Contact)
                         result.contacts.Add(own.owner + " / " + other.owner);
                 }
