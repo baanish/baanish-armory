@@ -116,4 +116,4 @@ The carrier carries no warhead of its own. A carrier that never releases does no
 
 ### One carrier per bay hardpoint
 
-Folded, the carrier is 1.94 m across and 0.88 m tall. The AB-4 and Darkreach bays take one carrier per hardpoint: a sweep of shifted, staggered, nested and rolled layouts found none that fits a second carrier with the doors shut and a clear drop for every carrier.
+Folded, the carrier is 1.94 m across and 0.88 m tall. The Darkreach's bays take one carrier per hardpoint, six in all: a sweep of shifted, staggered, nested and rolled layouts found none that fits a second carrier with the doors shut and a clear drop for every carrier. The AB-4's forward and rear bays would take one carrier each, too few to give up a bay for, so the AB-4 carries them on its wing pylons only.

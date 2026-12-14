@@ -69,7 +69,7 @@ Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body w
   - FS-12 Revoker: wing pylons
   - FS-20 Vortex: inner wing pylons
   - EW-25 Medusa: inner wing pylons
-  - Alkyon AB-4: wing pylons, forward and rear weapon bays
+  - Alkyon AB-4: wing pylons
   - SFB-81 Darkreach: inner front, inner rear and outer weapon bays (six carriers)
 - **Mass and reach:** 1,300 kg per carrier. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
 - **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
