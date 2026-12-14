@@ -271,6 +271,19 @@ internal static class Lrmc2RadarPing
 // the axes, and the limit falls as speed rises) then grows instead of shrinking, about doubling each physics step until the
 // carrier tumbles, bleeds its speed and sinks. Holding the carrier's pitch and yaw rates to the limit before the trim keeps
 // it in the case stock handles correctly.
+// The EW-25 Medusa's radar is created before its aircraft is attached (Radar.Awake skips its setup without one), so its
+// list of guided missiles is never made. No stock SARH missile launches from the Medusa, but a carrier does, and
+// SARHSeeker.Initialize then throws in AddGuidedMissile before it takes its target and its jam and disable hooks.
+[HarmonyPatch(typeof(Radar), nameof(Radar.AddGuidedMissile))]
+internal static class Lrmc2GuidedMissileList
+{
+    private static void Prefix(Missile missile, ref List<Missile>? ___guidedMissiles)
+    {
+        if (___guidedMissiles == null && missile != null && missile.definition != null && Lrmc2Policy.IsCarrier(missile.definition.jsonKey))
+            ___guidedMissiles = new List<Missile>();
+    }
+}
+
 [HarmonyPatch(typeof(Missile), "ApplyAero")]
 internal static class Lrmc2RateLimit
 {
