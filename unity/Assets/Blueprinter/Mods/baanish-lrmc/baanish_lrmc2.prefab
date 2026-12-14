@@ -312,7 +312,7 @@ MonoBehaviour:
     SendName: 0
     SendActive: 2
   _sceneId: 0
-  _prefabHash: -412830759
+  _prefabHash: -968438639
   ServerObjectManager: {fileID: 0}
   ClientObjectManager: {fileID: 0}
   _hasSpawned: 0
