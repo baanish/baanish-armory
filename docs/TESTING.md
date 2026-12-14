@@ -5,7 +5,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 - **Status** is Observed when the latest run showed the behaviour, and Not yet tested when no run has.
 - **Build** is the commit on `main` whose change the run tested, with the SHA-256 prefix of `Baanish.Karambit.dll` where it was recorded.
 - **By hand** says whether a person has flown the check. A check marked no was run in game but not flown by a person.
-- The game version was not recorded for any result below. All runs were single player.
+- The game version was not recorded for the Karambit, Lance and Eyeball-XL results. The LRMC carrier runs used game build 26327221 and are single player except the multiplayer check. Their builds are commits from the carrier pull request, before its squash onto `main`.
 
 | Weapon | Check | Status | Build | By hand |
 | --- | --- | --- | --- | --- |
@@ -16,6 +16,12 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | SAAM-18 Karambit | [Stock guidance when a game field is missing](#stock-guidance-when-a-game-field-is-missing) | Observed | ed2224f | no |
 | AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed | 99cd872 | yes |
 | Eyeball-XL | None | Not yet tested | none | no |
+| LRMC carriers | [Pylon carriage and release](#pylon-carriage-and-release) | Observed | 34fb1f4, DLL 344008e8; 707f14d, DLL 46f5faf6 | no |
+| LRMC carriers | [Bay carriage and a full bay load](#bay-carriage-and-a-full-bay-load) | Observed | a0b4c5e, DLL 1b895aca | no |
+| LRMC carriers | [Radar warning pings](#radar-warning-pings) | Observed | a0b4c5e, DLL 1b895aca | no |
+| LRMC carriers | [AI pilots carry and launch them](#ai-pilots-carry-and-launch-them) | Observed | a0b4c5e, DLL 1b895aca | no |
+| LRMC carriers | [A jammed carrier releases untracked](#a-jammed-carrier-releases-untracked) | Observed | a0b4c5e, DLL 1b895aca | no |
+| LRMC carriers | [Multiplayer](#multiplayer) | Observed | f407db2, DLL b585df7e | no |
 
 ## SAAM-18 Karambit
 
@@ -132,3 +138,92 @@ Repeat it by hand:
 ## Eyeball-XL
 
 Eyeball-XL has no recorded in-game check.
+
+## LRMC carriers
+
+### Pylon carriage and release
+
+Proves each carrier hangs from every pylon it is offered on and releases its rounds at its target.
+
+Latest result, Observed. Each run flew the aircraft at 3,000 m with a carrier on each pylon and fired one:
+
+| Aircraft | Carrier | Target | Release | Result |
+| --- | --- | --- | --- | --- |
+| FS-12 Revoker | LRMC-2 Interloper | CI-22 at 20 km | 8,174 m | destroyed |
+| FS-20 Vortex | LRMC-2B Assassin | CI-22 at 20 km | 8,058 m | destroyed |
+| EW-25 Medusa | LRMC-2 Interloper | CI-22 at 20 km | 8,061 m | destroyed, 2 of 2 runs |
+| Alkyon AB-4 | LRMC-4G Trojan | four trucks at 16 km | 7,698 m, one round per truck | all four destroyed, 2 of 2 runs |
+
+Repeat it by hand:
+
+1. Start a mission with a hostile CI-22 20 km ahead (or four hostile trucks 16 km ahead for the Trojan), revealed to your side.
+2. Fit a carrier on the pylons you are checking.
+3. Lock the target and fire one carrier.
+4. Look for: the carrier hanging on the pylon without floating or sinking into the wing, the bay doors opening about 8 km from the target, and the target destroyed.
+
+### Bay carriage and a full bay load
+
+Proves the bay carriers drop clear one after another without hitting each other or the airframe.
+
+Latest result, Observed:
+
+- SFB-81 Darkreach with six Interlopers (inner front, inner rear and outer bays): all six left the bays 2 s apart and were all still flying 3 s after the last, and one released its Scythes. A single Interloper from a bay released at 8,142 m and destroyed a CI-22.
+- Alkyon AB-4 with an Interloper in each bay: both left and flew on.
+- Trojan from the bays: the AB-4 destroyed four of four trucks in one run and three of four in another, and the Darkreach three of four in two runs. In each miss, the round to the carrier's own target, the farthest truck, flew into the ground in front of it.
+
+Repeat it by hand:
+
+1. Start a mission with a hostile CI-22 20 km ahead, revealed to your side.
+2. Fit the Darkreach with `LRMC-2 Interloper` in the inner front, inner rear and outer bays.
+3. Lock the CI-22 and fire all six, about 2 s apart.
+4. Look for: each carrier dropping clear of the open bay, none touching another, and all six flying on.
+
+### Radar warning pings
+
+Proves a target sees a carrier on its radar warning receiver from the 15 mile warning range.
+
+Latest result, Observed. A hostile Ifrit fired an LRMC-4G Trojan at the player's Ifrit from 20 km: the missile warning came 0.7 s after launch and the radar warning receiver showed it at once. The same check passed for the Interloper earlier, including after the player's jamming broke its lock.
+
+Repeat it by hand:
+
+1. Start a mission where a hostile jet carrying a carrier attacks you from inside 15 miles.
+2. Look for: a missile warning and the carrier on your radar warning receiver, yellow beyond 12 km and red inside.
+
+### AI pilots carry and launch them
+
+Proves an AI pilot fires a carrier on its own and the carrier releases.
+
+Latest result, Observed. An AI KR-67 Ifrit with Trojans on its inner wing pylons and four hostile trucks 30 km ahead launched two Trojans at 27.3 and 27.5 km. The first released its four AGM-48s at 7.7 km.
+
+Repeat it by hand:
+
+1. In the mission editor, add a friendly AI Ifrit with `LRMC-4G Trojan` on its inner wing pylons and hostile trucks 30 km ahead, revealed to its side.
+2. Look for: the AI firing Trojans inside 100 km and the bay opening near the trucks.
+
+### A jammed carrier releases untracked
+
+Proves a carrier whose lock was jammed flies on without a target, never warns again, and releases when a hostile aircraft enters its zone.
+
+Latest result, Observed, 2 of 2 runs. A hostile Ifrit fired an Interloper at the player's Ifrit from 20 km. The player's radar ECM broke the lock 6.7 and 7.5 s into the flight and the warning cleared. A friendly CI-22 then flew head-on into the carrier's path: the carrier released both Scythes at it at 7,734 m and 7,658 m, and the player got no new carrier warning. Against a jet flying away at 290 m/s or more, the lost carrier never caught up with where it dead-reckoned the target to be, and never released.
+
+Repeat it by hand:
+
+1. Start a mission where a hostile jet fires a carrier at you from 20 km, with a friendly aircraft about 20 km ahead of you flying toward the carrier.
+2. Turn on your radar ECM once the carrier's warning sounds.
+3. Look for: the warning clearing a few seconds later and not coming back, then the carrier opening its bay when the friendly aircraft is about 8 km in front of it.
+
+### Multiplayer
+
+Proves a client's carrier flies, unfolds and releases on every peer.
+
+Latest result, Observed. Two games on one PC, then two PCs over Steam:
+
+- A client fired an Interloper at a CI-22 from 20 km. The host released both Scythes (at 8,514 m on one PC, 8,382 m across PCs) and the CI-22 went down. The client saw the carrier's wings deployed, the bay open and the stowed rounds disappear at the release.
+- A hostile Ifrit fired an Interloper at a client: the client got the missile warning and the radar warning pings.
+- Known, from the game: a client's own radar ECM does not reach the host, so a client's jamming does not break a carrier lock the host guides.
+
+Repeat it by hand:
+
+1. Host a session and have a second player join.
+2. As the client, fire a carrier at a target 20 km away.
+3. Look for: the carrier's wings and fins deployed on both screens, the bay opening about 8 km out, and the kill.
