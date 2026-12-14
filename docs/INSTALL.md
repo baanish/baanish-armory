@@ -9,7 +9,8 @@ Keep Blueprinter enabled.
    `BepInEx/plugins/Blueprinter/addons` for the 0.2.0 addon, and
    `BepInEx/plugins/baanish-karambit-prototype` for the separate prototype.
    If NOMM manages the old copy, uninstall it through NOMM. Keep backups
-   outside `BepInEx`.
+   outside `BepInEx`. If the prototype folder stays, the game skips its older
+   DLL but loads its bundle beside 0.4.0, and either copy of Karambit can win.
 3. Extract `baanish-armory_0.4.0-manual-install.zip`. If you do not have it,
    download it from the [0.4.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.4.0).
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
