@@ -253,7 +253,7 @@ internal static class Lrmc2RadarPing
 
     private static bool Prefix(Aircraft __instance, Unit emitter)
     {
-        if (emitter is not Missile missile || missile.definition == null || missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+        if (emitter is not Missile missile || missile.definition == null || !Lrmc2Policy.IsCarrier(missile.definition.jsonKey))
             return true;
         OnRadarWarning(__instance)?.Invoke(new Aircraft.OnRadarWarning
         {
