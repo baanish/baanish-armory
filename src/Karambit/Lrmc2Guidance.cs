@@ -52,6 +52,7 @@ internal static class Lrmc2Seeker
     private static readonly ConditionalWeakTable<Missile, StraightCourse> Courses = new();
     private static readonly ConditionalWeakTable<Missile, StrongBox<Lrmc2GuidanceSource>> Sources = new();
     private static readonly ConditionalWeakTable<Missile, object> JammedOff = new();
+    private static readonly ConditionalWeakTable<Missile, StrongBox<float>> Pings = new();
     private static readonly MethodInfo TrackingStrength = AccessTools.Method(typeof(SARHSeeker), "GetTrackingStrength");
     private static readonly MethodInfo OnJam = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnJam");
     private static readonly MethodInfo OnChaff = AccessTools.Method(typeof(SARHSeeker), "SARHSeeker_OnChaff");
@@ -172,12 +173,27 @@ internal static class Lrmc2Seeker
     // Missile.DeployFins never takes effect on the carrier: its folding-fin unfold runs through an RPC that does not
     // invoke on the host, so it flies on the tenth of its fin area a missile spawns with. It then needs a large angle of
     // attack to hold itself up, sinks over a long chase and goes far too fast once untargeted. Full fin area restores lift.
-    private static void Postfix(Missile ___missile)
+    private static void Postfix(Missile ___missile, Unit? ___targetUnit)
     {
         if (___missile.definition == null || ___missile.definition.jsonKey != Lrmc2Policy.MissileKey)
             return;
         CurrentFinArea(___missile) = FinArea(___missile);
         FlyCruiseLeg(___missile);
+        PingTarget(___missile, ___targetUnit);
+    }
+
+    // The carrier pings its target through the stock radar warning call once a second from the warning range in, lock or no
+    // lock, so a target that has jammed the lock still sees it coming on its warning receiver and map (Lrmc2RadarPing).
+    private static void PingTarget(Missile missile, Unit? target)
+    {
+        if (target is not Aircraft aircraft || aircraft.disabled ||
+            !Lrmc2Policy.WarningAllowed(Vector3.Distance(missile.transform.position, aircraft.transform.position)))
+            return;
+        StrongBox<float> last = Pings.GetValue(missile, _ => new StrongBox<float>(float.NegativeInfinity));
+        if (Time.timeSinceLevelLoad - last.Value < 1f)
+            return;
+        last.Value = Time.timeSinceLevelLoad;
+        aircraft.RpcGetRadarWarning(missile);
     }
 
     // The carrier is the ALM-C450 airframe and keeps the C450's cruise seeker beside the SARH seeker that rides the shooter's
@@ -215,6 +231,29 @@ internal static class Lrmc2Seeker
         missile.onJam += onJam;
         if (seeker.proximityFuse && targetTransform != null)
             missile.SetProxyFuse(targetTransform, target.rb);
+    }
+}
+
+// Stock colours a ping by what the emitter's radar sees, and the carrier only rides its launcher's radar, so each client
+// colours the carrier's pings by range instead: detecting (yellow) beyond Lrmc2Policy.TrackPingRange, targeting (red) inside it.
+[HarmonyPatch(typeof(Aircraft), "UserCode_RpcGetRadarWarning_-1586111906")]
+internal static class Lrmc2RadarPing
+{
+    private static readonly AccessTools.FieldRef<Aircraft, Action<Aircraft.OnRadarWarning>?> OnRadarWarning =
+        AccessTools.FieldRefAccess<Aircraft, Action<Aircraft.OnRadarWarning>?>("onRadarWarning");
+
+    private static bool Prefix(Aircraft __instance, Unit emitter)
+    {
+        if (emitter is not Missile missile || missile.definition == null || missile.definition.jsonKey != Lrmc2Policy.MissileKey)
+            return true;
+        OnRadarWarning(__instance)?.Invoke(new Aircraft.OnRadarWarning
+        {
+            emitter = emitter,
+            radar = emitter.radar as Radar,
+            detected = true,
+            isTarget = Lrmc2Policy.TrackPing(Vector3.Distance(emitter.transform.position, __instance.transform.position)),
+        });
+        return false;
     }
 }
 
