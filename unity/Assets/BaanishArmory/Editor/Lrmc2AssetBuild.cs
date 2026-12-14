@@ -16,8 +16,8 @@ namespace BaanishArmory.Editor
     // Re-runnable: each run refreshes the copies from stock and keeps their GUIDs.
     public static class Lrmc2AssetBuild
     {
-        private const string ModName = "baanish-lrmc2";
-        private const string Version = "0.1.0";
+        private const string ModName = "baanish-lrmc";
+        private const string Version = "0.4.0";
         private const string ModFolder = "Assets/Blueprinter/Mods/" + ModName;
         private const string ArmoryHardpointOp = "Assets/Blueprinter/Mods/baanish-armory/OpAddWeaponToHardpoint.asset";
 
