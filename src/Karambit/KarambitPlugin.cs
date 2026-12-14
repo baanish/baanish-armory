@@ -82,17 +82,23 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     })]
     private static class KarambitLaunchPitchPatch
     {
-        private static void Postfix(Missile __result)
-        {
-            if (__result != null && Lrmc2Policy.IsCarrier(__result.definition?.jsonKey))
-                Lrmc2Animation.Unfold(__result.transform);
-        }
-
         private static void Prefix(GameObject missile, Unit owner, ref Quaternion rotation)
         {
             // Native rail traversal finishes before spawning the free missile.
             if (owner is Aircraft aircraft && missile.GetComponent<Missile>()?.definition?.jsonKey == KarambitPolicy.MissileKey)
                 rotation = aircraft.transform.rotation * Quaternion.Euler(KarambitPolicy.LaunchAngleDegrees, 0f, 0f);
+        }
+    }
+
+    // Every peer starts its copy of a missile here, the server from Spawner.SpawnMissile and each client when the spawn
+    // reaches it, so each one unfolds the carrier it draws.
+    [HarmonyPatch(typeof(Missile), "OnStartNetwork")]
+    private static class Lrmc2UnfoldPatch
+    {
+        private static void Postfix(Missile __instance)
+        {
+            if (Lrmc2Policy.IsCarrier(__instance.definition?.jsonKey))
+                Lrmc2Animation.Unfold(__instance.transform);
         }
     }
 
