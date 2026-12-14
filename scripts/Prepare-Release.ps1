@@ -16,9 +16,6 @@ $buildPath = [IO.Path]::GetFullPath($BuildDirectory, $PWD.Path)
 $karambitBuildPath = [IO.Path]::GetFullPath($KarambitBuildDirectory, $PWD.Path)
 $bundleName = "baanish-armory_$version.nobp"
 $sourceName = "baanish-armory_$version.source.zip"
-$karambitBundleName = "baanish-karambit_$version.nobp"
-$karambitSourceName = "baanish-karambit_$version.source.zip"
-$interloperBundleName = "baanish-lrmc_$version.nobp"
 $nommName = "baanish-armory-v$version-nomm.zip"
 $listingTemplate = Get-Content -LiteralPath (Join-Path $workspacePath 'packaging/NOMNOM-MANIFEST.template.json') -Raw
 $listing = $listingTemplate -replace '@VERSION@', $version | ConvertFrom-Json
@@ -69,10 +66,12 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
     }
     $assetDirectory = Join-Path $workspacePath "unity/Assets/Blueprinter/Mods/$ModName"
     $expectedAssets = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
-    Get-ChildItem -LiteralPath $assetDirectory -File -Force |
-        Where-Object Name -NotIn @('modinfo.json', 'modinfo.json.meta', '.prototype-receipt.json') | ForEach-Object {
+    # Blueprinter exports every asset and its meta under the mod folder, but not the folder metas of its subfolders.
+    Get-ChildItem -LiteralPath $assetDirectory -File -Force -Recurse |
+        Where-Object { $_.Name -notin @('modinfo.json', 'modinfo.json.meta', '.prototype-receipt.json') -and
+            -not ($_.Extension -eq '.meta' -and (Test-Path -LiteralPath $_.FullName.Substring(0, $_.FullName.Length - 5) -PathType Container)) } | ForEach-Object {
             Assert-ReleaseFile $_.FullName
-            $expectedAssets["Assets/Blueprinter/Mods/$ModName/" + $_.Name] = $_.FullName
+            $expectedAssets["Assets/Blueprinter/Mods/$ModName/" + [IO.Path]::GetRelativePath($assetDirectory, $_.FullName).Replace('\', '/')] = $_.FullName
         }
     $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $Directory $SourceName))
     try {
@@ -101,16 +100,15 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
 }
 
 $checksums = Read-BuildChecksums $buildPath @($bundleName, $sourceName)
-$runtimeFiles = @($karambitBundleName, $karambitSourceName, $interloperBundleName, $runtimeRelativePath)
+$runtimeFiles = @($runtimeRelativePath)
 $karambitChecksums = Read-BuildChecksums $karambitBuildPath $runtimeFiles
-$inputRecord = Join-Path $karambitBuildPath 'interloper-inputs.txt'
+$inputRecord = Join-Path $buildPath 'interloper-inputs.txt'
 Assert-ReleaseFile $inputRecord
-$inputs = & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $karambitBuildPath $interloperBundleName)
+$inputs = & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $buildPath $bundleName)
 if (Compare-Object $inputs (Get-Content -LiteralPath $inputRecord) -CaseSensitive) {
     throw 'Interloper assets differ from the build. Rebuild the bundles before packaging.'
 }
-Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 46
-Assert-BuildSource $karambitBuildPath 'baanish-karambit' $version $karambitSourceName 58
+Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 204
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.AssemblyName]::GetAssemblyName($runtimePath)
 if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.4.0.0') {
@@ -169,8 +167,6 @@ function Write-ReleaseArchive([string]$Name, [System.Collections.IDictionary]$Fi
 
 $payloadFiles = [ordered]@{
     $bundleName = Join-Path $buildPath $bundleName
-    $karambitBundleName = Join-Path $karambitBuildPath $karambitBundleName
-    $interloperBundleName = Join-Path $karambitBuildPath $interloperBundleName
     $runtimeName = $runtimePath
     'meta.json' = $metadataPath
     'README.md' = Join-Path $workspacePath 'docs/INSTALL.md'
@@ -210,6 +206,6 @@ $sourceSnapshot = @($sourceFiles | ForEach-Object { [ordered]@{ path = $_; sha25
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outputPath 'release-manifest.json') -Encoding utf8NoBOM
 Get-ChildItem -LiteralPath $outputPath -File | Sort-Object Name | ForEach-Object { (Get-ReleaseHash $_.FullName) + '  ' + $_.Name } |
     Set-Content -LiteralPath (Join-Path $outputPath 'SHA256SUMS.txt') -Encoding utf8NoBOM
-if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 14) { throw 'Expected exactly fourteen verified release files.' }
+if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 11) { throw 'Expected exactly eleven verified release files.' }
 Write-Host "Verified local release package: $outputPath"
 if ($PassThru) { $outputPath }

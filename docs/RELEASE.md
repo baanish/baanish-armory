@@ -4,7 +4,7 @@ Releases come from `main`. Each one is a GitHub prerelease whose first asset is 
 
 ## Bump the version
 
-Open a pull request that moves every pinned version together: `modinfo.json` in all three mod folders, `KarambitAssetBuild.cs`, `Lrmc2AssetBuild.cs`, the bundle and source archive names in `Build-Karambit.ps1`, `src/Karambit/Karambit.csproj`, `KarambitPlugin.cs`, the asset baseline (renamed to the new version, with its line in `config/release-source-files.txt`), `config/game-asset-references.json`, and the checks in `Test-Source.ps1`, `Prepare-Release.ps1`, `GameAssetSetup.cs`, `PrototypeBuild.cs` and `PrepareRelease.Tests.ps1`. Update the archive names in the README, `docs/INSTALL.md` and `docs/BUILD.md`. Write the player-facing release notes in the pull request.
+Open a pull request that moves every pinned version together: `modinfo.json`, `src/Karambit/Karambit.csproj`, `KarambitPlugin.cs`, the asset baseline (renamed to the new version, with its line in `config/release-source-files.txt`), `config/game-asset-references.json`, and the checks in `Test-Source.ps1`, `Prepare-Release.ps1`, `GameAssetSetup.cs`, `PrototypeBuild.cs` and `PrepareRelease.Tests.ps1`. Update the archive names in the README, `docs/INSTALL.md` and `docs/BUILD.md`. Write the player-facing release notes in the pull request.
 
 Never rename a published weapon or mount key. `Test-Source.ps1` pins them.
 
@@ -16,7 +16,7 @@ After the pull request merges, on a clean checkout of `main` with the game insta
 ./scripts/Publish-Release.ps1 -GameDir '<Nuclear Option folder>'
 ```
 
-This runs the offline checks, builds the three bundles and `Baanish.Karambit.dll`, and packages the 14 release files described in [BUILD.md](BUILD.md#creating-release-packages) under `.local/releases/`. It uploads nothing. Install `baanish-armory_<version>-manual-install.zip` into a clean game profile and check that the weapons load before publishing.
+This runs the offline checks, builds the bundle and `Baanish.Karambit.dll`, and packages the 11 release files described in [BUILD.md](BUILD.md#creating-release-packages) under `.local/releases/`. It uploads nothing. Install `baanish-armory_<version>-manual-install.zip` into a clean game profile and check that the weapons load before publishing.
 
 Then publish:
 
