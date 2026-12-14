@@ -74,7 +74,7 @@ Latest result, Observed. An Ifrit at 609.6 m fired 20 Karambits at 20 inbound AS
 
 Repeat it by hand:
 
-1. Build the `SAAM-18 Karambit - Ignus Interception` mission with `scripts/New-KarambitMission.ps1` ([BUILD.md](BUILD.md#local-development-mission-and-install-scripts)) and start it. The Ifrit starts at 609.6 m heading north with 20 Karambits.
+1. Build the `SAAM-18 Karambit - Ignus Interception` mission with `scripts/New-KarambitMission.ps1` ([BUILD.md](BUILD.md#local-development-mission-scripts)) and start it. The Ifrit starts at 609.6 m heading north with 20 Karambits.
 2. Hold altitude and heading. The 20 inbound missiles spawn 2 s after the start and show as tracks at 3 s.
 3. Select all 20 tracks. Once all 20 are inside 12 nautical miles, select SAAM-18 and use burst fire to send all 20.
 4. Look for: 20 launches, 20 inbound missiles destroyed, no Karambit flying on after the salvo, and no Karambit warning or error in `BepInEx/LogOutput.log`.

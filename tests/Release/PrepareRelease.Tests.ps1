@@ -40,9 +40,11 @@ function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
         Set-Content -LiteralPath (Join-Path $Directory 'patch_manifest.json') -Encoding utf8NoBOM
     $archive = [IO.Compression.ZipFile]::Open((Join-Path $Directory "$($ModName)_$Version.source.zip"), [IO.Compression.ZipArchiveMode]::Create)
     try {
-        foreach ($file in Get-ChildItem -LiteralPath $assetDirectory -File -Force |
-            Where-Object Name -NotIn @('modinfo.json', 'modinfo.json.meta', '.prototype-receipt.json')) {
-            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, "Assets/Blueprinter/Mods/$ModName/" + $file.Name)
+        foreach ($file in Get-ChildItem -LiteralPath $assetDirectory -File -Force -Recurse |
+            Where-Object { $_.Name -notin @('modinfo.json', 'modinfo.json.meta', '.prototype-receipt.json') -and
+                -not ($_.Extension -eq '.meta' -and (Test-Path -LiteralPath $_.FullName.Substring(0, $_.FullName.Length - 5) -PathType Container)) }) {
+            $entryName = "Assets/Blueprinter/Mods/$ModName/" + [IO.Path]::GetRelativePath($assetDirectory, $file.FullName).Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $entryName)
         }
         $entry = $archive.CreateEntry('source_manifest.json')
         $writer = [IO.StreamWriter]::new($entry.Open())
@@ -52,7 +54,6 @@ function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
 }
 
 New-TestBuild $mainBuild 'baanish-armory' '0.4.0'
-New-TestBuild $karambitBuild 'baanish-karambit' '0.4.0'
 $runtimeProject = Join-Path $fixturePath '.local/runtime-project'
 $offlineSource = Join-Path $runtimeProject 'offline-source'
 New-Item -ItemType Directory -Path $offlineSource | Out-Null
@@ -69,11 +70,10 @@ function Write-TestChecksums([string]$Directory, [string[]]$Names) {
 }
 
 $mainNames = @('baanish-armory_0.4.0.nobp', 'baanish-armory_0.4.0.source.zip')
-$interloperBundle = Join-Path $karambitBuild 'baanish-lrmc_0.4.0.nobp'
-[IO.File]::WriteAllText($interloperBundle, 'fixture bundle baanish-lrmc 0.4.0')
-& (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $interloperBundle |
-    Set-Content -LiteralPath (Join-Path $karambitBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
-$karambitNames = @('baanish-karambit_0.4.0.nobp', 'baanish-karambit_0.4.0.source.zip', 'baanish-lrmc_0.4.0.nobp', 'runtime/Baanish.Karambit.dll')
+$mainBundle = Join-Path $mainBuild $mainNames[0]
+& (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $mainBundle |
+    Set-Content -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
+$karambitNames = @('runtime/Baanish.Karambit.dll')
 Write-TestChecksums $mainBuild $mainNames
 Write-TestChecksums $karambitBuild $karambitNames
 # Extra build outputs must never become install payloads.
@@ -87,11 +87,10 @@ $expectedFiles = @(
     'baanish-armory-v0.4.0-nomm.zip', 'baanish-armory-v0.4.0-nomnom.json', 'baanish-armory-v0.4.0-plugin-only.zip',
     'baanish-armory_0.4.0-manual-install.zip', 'baanish-armory_0.4.0-repository-source.zip',
     'baanish-armory_0.4.0.nobp', 'baanish-armory_0.4.0.source.zip',
-    'baanish-karambit_0.4.0.nobp', 'baanish-karambit_0.4.0.source.zip', 'baanish-lrmc_0.4.0.nobp',
     'Baanish.Karambit.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
-Assert-ReleaseTest ($actualFiles.Count -eq 14 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the fourteen-file contract.'
+Assert-ReleaseTest ($actualFiles.Count -eq 11 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the eleven-file contract.'
 # The catalog updater imports a release's first asset by case-insensitive name, so the NOMM archive must sort first.
 $assetOrder = [string[]]$actualFiles
 [Array]::Sort($assetOrder, [StringComparer]::OrdinalIgnoreCase)
@@ -111,7 +110,7 @@ Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -
     $artifact.gameVersion -ceq '0.34.2' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
-$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.4.0.nobp', 'baanish-karambit_0.4.0.nobp', 'baanish-lrmc_0.4.0.nobp', 'meta.json',
+$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.4.0.nobp', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{
     'baanish-armory-v0.4.0-nomm.zip' = ''
@@ -123,7 +122,7 @@ foreach ($archiveName in $installArchives.Keys) {
     try {
         $expectedEntries = @($payloadEntries | ForEach-Object { $installArchives[$archiveName] + $_ })
         $actualEntries = @($installArchive.Entries | Select-Object -ExpandProperty FullName)
-        Assert-ReleaseTest ($actualEntries.Count -eq 9 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
+        Assert-ReleaseTest ($actualEntries.Count -eq 7 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
         foreach ($entry in $installArchive.Entries | Where-Object FullName -Match '\.(dll|nobp)$') {
             $stream = $entry.Open()
             try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
@@ -143,11 +142,11 @@ function Assert-RejectedInput([string]$ExpectedError) {
     Assert-ReleaseTest ($before -eq $after) 'Invalid input created a release output directory.'
 }
 
-$savedInterloper = [IO.File]::ReadAllBytes($interloperBundle)
-Remove-Item -LiteralPath $interloperBundle
+$savedRecord = [IO.File]::ReadAllBytes((Join-Path $mainBuild 'interloper-inputs.txt'))
+Remove-Item -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt')
 Assert-RejectedInput 'Missing file:'
-[IO.File]::WriteAllBytes($interloperBundle, $savedInterloper)
-foreach ($asset in 'BaanishArmory/Lrmc2/Interloper.mat', 'Blueprinter/Mods/baanish-lrmc/baanish_lrmc2.prefab') {
+[IO.File]::WriteAllBytes((Join-Path $mainBuild 'interloper-inputs.txt'), $savedRecord)
+foreach ($asset in 'BaanishArmory/Lrmc2/Interloper.mat', 'Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2.prefab') {
     $path = Join-Path $fixturePath "unity/Assets/$asset"
     $savedAsset = [IO.File]::ReadAllBytes($path)
     [IO.File]::AppendAllText($path, 'changed')
@@ -158,24 +157,23 @@ $savedRuntime = [IO.File]::ReadAllBytes($runtimePath)
 Remove-Item -LiteralPath $runtimePath
 Assert-RejectedInput 'Missing file:'
 [IO.File]::WriteAllBytes($runtimePath, $savedRuntime)
-$mainBundle = Join-Path $mainBuild $mainNames[0]
 $savedBundle = [IO.File]::ReadAllBytes($mainBundle)
 [IO.File]::AppendAllText($mainBundle, 'tampered')
 Assert-RejectedInput 'Build checksum mismatch:'
 [IO.File]::WriteAllBytes($mainBundle, $savedBundle)
-$karambitSource = Join-Path $karambitBuild $karambitNames[1]
-$savedSource = [IO.File]::ReadAllBytes($karambitSource)
-$archive = [IO.Compression.ZipFile]::Open($karambitSource, [IO.Compression.ZipArchiveMode]::Update)
+$mainSource = Join-Path $mainBuild $mainNames[1]
+$savedSource = [IO.File]::ReadAllBytes($mainSource)
+$archive = [IO.Compression.ZipFile]::Open($mainSource, [IO.Compression.ZipArchiveMode]::Update)
 try {
-    $entryName = 'Assets/Blueprinter/Mods/baanish-karambit/baanish_karambit.prefab'
+    $entryName = 'Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit.prefab'
     $entry = $archive.GetEntry($entryName)
     Assert-ReleaseTest ($null -ne $entry) 'The source fixture has no Karambit flight prefab.'
     $entry.Delete()
     $writer = [IO.StreamWriter]::new($archive.CreateEntry($entryName).Open())
     try { $writer.Write('stale motor allocation') } finally { $writer.Dispose() }
 } finally { $archive.Dispose() }
-Write-TestChecksums $karambitBuild $karambitNames
+Write-TestChecksums $mainBuild $mainNames
 Assert-RejectedInput 'Build source differs from the working copy:'
-[IO.File]::WriteAllBytes($karambitSource, $savedSource)
-Write-TestChecksums $karambitBuild $karambitNames
-Write-Host "PASS: coupled payload, NOMM dependency metadata, catalog listing, fourteen exports, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"
+[IO.File]::WriteAllBytes($mainSource, $savedSource)
+Write-TestChecksums $mainBuild $mainNames
+Write-Host "PASS: coupled payload, NOMM dependency metadata, catalog listing, eleven exports, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"

@@ -11,10 +11,8 @@ namespace BaanishArmory.Editor
 {
     public static class KarambitAssetBuild
     {
-        private const string ModName = "baanish-karambit";
-        private const string ModFolder = "Assets/Blueprinter/Mods/" + ModName;
+        private const string ModFolder = "Assets/Blueprinter/Mods/baanish-armory/karambit";
         private const string Prefix = ModFolder + "/baanish_karambit";
-        private const string Version = "0.4.0";
         private const string WeaponName = "SAAM-18 Karambit";
         private const string Description = "Small active-radar interceptor for airborne targets. Prototype nominal envelope: 12 nautical miles. Requires the Karambit guidance plugin.";
         private const float Mass = 62.97749f, Cost = 0.5f, MaxRange = 22224f;
@@ -72,6 +70,7 @@ namespace BaanishArmory.Editor
         };
 
         [Serializable] private sealed class EncyclopediaPayload { public AssetRef[] entries; }
+        [Serializable] private sealed class HardpointPayload { public string weaponJsonKey; }
         [Serializable] private sealed class ModelSubmesh { public int[] indices; }
         [Serializable] private sealed class Model
         {
@@ -201,63 +200,24 @@ namespace BaanishArmory.Editor
             Debug.Log("[BaanishArmory] Authored SAAM-18 Karambit prototype assets.");
         }
 
-        [MenuItem("Baanish Armory/Build SAAM-18 Karambit prototype")]
-        public static void Build()
+        // The Karambit ships inside the baanish-armory bundle, so PrototypeBuild hands it the combined manifest.
+        internal static void ValidateBuild(PatchManifest manifest, string output)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
-                throw new InvalidOperationException("Finish play mode or compilation before building.");
-            GameAssetSetup.InitializeGameTasks();
-            Validate();
-            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
-            var output = Path.Combine(workspace, ".local", "builds", "karambit-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"));
-            Directory.CreateDirectory(output);
-            var errors = new List<string>();
-            Application.LogCallback capture = (message, stack, kind) =>
-            {
-                if (kind == LogType.Error || kind == LogType.Exception || kind == LogType.Assert)
-                    errors.Add(message + "\n" + stack);
-            };
-            Application.logMessageReceived += capture;
-            try
-            {
-                DependencyBundleBuild.Build(ModName, ModName, Version, output);
-                if (errors.Count != 0)
-                    throw new InvalidDataException("Karambit bundle build failed:\n" + string.Join("\n", errors));
-                var bundle = Path.Combine(output, ModName + "_" + Version + ".nobp");
-                if (!File.Exists(bundle) || new FileInfo(bundle).Length == 0)
-                    throw new FileNotFoundException("Blueprinter did not produce the Karambit bundle.", bundle);
-                SourceExporter.ExportMod(ModName, ModName, Version, Path.Combine(output, ModName + "_" + Version + ".source.zip"));
-                if (errors.Count != 0)
-                    throw new InvalidDataException("Karambit source export failed:\n" + string.Join("\n", errors));
-                var manifestPath = BlueprinterSettings.GeneratedFolder + "/patch_manifest.json";
-                ValidateManifest(JsonUtility.FromJson<PatchManifest>(File.ReadAllText(manifestPath)));
-                File.Copy(manifestPath, Path.Combine(output, "patch_manifest.json"));
-                File.WriteAllText(Path.Combine(output, "asset-validation.txt"),
-                    "SAAM-18 Karambit: reference-shaped 1.814801 m missile, 120 mm body, long strakes and compact tail fins.\n" +
-                    "62.97749 kg wet, 43.75 kg dry; motors 8772.262 N/2 s and 3252.737 N/6 s.\n" +
-                    "Fuel 8.772262 kg booster and 10.455226 kg sustainer; exhaust speeds 2000/1866.667 m/s.\n" +
-                    "Ideal stage delta-v 300 and 400 m/s; total 700 m/s.\n" +
-                    "Stock aerodynamic curves; no motor speed cutoff.\n" +
-                    "Fin .15; turn 10; g 15; blast 8; price .5 million; nominal range 22224 m.\n" +
-                    "Revoker 20; Vortex 20; Ifrit 28. Internal drag/RCS zero.\n" +
-                    "Every physical seat matches ammo and uses the authored missile info.\n" +
-                    "Every neutral mounted launch axis is 5 degrees nose-down.\n" +
-                    "External tandem lanes slope 5 degrees beneath one shared beam at the native aircraft pylon.\n" +
-                    "External missile meshes clear the hardpoint plane by 10 mm; neutral internal asset centers are unchanged.\n" +
-                    "Mounted body capsules clear each other before and after aircraft-relative pitch correction.\n" +
-                    "Stock bay rails and doors retained. Flight profile/seeker supplied by runtime plugin.\n");
-                Lrmc2AssetBuild.Build(output);
-                if (errors.Count != 0)
-                    throw new InvalidDataException("Interloper bundle build failed:\n" + string.Join("\n", errors));
-                Debug.Log("[BaanishArmory] Karambit build complete: " + output);
-            }
-            finally { Application.logMessageReceived -= capture; }
-        }
-
-        public static void AuthorAndBuild()
-        {
-            Author();
-            Build();
+            ValidateManifest(manifest);
+            File.WriteAllText(Path.Combine(output, "asset-validation.txt"),
+                "SAAM-18 Karambit: reference-shaped 1.814801 m missile, 120 mm body, long strakes and compact tail fins.\n" +
+                "62.97749 kg wet, 43.75 kg dry; motors 8772.262 N/2 s and 3252.737 N/6 s.\n" +
+                "Fuel 8.772262 kg booster and 10.455226 kg sustainer; exhaust speeds 2000/1866.667 m/s.\n" +
+                "Ideal stage delta-v 300 and 400 m/s; total 700 m/s.\n" +
+                "Stock aerodynamic curves; no motor speed cutoff.\n" +
+                "Fin .15; turn 10; g 15; blast 8; price .5 million; nominal range 22224 m.\n" +
+                "Revoker 20; Vortex 20; Ifrit 28. Internal drag/RCS zero.\n" +
+                "Every physical seat matches ammo and uses the authored missile info.\n" +
+                "Every neutral mounted launch axis is 5 degrees nose-down.\n" +
+                "External tandem lanes slope 5 degrees beneath one shared beam at the native aircraft pylon.\n" +
+                "External missile meshes clear the hardpoint plane by 10 mm; neutral internal asset centers are unchanged.\n" +
+                "Mounted body capsules clear each other before and after aircraft-relative pitch correction.\n" +
+                "Stock bay rails and doors retained. Flight profile/seeker supplied by runtime plugin.\n");
         }
 
         private static Mesh AuthorMesh()
@@ -570,7 +530,7 @@ namespace BaanishArmory.Editor
             EditorUtility.SetDirty(op);
         }
 
-        private static void Validate()
+        internal static void Validate()
         {
             var stockMesh = Load<Mesh>(Stock("Mesh/AAM2_PLACEHOLDER.asset"));
             var mesh = Load<Mesh>(Prefix + "_mesh.asset");
@@ -1017,11 +977,12 @@ namespace BaanishArmory.Editor
 
         private static void ValidateManifest(PatchManifest manifest)
         {
-            if (manifest.modName != ModName || manifest.modVersion != Version || manifest.schemaVersion != 3 ||
-                manifest.Ops.Count(op => op.opId == "OpAddWeaponToHardpoint") != Mounts.Length)
-                throw new InvalidDataException("Unexpected Karambit manifest or hardpoint operations.");
+            if (manifest.Ops.Where(op => op.opId == "OpAddWeaponToHardpoint")
+                .Count(op => JsonUtility.FromJson<HardpointPayload>(op.payloadJson).weaponJsonKey.StartsWith("baanish_karambit_", StringComparison.Ordinal)) != Mounts.Length)
+                throw new InvalidDataException("Unexpected Karambit hardpoint operations.");
             var entries = manifest.Ops.Where(op => op.opId == "OpAddToEncyclopedia")
-                .SelectMany(op => JsonUtility.FromJson<EncyclopediaPayload>(op.payloadJson).entries).Select(e => e.locator).ToArray();
+                .SelectMany(op => JsonUtility.FromJson<EncyclopediaPayload>(op.payloadJson).entries).Select(e => e.locator)
+                .Where(locator => locator.StartsWith(ModFolder + "/", StringComparison.Ordinal)).ToArray();
             var expected = new[] { Prefix + "_definition.asset" }.Concat(Mounts.Select(m => MountPath(m) + ".asset"));
             if (entries.Length != Mounts.Length + 1 || !new HashSet<string>(entries).SetEquals(expected))
                 throw new InvalidDataException("Expected the Karambit definition and all six mounts in the encyclopedia.");

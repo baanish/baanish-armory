@@ -177,6 +177,14 @@
       "sha256": "94447c7c22ba66d08c0d6cd9daf93337241b6fb6d7bb8f1d13a5b6eedea1d228"
     },
     {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/karambit.meta",
+      "sha256": "2911b87fb793d1c8043cc5346481e7d616392f547057bbdddcc2d5d2447b6046"
+    },
+    {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/lrmc.meta",
+      "sha256": "99fefdca99150edf4dcf13aedb5add1c3f15d28e6fd3a0352dba4b5301dae0d8"
+    },
+    {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json",
       "sha256": "7dcd8d5b8ba6ad1c48cf67ab79973bc44d746998085ac877f6362c0b30d15dba"
     },

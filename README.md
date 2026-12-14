@@ -78,7 +78,7 @@ Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body w
 
 ## Compatibility and known limits
 
-The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit_0.4.0.nobp` and `baanish-lrmc_0.4.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
+The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.4.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
 
 ## Development and licensing
 
