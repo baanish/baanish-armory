@@ -22,7 +22,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | LRMC carriers | [AI pilots carry and launch them](#ai-pilots-carry-and-launch-them) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [A jammed carrier releases untracked](#a-jammed-carrier-releases-untracked) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Multiplayer](#multiplayer) | Observed | f407db2, DLL b585df7e | no |
-| Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 8928cfe, DLL 9739d71a | no |
+| Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 
 ## SAAM-18 Karambit
 
@@ -237,8 +237,9 @@ Proves 0.4.0 still loads and plays when the old `baanish-karambit-prototype` fol
 Latest result, Observed, game build 26327221 with Blueprinter 2.1.1:
 
 - With the 0.3.0 `Baanish.Karambit.dll` next to the 0.4.0 one, BepInEx skipped the 0.3.0 plugin because a newer version with the same ID was present.
-- With `baanish-karambit-prototype_0.1.0.nobp` next to the 0.4.0 bundles, Blueprinter loaded both and logged a duplicate key warning for each of the 7 Karambit entries in the old bundle (the missile and its 6 mounts). The 0.4.0 bundle loaded first and kept them. A jammed Interloper then flew on and released both Scythes on a passing CI-22.
-- Nothing guarantees the 0.4.0 bundle loads first, so the install guide tells players to remove the old folder.
+- With `baanish-karambit-prototype_0.1.0.nobp` next to `baanish-armory_0.4.0.nobp`, Blueprinter loaded both and logged a duplicate key warning for each of the 7 Karambit entries in the old bundle (the missile and its 6 mounts). The 0.4.0 bundle loaded first and kept them. A jammed Interloper then flew on and released both Scythes on a passing CI-22.
+- With a separate `baanish-lrmc` bundle added as well, its 15 carrier entries were skipped the same way and the run passed. One of two such launches crashed while loading the bundles; the other launch and every launch without that extra bundle loaded cleanly.
+- Nothing guarantees the 0.4.0 bundle loads first, so the install guide tells players to remove the old folders.
 
 Repeat it by hand:
 
