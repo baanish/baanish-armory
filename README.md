@@ -6,7 +6,7 @@ Requires Nuclear Option 0.34.2, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1]
 
 ## Install
 
-Download `baanish-armory_0.3.0-manual-install.zip` from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
+Download `baanish-armory_0.4.0-manual-install.zip` from the [0.4.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.4.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
@@ -78,7 +78,7 @@ Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body w
 
 ## Compatibility and known limits
 
-The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-karambit-prototype_0.1.0.nobp` and `baanish-lrmc2_0.1.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
+The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.4.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
 
 ## Development and licensing
 

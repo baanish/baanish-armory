@@ -1,4 +1,4 @@
-# Install baanish-armory 0.3.0
+# Install baanish-armory 0.4.0
 
 You need Nuclear Option 0.34.2, BepInEx 5 for Windows x64, and
 [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases).
@@ -6,19 +6,22 @@ Keep Blueprinter enabled.
 
 1. Close Nuclear Option.
 2. Remove any older copy of the mod. Check `BepInEx/plugins/baanish-armory`,
-   `BepInEx/plugins/Blueprinter/addons` for the 0.2.0 addon, and
-   `BepInEx/plugins/baanish-karambit-prototype` for the separate prototype.
-   If NOMM manages the old copy, uninstall it through NOMM. Keep backups
-   outside `BepInEx`.
-3. Extract `baanish-armory_0.3.0-manual-install.zip`. If you do not have it,
-   download it from the [0.3.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.3.0).
+   `BepInEx/plugins/Blueprinter/addons` for the 0.2.0 addon, and the separate
+   `BepInEx/plugins/baanish-karambit-prototype` and `BepInEx/plugins/baanish-lrmc`
+   folders if you have them. If NOMM manages the old copy, uninstall it through
+   NOMM. Keep backups outside `BepInEx`. If an old folder stays, the game skips
+   its older DLL but loads its bundle beside 0.4.0, and either copy of a weapon
+   can win.
+3. Extract `baanish-armory_0.4.0-manual-install.zip`. If you do not have it,
+   download it from the [0.4.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.4.0).
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
-   folder. Keep all three `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json`
-   together. Karambit and Interloper share the DLL.
+   folder. Keep `baanish-armory_0.4.0.nobp`, `Baanish.Karambit.dll`, and
+   `meta.json` together. Karambit and the LRMC carriers need the DLL.
 5. Launch the game and check the loadouts. The EW-25 Medusa's outer wing
    pylons offer Eyeball-XL. The FS-20 Vortex's inner wing pylons offer the
    AGK-4 Lance x4 pod. The Revoker, Vortex and Ifrit offer SAAM-18 Karambit,
-   up to 20, 20 and 28 rounds.
+   up to 20, 20 and 28 rounds. The Ifrit's inner wing pylons offer the
+   LRMC-2 Interloper, LRMC-2B Assassin and LRMC-4G Trojan carriers.
 
 To fire Karambits at a salvo, select the incoming missile tracks, choose
 SAAM-18, and use the game's burst fire. Each shot prefers its selected track.
@@ -26,7 +29,8 @@ If its seeker cannot see that track, it may take another return near the cue,
 so two shots can end up on the same missile. The 12 nautical mile envelope is
 nominal, not a guaranteed interception range.
 
-All three weapons are experimental, and multiplayer is untested.
+All the weapons are experimental. Multiplayer is tested for the LRMC carriers
+only, and every player in a lobby needs the mod.
 
 NOMM catalog support for this package has not been verified. Use the manual
 steps above.

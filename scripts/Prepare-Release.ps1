@@ -11,14 +11,16 @@ Set-StrictMode -Version Latest
 $workspacePath = Split-Path -Parent $PSScriptRoot
 $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
-if ($version -ne '0.3.0') { throw 'Review the packaging contract before preparing a different version.' }
+if ($version -ne '0.4.0') { throw 'Review the packaging contract before preparing a different version.' }
 $buildPath = [IO.Path]::GetFullPath($BuildDirectory, $PWD.Path)
 $karambitBuildPath = [IO.Path]::GetFullPath($KarambitBuildDirectory, $PWD.Path)
 $bundleName = "baanish-armory_$version.nobp"
 $sourceName = "baanish-armory_$version.source.zip"
-$karambitBundleName = 'baanish-karambit-prototype_0.1.0.nobp'
-$karambitSourceName = 'baanish-karambit-prototype_0.1.0.source.zip'
-$interloperBundleName = 'baanish-lrmc2_0.1.0.nobp'
+$nommName = "baanish-armory-v$version-nomm.zip"
+$listingTemplate = Get-Content -LiteralPath (Join-Path $workspacePath 'packaging/NOMNOM-MANIFEST.template.json') -Raw
+$listing = $listingTemplate -replace '@VERSION@', $version | ConvertFrom-Json
+$listingArtifact = $listing.artifacts[0]
+if ($listingArtifact.fileName -cne $nommName) { throw 'The catalog listing must name the NOMM archive.' }
 $runtimeName = 'Baanish.Karambit.dll'
 $runtimeRelativePath = 'runtime/' + $runtimeName
 
@@ -64,10 +66,12 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
     }
     $assetDirectory = Join-Path $workspacePath "unity/Assets/Blueprinter/Mods/$ModName"
     $expectedAssets = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
-    Get-ChildItem -LiteralPath $assetDirectory -File -Force |
-        Where-Object Name -NotIn @('modinfo.json', 'modinfo.json.meta', '.prototype-receipt.json') | ForEach-Object {
+    # Blueprinter exports every asset and its meta under the mod folder, but not the folder metas of its subfolders.
+    Get-ChildItem -LiteralPath $assetDirectory -File -Force -Recurse |
+        Where-Object { $_.Name -notin @('modinfo.json', 'modinfo.json.meta', '.prototype-receipt.json') -and
+            -not ($_.Extension -eq '.meta' -and (Test-Path -LiteralPath $_.FullName.Substring(0, $_.FullName.Length - 5) -PathType Container)) } | ForEach-Object {
             Assert-ReleaseFile $_.FullName
-            $expectedAssets["Assets/Blueprinter/Mods/$ModName/" + $_.Name] = $_.FullName
+            $expectedAssets["Assets/Blueprinter/Mods/$ModName/" + [IO.Path]::GetRelativePath($assetDirectory, $_.FullName).Replace('\', '/')] = $_.FullName
         }
     $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $Directory $SourceName))
     try {
@@ -96,19 +100,18 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
 }
 
 $checksums = Read-BuildChecksums $buildPath @($bundleName, $sourceName)
-$runtimeFiles = @($karambitBundleName, $karambitSourceName, $interloperBundleName, $runtimeRelativePath)
+$runtimeFiles = @($runtimeRelativePath)
 $karambitChecksums = Read-BuildChecksums $karambitBuildPath $runtimeFiles
-$inputRecord = Join-Path $karambitBuildPath 'interloper-inputs.txt'
+$inputRecord = Join-Path $buildPath 'interloper-inputs.txt'
 Assert-ReleaseFile $inputRecord
-$inputs = & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $karambitBuildPath $interloperBundleName)
+$inputs = & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-Path $buildPath $bundleName)
 if (Compare-Object $inputs (Get-Content -LiteralPath $inputRecord) -CaseSensitive) {
     throw 'Interloper assets differ from the build. Rebuild the bundles before packaging.'
 }
-Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 46
-Assert-BuildSource $karambitBuildPath 'baanish-karambit-prototype' '0.1.0' $karambitSourceName 58
+Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 204
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.AssemblyName]::GetAssemblyName($runtimePath)
-if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.3.0.0') {
+if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.4.0.0') {
     throw 'Karambit runtime identity or compiled version differs from the release.'
 }
 
@@ -125,12 +128,13 @@ for ($current = Split-Path -Parent $outputPath; $current; $current = Split-Path 
 if (Test-Path -LiteralPath $outputPath) { throw 'Release output already exists.' }
 New-Item -ItemType Directory -Path $outputPath | Out-Null
 $metadataPath = Join-Path $outputPath 'meta.json'
+# NOMM matches the installed mod to its catalog listing by this id, so both come from the listing template.
 [ordered]@{
-    id = 'baanish-armory'
+    id = $listing.id
     artifact = [ordered]@{
-        fileName = $runtimeName; version = $version; category = 'preRelease'; type = 'plugin'
-        gameVersion = '0.34.2'; downloadUrl = ''; hash = 'sha256:' + $karambitChecksums[$runtimeRelativePath]
-        dependencies = @(@{ id = 'com.nikkorap.blueprinter'; version = '2.0.1' }); incompatibilities = @()
+        fileName = $runtimeName; version = $version; category = $listingArtifact.category; type = $listingArtifact.type
+        gameVersion = $listingArtifact.gameVersion; downloadUrl = ''; hash = 'sha256:' + $karambitChecksums[$runtimeRelativePath]
+        dependencies = @($listingArtifact.dependencies); incompatibilities = @()
     }
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $metadataPath -Encoding utf8NoBOM
 
@@ -163,8 +167,6 @@ function Write-ReleaseArchive([string]$Name, [System.Collections.IDictionary]$Fi
 
 $payloadFiles = [ordered]@{
     $bundleName = Join-Path $buildPath $bundleName
-    $karambitBundleName = Join-Path $karambitBuildPath $karambitBundleName
-    $interloperBundleName = Join-Path $karambitBuildPath $interloperBundleName
     $runtimeName = $runtimePath
     'meta.json' = $metadataPath
     'README.md' = Join-Path $workspacePath 'docs/INSTALL.md'
@@ -185,6 +187,8 @@ foreach ($archiveName in $installArchives.Keys) {
 $repositoryFiles = [ordered]@{}
 foreach ($name in $sourceFiles) { $repositoryFiles["baanish-armory/$name"] = Join-Path $workspacePath $name }
 Write-ReleaseArchive "baanish-armory_$version-repository-source.zip" $repositoryFiles
+$listingTemplate -replace '@VERSION@', $version -replace '@SHA256@', (Get-ReleaseHash (Join-Path $outputPath $nommName)) |
+    Set-Content -LiteralPath (Join-Path $outputPath "baanish-armory-v$version-nomnom.json") -Encoding utf8NoBOM -NoNewline
 foreach ($name in @($bundleName, $sourceName)) {
     Copy-Item -LiteralPath (Join-Path $buildPath $name) -Destination (Join-Path $outputPath $name)
     if ((Get-ReleaseHash (Join-Path $outputPath $name)) -ne $checksums[$name]) { throw "Copy checksum mismatch: $name" }
@@ -202,6 +206,6 @@ $sourceSnapshot = @($sourceFiles | ForEach-Object { [ordered]@{ path = $_; sha25
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outputPath 'release-manifest.json') -Encoding utf8NoBOM
 Get-ChildItem -LiteralPath $outputPath -File | Sort-Object Name | ForEach-Object { (Get-ReleaseHash $_.FullName) + '  ' + $_.Name } |
     Set-Content -LiteralPath (Join-Path $outputPath 'SHA256SUMS.txt') -Encoding utf8NoBOM
-if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 13) { throw 'Expected exactly thirteen verified release files.' }
+if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 11) { throw 'Expected exactly eleven verified release files.' }
 Write-Host "Verified local release package: $outputPath"
 if ($PassThru) { $outputPath }

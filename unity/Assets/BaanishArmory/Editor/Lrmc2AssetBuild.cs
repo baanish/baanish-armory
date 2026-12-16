@@ -16,9 +16,7 @@ namespace BaanishArmory.Editor
     // Re-runnable: each run refreshes the copies from stock and keeps their GUIDs.
     public static class Lrmc2AssetBuild
     {
-        private const string ModName = "baanish-lrmc2";
-        private const string Version = "0.1.0";
-        private const string ModFolder = "Assets/Blueprinter/Mods/" + ModName;
+        private const string ModFolder = "Assets/Blueprinter/Mods/baanish-armory/lrmc";
         private const string ArmoryHardpointOp = "Assets/Blueprinter/Mods/baanish-armory/OpAddWeaponToHardpoint.asset";
 
         private const float StockLength = 4.4f, Length = 5f, Section = 0.9f, Mass = 1300, StockMass = 900, RadarSize = 0.02f;
@@ -98,29 +96,21 @@ namespace BaanishArmory.Editor
 
         private static string Stock(string relative) => BlueprinterSettings.GameAssetRootFolder + "/" + relative;
 
-        [MenuItem("Baanish Armory/Build LRMC-2 prototype")]
-        public static void AuthorAndBuild()
-        {
-            Author();
-            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
-            var output = Path.Combine(workspace, ".local", "builds", "lrmc2-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ"));
-            Directory.CreateDirectory(output);
-            Build(output);
-            Debug.Log("[BaanishArmory] Built LRMC-2 prototype to " + output);
-        }
+        [Serializable] private sealed class HardpointPayload { public string weaponJsonKey; }
 
-        internal static void Build(string output)
+        internal static void ValidateModels()
         {
             foreach (var path in Variants.SelectMany(v => Mounts.Select(m => v.Prefix + m.suffix + ".prefab").Append(v.Prefix + ".prefab")))
                 if (!AssetDatabase.GetDependencies(path).Contains(Lrmc2ModelImport.PrefabPath))
                     throw new InvalidDataException("Missing Interloper model in " + path);
-            DependencyBundleBuild.Build(ModName, ModName, Version, output);
-            var manifest = JsonUtility.FromJson<PatchManifest>(File.ReadAllText(BlueprinterSettings.GeneratedFolder + "/patch_manifest.json"));
-            if (manifest.modName != ModName || manifest.modVersion != Version ||
-                manifest.Ops.Count(op => op.opId == "OpAddWeaponToHardpoint") != Mounts.Length * Variants.Length)
-                throw new InvalidDataException("Unexpected Interloper manifest or hardpoint operations.");
-            if (new FileInfo(Path.Combine(output, ModName + "_" + Version + ".nobp")).Length == 0)
-                throw new InvalidDataException("Empty Interloper bundle.");
+        }
+
+        // The carriers ship inside the baanish-armory bundle, so PrototypeBuild hands them the combined manifest.
+        internal static void ValidateManifest(PatchManifest manifest)
+        {
+            if (manifest.Ops.Where(op => op.opId == "OpAddWeaponToHardpoint")
+                .Count(op => JsonUtility.FromJson<HardpointPayload>(op.payloadJson).weaponJsonKey.StartsWith("baanish_lrmc", StringComparison.Ordinal)) != Mounts.Length * Variants.Length)
+                throw new InvalidDataException("Unexpected carrier hardpoint operations.");
         }
 
         [MenuItem("Baanish Armory/Author LRMC-2 Interloper")]
@@ -128,8 +118,6 @@ namespace BaanishArmory.Editor
         {
             GameAssetSetup.InitializeGameTasks();
             Directory.CreateDirectory(ModFolder);
-            File.WriteAllText(ModFolder + "/modinfo.json", "{\n  \"displayName\": \"" + ModName + "\",\n  \"version\": \"" + Version + "\"\n}\n");
-            AssetDatabase.ImportAsset(ModFolder + "/modinfo.json", ImportAssetOptions.ForceSynchronousImport);
             foreach (var variant in Variants)
                 AuthorVariant(variant);
             AssetDatabase.SaveAssets();

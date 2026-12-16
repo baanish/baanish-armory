@@ -67,10 +67,10 @@ namespace BaanishArmory.Editor
                 throw new InvalidOperationException("Finish play mode or compilation before building.");
 
             var info = JsonUtility.FromJson<ModInfo>(File.ReadAllText(ModFolder + "/modinfo.json"));
-            if (info.displayName != ModName || info.version != "0.3.0" || !ModBuilder.ValidateVersion(info.version, out var version))
-                throw new InvalidDataException("Expected the authored baanish-armory 0.3.0 source.");
+            if (info.displayName != ModName || info.version != "0.4.0" || !ModBuilder.ValidateVersion(info.version, out var version))
+                throw new InvalidDataException("Expected the authored baanish-armory 0.4.0 source.");
             var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
-            var baseline = JsonUtility.FromJson<SourceBaseline>(File.ReadAllText(Path.Combine(workspace, "config", "prototype-baseline-0.3.0.json")));
+            var baseline = JsonUtility.FromJson<SourceBaseline>(File.ReadAllText(Path.Combine(workspace, "config", "prototype-baseline-0.4.0.json")));
             ValidateSourceBaseline(workspace, baseline);
             if (Application.unityVersion != baseline.unityVersion)
                 throw new InvalidDataException("Use Unity " + baseline.unityVersion + " for this source baseline.");
@@ -78,9 +78,10 @@ namespace BaanishArmory.Editor
             GameAssetSetup.InitializeGameTasks();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameAssetSetup.VerifyImportedReferences();
+            // Blueprinter collects the karambit and lrmc subfolders into this one mod and bundle.
             var assets = BlueprinterAssets.GetModAssetPaths(ModName);
-            if (assets.Length != 23)
-                throw new InvalidDataException("Unexpected authored asset count for this prototype version.");
+            if (assets.Length != 102)
+                throw new InvalidDataException("Expected 23 Eyeball-XL and Lance, 29 Karambit and 50 carrier assets.");
             foreach (var path in assets)
             {
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
@@ -99,6 +100,8 @@ namespace BaanishArmory.Editor
             }
             ValidatePrototypeSettings();
             ValidateVisualModel();
+            KarambitAssetBuild.Validate();
+            Lrmc2AssetBuild.ValidateModels();
 
             var output = Path.Combine(workspace, ".local", "builds", "prototype-" + DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"));
             if (Directory.Exists(output))
@@ -128,7 +131,10 @@ namespace BaanishArmory.Editor
                 if (HashFile(bundle) != HashFile(cache))
                     throw new InvalidDataException("Output bundle differs from Unity's build cache.");
                 var manifestPath = "Assets/Blueprinter/Generated/patch_manifest.json";
-                ValidateManifest(JsonUtility.FromJson<PatchManifest>(File.ReadAllText(manifestPath)), version);
+                var manifest = JsonUtility.FromJson<PatchManifest>(File.ReadAllText(manifestPath));
+                ValidateManifest(manifest, version);
+                KarambitAssetBuild.ValidateBuild(manifest, output);
+                Lrmc2AssetBuild.ValidateManifest(manifest);
                 File.Copy(manifestPath, Path.Combine(output, "patch_manifest.json"));
 
                 var source = Path.Combine(output, ModName + "_" + version + ".source.zip");
@@ -167,12 +173,13 @@ namespace BaanishArmory.Editor
             }
             var registrations = manifest.Ops.Where(op => op.opId == "OpAddWeaponToHardpoint")
                 .Select(op => JsonUtility.FromJson<HardpointPayload>(op.payloadJson)).ToList();
-            if (registrations.Count != 2)
-                throw new InvalidDataException("Expected one hardpoint registration per weapon.");
+            if (registrations.Count != 20)
+                throw new InvalidDataException("Expected one hardpoint registration per mount: 2 here, 6 Karambit and 12 carrier.");
             RequireRegistration(registrations, "baanish_eyeball_xl_single", new[] { ("EW1", new[] { 4 }) });
             RequireRegistration(registrations, "baanish_agk4_lance_4pod", LanceAssetBuild.Hardpoints);
             var entries = manifest.Ops.Where(op => op.opId == "OpAddToEncyclopedia")
-                .SelectMany(op => JsonUtility.FromJson<EncyclopediaPayload>(op.payloadJson).entries).Select(entry => entry.locator).ToList();
+                .SelectMany(op => JsonUtility.FromJson<EncyclopediaPayload>(op.payloadJson).entries).Select(entry => entry.locator)
+                .Where(locator => locator.LastIndexOf('/') == ModFolder.Length).ToList();
             var expected = new[] { "baanish_eyeball_xl_definition", "baanish_eyeball_xl_single", "baanish_agk4_lance_definition", "baanish_agk4_lance_4pod" }
                 .Select(name => ModFolder + "/" + name + ".asset");
             if (entries.Count != 4 || !new HashSet<string>(entries).SetEquals(expected))
@@ -384,10 +391,10 @@ namespace BaanishArmory.Editor
 
         private static void ValidateSourceBaseline(string workspace, SourceBaseline baseline)
         {
-            if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.3.0" ||
+            if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.4.0" ||
                 baseline.unityVersion != "2022.3.62f2" || baseline.hashPolicy != "png-bytes;other-files-utf8-lf-no-bom" ||
-                baseline.files == null || baseline.files.Length != 49)
-                throw new InvalidDataException("Expected the checked-in 0.3.0 source baseline with 49 files.");
+                baseline.files == null || baseline.files.Length != 51)
+                throw new InvalidDataException("Expected the checked-in 0.4.0 source baseline with 51 files.");
             var relativeMod = "unity/" + ModFolder;
             var modPath = Path.GetFullPath(Path.Combine(workspace, relativeMod));
             var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -409,7 +416,8 @@ namespace BaanishArmory.Editor
             }
             var actual = Directory.GetFiles(modPath).Where(path => Path.GetFileName(path) != ".prototype-receipt.json")
                 .Concat(new[] { modPath + ".meta" });
-            if (Directory.GetDirectories(modPath).Length != 0 || !expected.SetEquals(actual))
+            var subfolders = Directory.GetDirectories(modPath).Select(Path.GetFileName);
+            if (!subfolders.OrderBy(name => name, StringComparer.Ordinal).SequenceEqual(new[] { "karambit", "lrmc" }) || !expected.SetEquals(actual))
                 throw new InvalidDataException("Unexpected authored files or missing asset metas; update the reviewed baseline for intentional source changes.");
         }
 
