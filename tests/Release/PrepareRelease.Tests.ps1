@@ -36,7 +36,7 @@ New-Item -ItemType Directory -Path $mainBuild, (Join-Path $karambitBuild 'runtim
 function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
     $assetDirectory = Join-Path $fixturePath "unity/Assets/Blueprinter/Mods/$ModName"
     [IO.File]::WriteAllText((Join-Path $Directory "$($ModName)_$Version.nobp"), "fixture bundle $ModName $Version")
-    @{ modName = $ModName; modVersion = $Version; gameVersion = '0.34.2' } | ConvertTo-Json |
+    @{ modName = $ModName; modVersion = $Version; gameVersion = '0.34.6' } | ConvertTo-Json |
         Set-Content -LiteralPath (Join-Path $Directory 'patch_manifest.json') -Encoding utf8NoBOM
     $archive = [IO.Compression.ZipFile]::Open((Join-Path $Directory "$($ModName)_$Version.source.zip"), [IO.Compression.ZipArchiveMode]::Create)
     try {
@@ -107,7 +107,7 @@ $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw |
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
     $artifact.version -ceq '0.4.0' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
-    $artifact.gameVersion -ceq '0.34.2' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
+    $artifact.gameVersion -ceq '0.34.6' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
 $payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.4.0.nobp', 'meta.json',
