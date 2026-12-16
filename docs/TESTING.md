@@ -22,6 +22,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | LRMC carriers | [AI pilots carry and launch them](#ai-pilots-carry-and-launch-them) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [A jammed carrier releases untracked](#a-jammed-carrier-releases-untracked) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Multiplayer](#multiplayer) | Observed | f407db2, DLL b585df7e | no |
+| Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 
 ## SAAM-18 Karambit
 
@@ -73,7 +74,7 @@ Latest result, Observed. An Ifrit at 609.6 m fired 20 Karambits at 20 inbound AS
 
 Repeat it by hand:
 
-1. Build the `SAAM-18 Karambit - Ignus Interception` mission with `scripts/New-KarambitMission.ps1` ([BUILD.md](BUILD.md#local-development-mission-and-install-scripts)) and start it. The Ifrit starts at 609.6 m heading north with 20 Karambits.
+1. Build the `SAAM-18 Karambit - Ignus Interception` mission with `scripts/New-KarambitMission.ps1` ([BUILD.md](BUILD.md#local-development-mission-scripts)) and start it. The Ifrit starts at 609.6 m heading north with 20 Karambits.
 2. Hold altitude and heading. The 20 inbound missiles spawn 2 s after the start and show as tracks at 3 s.
 3. Select all 20 tracks. Once all 20 are inside 12 nautical miles, select SAAM-18 and use burst fire to send all 20.
 4. Look for: 20 launches, 20 inbound missiles destroyed, no Karambit flying on after the salvo, and no Karambit warning or error in `BepInEx/LogOutput.log`.
@@ -226,3 +227,22 @@ Repeat it by hand:
 1. Host a session and have a second player join.
 2. As the client, fire a carrier at a target 20 km away.
 3. Look for: the carrier's wings and fins deployed on both screens, the bay opening about 8 km out, and the kill.
+
+## Install
+
+### Old Karambit prototype left installed
+
+Proves 0.4.0 still loads and plays when the old `baanish-karambit-prototype` folder stays in `BepInEx/plugins`.
+
+Latest result, Observed, game build 26327221 with Blueprinter 2.1.1:
+
+- With the 0.3.0 `Baanish.Karambit.dll` next to the 0.4.0 one, BepInEx skipped the 0.3.0 plugin because a newer version with the same ID was present.
+- With `baanish-karambit-prototype_0.1.0.nobp` next to `baanish-armory_0.4.0.nobp`, Blueprinter loaded both and logged a duplicate key warning for each of the 7 Karambit entries in the old bundle (the missile and its 6 mounts). The 0.4.0 bundle loaded first and kept them. A jammed Interloper then flew on and released both Scythes on a passing CI-22.
+- With a separate `baanish-lrmc` bundle added as well, its 15 carrier entries were skipped the same way and the run passed. One of two such launches crashed while loading the bundles; the other launch and every launch without that extra bundle loaded cleanly.
+- Nothing guarantees the 0.4.0 bundle loads first, so the install guide tells players to remove the old folders.
+
+Repeat it by hand:
+
+1. Install 0.4.0 and leave the old `baanish-karambit-prototype` folder in `BepInEx/plugins`.
+2. Launch the game and open `BepInEx/LogOutput.log`.
+3. Look for: `Skipping [SAAM-18 Karambit 0.3.0]`, duplicate key warnings from `baanish-karambit-prototype`, and SAAM-18 in the Ifrit's loadout.

@@ -52,5 +52,10 @@ if ($buildProcess.ExitCode -ne 0) { throw "Unity exited with code $($buildProces
 $completion = @(Select-String -LiteralPath $logPath -Pattern '^\[BaanishArmory\] Build and source export complete: (.+)$')
 if ($completion.Count -ne 1) { throw "Unity did not record a completed prototype build. Inspect $logPath" }
 $buildDirectory = $completion[0].Matches[0].Groups[1].Value
+$bundles = @(Get-ChildItem -LiteralPath $buildDirectory -Filter '*.nobp')
+if ($bundles.Count -ne 1) { throw "Expected one bundle in $buildDirectory" }
+# Prepare-Release compares this record to detect carrier model changes made after the bundle was built.
+& (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle $bundles[0].FullName |
+    Set-Content -LiteralPath (Join-Path $buildDirectory 'interloper-inputs.txt') -Encoding utf8NoBOM
 Write-Host "Verified build completion: $buildDirectory"
 if ($PassThru) { $buildDirectory }

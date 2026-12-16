@@ -16,7 +16,7 @@ foreach ($name in $sourceFiles) {
     if ($name -match '(^|/)(\.local|\.git|_donotship|Library|Temp|UserSettings|Logs|BlueprinterCache|Generated|nuclearoption|TextMesh Pro|155mmrailgun|Example)(/|$)' -or
         $name -match '(?i)\.(dll|pdb|nobp|zip|blend\d*)$|\.prototype-receipt\.json$' -or
         $name -match '(^|/)\.\.?(/|$)|\\|:|^/|//|/$' -or
-$name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README\.md|LICENSE|CONTRIBUTING\.md|THIRD-PARTY-NOTICES\.md|docs/[^/]+\.md|docs/images/ifrit-(scythe|karambit)\.webp|config/(prototype-baseline-0\.3\.0\.json|game-asset-references\.json|release-source-files\.txt)|scripts/(Build-Prototype|Prepare-Release|Publish-Release|Test-Source|Build-Karambit|Get-InterloperInputs|New-KarambitMission|New-KarambitStockMission|New-Lrmc2Mission|Install-Karambit)\.ps1|src/Karambit/[^/]+\.(cs|csproj)|tests/Karambit/[^/]+\.(cs|csproj)|tests/Release/PrepareRelease\.Tests\.ps1|art/references/(eyeball-xl-lineart-clean-reference|karambit-angled-rack-sketch|karambit-upward-radar-sketch)\.png|art/source/karambit/build_karambit\.py|art/source/lance/[^/]+\.(py|png)|art/source/lrmc2/[^/]+\.(py|png)|unity/.+)$') {
+$name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README\.md|LICENSE|CONTRIBUTING\.md|THIRD-PARTY-NOTICES\.md|docs/[^/]+\.md|packaging/NOMNOM-MANIFEST\.template\.json|docs/images/ifrit-(scythe|karambit)\.webp|config/(prototype-baseline-0\.4\.0\.json|game-asset-references\.json|release-source-files\.txt)|scripts/(Build-Prototype|Prepare-Release|Publish-Release|Test-Source|Build-Karambit|Get-InterloperInputs|New-KarambitMission|New-KarambitStockMission|New-Lrmc2Mission)\.ps1|src/Karambit/[^/]+\.(cs|csproj)|tests/Karambit/[^/]+\.(cs|csproj)|tests/Release/PrepareRelease\.Tests\.ps1|art/references/(eyeball-xl-lineart-clean-reference|karambit-angled-rack-sketch|karambit-upward-radar-sketch)\.png|art/source/karambit/build_karambit\.py|art/source/lance/[^/]+\.(py|png)|art/source/lrmc2/[^/]+\.(py|png)|unity/.+)$') {
         throw "Unexpected public source file: $name"
     }
     $path = Join-Path $workspacePath $name
@@ -32,15 +32,15 @@ $name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README
         if ($parseErrors.Count) { throw "PowerShell syntax error in ${name}: $($parseErrors.Message -join '; ')" }
     }
 }
-foreach ($required in @('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md', 'docs/INSTALL.md', 'docs/BUILD.md', 'unity/LICENSE', 'config/prototype-baseline-0.3.0.json', '.github/workflows/ci.yml', 'scripts/Test-Source.ps1')) {
+foreach ($required in @('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md', 'docs/INSTALL.md', 'docs/BUILD.md', 'unity/LICENSE', 'config/prototype-baseline-0.4.0.json', '.github/workflows/ci.yml', 'scripts/Test-Source.ps1')) {
     if ($required -cnotin $sourceFiles) { throw "Required public source is excluded: $required" }
 }
 
-$baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.3.0.json') -Raw | ConvertFrom-Json
-if ($baseline.schemaVersion -ne 1 -or $baseline.modVersion -cne '0.3.0' -or
+$baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.4.0.json') -Raw | ConvertFrom-Json
+if ($baseline.schemaVersion -ne 1 -or $baseline.modVersion -cne '0.4.0' -or
     $baseline.unityVersion -cne '2022.3.62f2' -or $baseline.hashPolicy -cne 'png-bytes;other-files-utf8-lf-no-bom' -or
-    @($baseline.files).Count -ne 49) {
-    throw 'Expected the reviewed 0.3.0 baseline schema, versions, hash policy and 49 authored files.'
+    @($baseline.files).Count -ne 51) {
+    throw 'Expected the reviewed 0.4.0 baseline schema, versions, hash policy and 51 authored files.'
 }
 $modFolder = 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $expected = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -62,7 +62,9 @@ foreach ($file in $baseline.files) {
 }
 $modPath = Join-Path $workspacePath $modFolder
 $actual = @($modFolder + '.meta') + @(Get-ChildItem -LiteralPath $modPath -File -Force | Where-Object Name -NE '.prototype-receipt.json' | ForEach-Object { "$modFolder/$($_.Name)" })
-if (@(Get-ChildItem -LiteralPath $modPath -Directory -Force).Count -or -not $expected.SetEquals([string[]]$actual)) {
+# The Karambit and the LRMC carriers are generated into these subfolders of the one baanish-armory mod.
+$subfolders = @(Get-ChildItem -LiteralPath $modPath -Directory -Force | ForEach-Object Name | Sort-Object)
+if (($subfolders -join ',') -cne 'karambit,lrmc' -or -not $expected.SetEquals([string[]]$actual)) {
     throw 'Unexpected authored files or missing asset metas; review the source baseline.'
 }
 $modInfo = Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json
@@ -71,4 +73,40 @@ if ($modInfo.version -cne $baseline.modVersion -or $editorVersion.Count -ne 1 -o
     $editorVersion[0].Matches[0].Groups[1].Value -cne $baseline.unityVersion) {
     throw 'Mod or Unity project version differs from the reviewed baseline.'
 }
-"Verified $($sourceFiles.Count) public source files and $($expected.Count) baseline hashes."
+
+# Missions, saved loadouts and other mods that offer these weapons as optional extras refer to them by these keys, so a
+# published key never changes. A new weapon or mount adds its key here. Each key also names its asset (a weapon's asset adds
+# _definition), so a key cannot move to another weapon or mount.
+$publishedWeaponKeys = @('baanish_agk4_lance', 'baanish_eyeball_xl', 'baanish_karambit', 'baanish_lrmc2', 'baanish_lrmc2b', 'baanish_lrmc4g')
+$publishedMountKeys = @(
+    'baanish_agk4_lance_4pod', 'baanish_eyeball_xl_single',
+    'baanish_karambit_2_external', 'baanish_karambit_2_internal', 'baanish_karambit_4_external',
+    'baanish_karambit_4_internal', 'baanish_karambit_6_external', 'baanish_karambit_6_internal',
+    'baanish_lrmc2_bay', 'baanish_lrmc2_bayaft', 'baanish_lrmc2_bayouter', 'baanish_lrmc2_single',
+    'baanish_lrmc2b_bay', 'baanish_lrmc2b_bayaft', 'baanish_lrmc2b_bayouter', 'baanish_lrmc2b_single',
+    'baanish_lrmc4g_bay', 'baanish_lrmc4g_bayaft', 'baanish_lrmc4g_bayouter', 'baanish_lrmc4g_single')
+$weaponKeys = [Collections.Generic.List[string]]::new()
+$mountKeys = [Collections.Generic.List[string]]::new()
+$offeredKeys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($name in $sourceFiles -cmatch '^unity/Assets/Blueprinter/Mods/.+\.asset$') {
+    foreach ($line in [IO.File]::ReadAllLines((Join-Path $workspacePath $name))) {
+        if ($line -cmatch '^  jsonKey: (\S+)$') {
+            if ($Matches[1] -cne ([IO.Path]::GetFileNameWithoutExtension($name) -creplace '_definition$', '')) {
+                throw "Key $($Matches[1]) does not name its asset: $name"
+            }
+            if ($name.EndsWith('_definition.asset', [StringComparison]::Ordinal)) { $weaponKeys.Add($Matches[1]) } else { $mountKeys.Add($Matches[1]) }
+        } elseif ($line -cmatch '^  weaponJsonKey: (\S+)$') {
+            [void]$offeredKeys.Add($Matches[1])
+        }
+    }
+}
+if (Compare-Object ($weaponKeys | Sort-Object) $publishedWeaponKeys -CaseSensitive -SyncWindow 0) {
+    throw "Weapon keys differ from the published keys: $($weaponKeys -join ', ')"
+}
+if (Compare-Object ($mountKeys | Sort-Object) $publishedMountKeys -CaseSensitive -SyncWindow 0) {
+    throw "Mount keys differ from the published keys: $($mountKeys -join ', ')"
+}
+if (-not $offeredKeys.SetEquals([string[]]$publishedMountKeys)) {
+    throw 'Every published mount must be offered on a hardpoint, and only published mounts.'
+}
+"Verified $($sourceFiles.Count) public source files, $($expected.Count) baseline hashes and $($publishedWeaponKeys.Count + $publishedMountKeys.Count) published keys."
