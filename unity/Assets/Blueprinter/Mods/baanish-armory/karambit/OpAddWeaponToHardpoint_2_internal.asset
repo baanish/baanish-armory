@@ -16,3 +16,7 @@ MonoBehaviour:
   aircraft:
   - aircraftJsonKey: SmallFighter1
     hardpointIndices: 0100000002000000
+  - aircraftJsonKey: Aryx_F22E_StrikeRaptor
+    hardpointIndices: 0600000007000000
+  - aircraftJsonKey: NukeOps_Huntsmen
+    hardpointIndices: 01000000

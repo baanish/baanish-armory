@@ -468,6 +468,7 @@ namespace BaanishArmory.Editor
             op.name = Path.GetFileNameWithoutExtension(path);
             var so = new SerializedObject(op);
             Set(so, "weaponJsonKey", key + suffix);
+            hardpoints = hardpoints.Concat(ModdedAircraftMounts.For(key + suffix)).ToArray();
             var aircraft = so.FindProperty("aircraft");
             aircraft.arraySize = hardpoints.Length;
             for (var i = 0; i < hardpoints.Length; i++)

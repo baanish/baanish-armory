@@ -522,7 +522,7 @@ namespace BaanishArmory.Editor
                 AssetDatabase.CreateAsset(op, path);
             }
             op.weaponJsonKey = "baanish_karambit_" + mount.key;
-            op.aircraft = mount.hardpoints.Select(h => new OpAddWeaponToHardpoint.AircraftTarget
+            op.aircraft = mount.hardpoints.Concat(ModdedAircraftMounts.For(op.weaponJsonKey)).Select(h => new OpAddWeaponToHardpoint.AircraftTarget
             {
                 aircraftJsonKey = h.aircraft,
                 hardpointIndices = h.sets.ToList(),
@@ -589,8 +589,9 @@ namespace BaanishArmory.Editor
             foreach (var mount in Mounts)
             {
                 var operation = Load<OpAddWeaponToHardpoint>(ModFolder + "/OpAddWeaponToHardpoint_" + mount.key + ".asset");
-                if (operation.weaponJsonKey != "baanish_karambit_" + mount.key || operation.aircraft.Count != mount.hardpoints.Length ||
-                    mount.hardpoints.Any(target => !operation.aircraft.Any(actual => actual.aircraftJsonKey == target.aircraft &&
+                var registered = mount.hardpoints.Concat(ModdedAircraftMounts.For("baanish_karambit_" + mount.key)).ToArray();
+                if (operation.weaponJsonKey != "baanish_karambit_" + mount.key || operation.aircraft.Count != registered.Length ||
+                    registered.Any(target => !operation.aircraft.Any(actual => actual.aircraftJsonKey == target.aircraft &&
                         actual.hardpointIndices.SequenceEqual(target.sets))))
                     throw new InvalidDataException("Unexpected Karambit hardpoint registration: " + mount.key);
                 var asset = new SerializedObject(Load<Object>(MountPath(mount) + ".asset"));
