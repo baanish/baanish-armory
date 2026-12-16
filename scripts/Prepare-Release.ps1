@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$BuildDirectory,
     [Parameter(Mandatory)][string]$KarambitBuildDirectory,
+    [string]$GameDir = $env:NUCLEAR_OPTION_DIR,
     [switch]$PassThru
 )
 
@@ -12,12 +13,29 @@ $workspacePath = Split-Path -Parent $PSScriptRoot
 $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
 if ($version -ne '0.4.0') { throw 'Review the packaging contract before preparing a different version.' }
+if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
+# Unity stores Application.version, the game version players and the mod catalog see, in globalgamemanagers. It is the
+# file's only text shaped like 0.x.y: its other version strings are Unity's own (2022.3.62f2) and platform bundle versions (1.0).
+$gameSettingsPath = Join-Path ([IO.Path]::GetFullPath($GameDir, $PWD.Path)) 'NuclearOption_Data/globalgamemanagers'
+if (-not (Test-Path -LiteralPath $gameSettingsPath -PathType Leaf)) { throw "No installed game to read its version from: $gameSettingsPath not found" }
+$gameVersions = @([regex]::Matches([IO.File]::ReadAllText($gameSettingsPath, [Text.Encoding]::Latin1), '(?<![\d.])0\.\d+\.\d+(?![\d.])') |
+    ForEach-Object Value | Select-Object -Unique)
+if ($gameVersions.Count -ne 1) { throw "Expected one game version in $gameSettingsPath, found $($gameVersions -join ', ')" }
+$gameVersion = $gameVersions[0]
+Write-Host "Installed Nuclear Option version: $gameVersion"
+foreach ($document in 'README.md', 'docs/INSTALL.md') {
+    $requirements = [regex]::Matches((Get-Content -LiteralPath (Join-Path $workspacePath $document) -Raw), 'Nuclear Option (\d+\.\d+\.\d+)')
+    if ($requirements.Count -eq 0) { throw "$document must name the required game as Nuclear Option $gameVersion." }
+    foreach ($match in $requirements) {
+        if ($match.Groups[1].Value -cne $gameVersion) { throw "$document names Nuclear Option $($match.Groups[1].Value), but the installed game is $gameVersion." }
+    }
+}
 $buildPath = [IO.Path]::GetFullPath($BuildDirectory, $PWD.Path)
 $karambitBuildPath = [IO.Path]::GetFullPath($KarambitBuildDirectory, $PWD.Path)
 $bundleName = "baanish-armory_$version.nobp"
 $sourceName = "baanish-armory_$version.source.zip"
 $nommName = "baanish-armory-v$version-nomm.zip"
-$listingTemplate = Get-Content -LiteralPath (Join-Path $workspacePath 'packaging/NOMNOM-MANIFEST.template.json') -Raw
+$listingTemplate = (Get-Content -LiteralPath (Join-Path $workspacePath 'packaging/NOMNOM-MANIFEST.template.json') -Raw) -replace '@GAME_VERSION@', $gameVersion
 $listing = $listingTemplate -replace '@VERSION@', $version | ConvertFrom-Json
 $listingArtifact = $listing.artifacts[0]
 if ($listingArtifact.fileName -cne $nommName) { throw 'The catalog listing must name the NOMM archive.' }
@@ -61,7 +79,7 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
     $manifestPath = Join-Path $Directory 'patch_manifest.json'
     Assert-ReleaseFile $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.modName -cne $ModName -or $manifest.modVersion -cne $ModVersion -or $manifest.gameVersion -cne '0.34.6') {
+    if ($manifest.modName -cne $ModName -or $manifest.modVersion -cne $ModVersion -or $manifest.gameVersion -cne $gameVersion) {
         throw "Build manifest does not match the release candidate: $ModName"
     }
     $assetDirectory = Join-Path $workspacePath "unity/Assets/Blueprinter/Mods/$ModName"
