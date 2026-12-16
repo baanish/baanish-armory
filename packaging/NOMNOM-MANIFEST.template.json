@@ -20,6 +20,7 @@
   "githubOwner": "baanish",
   "githubRepoName": "baanish-armory",
   "autoUpdateArtifacts": "True",
+  "isAiAssisted": "True",
   "artifacts": [
     {
       "fileName": "baanish-armory-v@VERSION@-nomm.zip",
