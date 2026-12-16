@@ -31,7 +31,7 @@ art/source/lrmc2/lrmc2_icon.py
 art/source/lrmc2/render_carriage.py
 art/source/lrmc2/render_stock.py
 config/game-asset-references.json
-config/prototype-baseline-0.4.0.json
+config/prototype-baseline-0.5.0.json
 config/release-source-files.txt
 docs/BUILD.md
 docs/DESIGN.md
