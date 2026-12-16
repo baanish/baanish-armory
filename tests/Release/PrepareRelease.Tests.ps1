@@ -47,7 +47,8 @@ New-Item -ItemType Directory -Path $mainBuild, (Join-Path $karambitBuild 'runtim
 function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
     $assetDirectory = Join-Path $fixturePath "unity/Assets/Blueprinter/Mods/$ModName"
     [IO.File]::WriteAllText((Join-Path $Directory "$($ModName)_$Version.nobp"), "fixture bundle $ModName $Version")
-    @{ modName = $ModName; modVersion = $Version; gameVersion = $gameVersion } | ConvertTo-Json |
+    $projectGameVersion = (Get-Content -LiteralPath (Join-Path $fixturePath 'config/game-asset-references.json') -Raw | ConvertFrom-Json).gameVersion
+    @{ modName = $ModName; modVersion = $Version; gameVersion = $projectGameVersion } | ConvertTo-Json |
         Set-Content -LiteralPath (Join-Path $Directory 'patch_manifest.json') -Encoding utf8NoBOM
     $archive = [IO.Compression.ZipFile]::Open((Join-Path $Directory "$($ModName)_$Version.source.zip"), [IO.Compression.ZipArchiveMode]::Create)
     try {
