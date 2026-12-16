@@ -76,6 +76,21 @@ Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body w
 - **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.
 - **Damage:** the carrier body is inert. All its damage comes from the missiles it releases.
 
+## AI loadouts
+
+Most AI aircraft pick each pylon's weapon at random, so they already carry Armory weapons wherever they are mounted. Six airframes instead spawn with one of their stock presets. Armory adds a preset to five of them, each a copy of a stock preset with Armory weapons on the listed pylons. The AI picks one preset per spawn at random, so the stock presets still appear as often as each other.
+
+| Aircraft | Armory preset | Copied from | Change |
+| --- | --- | --- | --- |
+| A-19 Brawler | Lance Rockets | Kingpins | AGK-4 Lance on the inner and outer fuselage pylons |
+| UH-90 Ibis | Lance Gunship | Gunship | AGK-4 Lance on both fuselage pylons |
+| VT-7 Vagrant | Lance Strike | Vanilla | AGK-4 Lance on the center pylon |
+| Alkyon AB-4 | Trojan SEAD | SEAD | LRMC-4G Trojan on the wing pylons |
+| Alkyon AB-4 | Interloper Truck | Missile Truck | LRMC-2 Interloper on the wing pylons |
+| SFB-81 Darkreach | Trojan Carriers | Cruise Missiles | LRMC-4G Trojan in all three weapon bays (six carriers) |
+
+The VL-49 Tarantula has no Armory mount, so it keeps its stock presets only.
+
 ## Compatibility and known limits
 
 The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.4.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
