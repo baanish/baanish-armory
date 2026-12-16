@@ -79,7 +79,9 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
     $manifestPath = Join-Path $Directory 'patch_manifest.json'
     Assert-ReleaseFile $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.modName -cne $ModName -or $manifest.modVersion -cne $ModVersion -or $manifest.gameVersion -cne $gameVersion) {
+    # Blueprinter records the game version the Unity project imports its stock assets from, not the installed game.
+    $projectGameVersion = (Get-Content -LiteralPath (Join-Path $workspacePath 'config/game-asset-references.json') -Raw | ConvertFrom-Json).gameVersion
+    if ($manifest.modName -cne $ModName -or $manifest.modVersion -cne $ModVersion -or $manifest.gameVersion -cne $projectGameVersion) {
         throw "Build manifest does not match the release candidate: $ModName"
     }
     $assetDirectory = Join-Path $workspacePath "unity/Assets/Blueprinter/Mods/$ModName"
