@@ -24,7 +24,9 @@ if ($gameVersions.Count -ne 1) { throw "Expected one game version in $gameSettin
 $gameVersion = $gameVersions[0]
 Write-Host "Installed Nuclear Option version: $gameVersion"
 foreach ($document in 'README.md', 'docs/INSTALL.md') {
-    foreach ($match in [regex]::Matches((Get-Content -LiteralPath (Join-Path $workspacePath $document) -Raw), 'Nuclear Option (\d+\.\d+\.\d+)')) {
+    $requirements = [regex]::Matches((Get-Content -LiteralPath (Join-Path $workspacePath $document) -Raw), 'Nuclear Option (\d+\.\d+\.\d+)')
+    if ($requirements.Count -eq 0) { throw "$document must name the required game as Nuclear Option $gameVersion." }
+    foreach ($match in $requirements) {
         if ($match.Groups[1].Value -cne $gameVersion) { throw "$document names Nuclear Option $($match.Groups[1].Value), but the installed game is $gameVersion." }
     }
 }
