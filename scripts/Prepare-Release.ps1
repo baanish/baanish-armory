@@ -61,7 +61,7 @@ function Assert-BuildSource([string]$Directory, [string]$ModName, [string]$ModVe
     $manifestPath = Join-Path $Directory 'patch_manifest.json'
     Assert-ReleaseFile $manifestPath
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.modName -cne $ModName -or $manifest.modVersion -cne $ModVersion -or $manifest.gameVersion -cne '0.34.2') {
+    if ($manifest.modName -cne $ModName -or $manifest.modVersion -cne $ModVersion -or $manifest.gameVersion -cne '0.34.6') {
         throw "Build manifest does not match the release candidate: $ModName"
     }
     $assetDirectory = Join-Path $workspacePath "unity/Assets/Blueprinter/Mods/$ModName"

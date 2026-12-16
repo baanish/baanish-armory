@@ -1,6 +1,6 @@
 # Install baanish-armory 0.4.0
 
-You need Nuclear Option 0.34.2, BepInEx 5 for Windows x64, and
+You need Nuclear Option 0.34.6, BepInEx 5 for Windows x64, and
 [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases).
 Keep Blueprinter enabled.
 
