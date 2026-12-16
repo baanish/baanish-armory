@@ -16,3 +16,5 @@ MonoBehaviour:
   aircraft:
   - aircraftJsonKey: Fighter1
     hardpointIndices: 02000000
+  - aircraftJsonKey: Aryx_Interceptor1
+    hardpointIndices: 0500000006000000

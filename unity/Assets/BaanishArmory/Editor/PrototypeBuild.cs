@@ -191,7 +191,7 @@ namespace BaanishArmory.Editor
             var registration = registrations.Find(candidate => candidate.weaponJsonKey == weapon)
                 ?? throw new InvalidDataException("Missing hardpoint registration for " + weapon);
             var actual = registration.aircraft.Select(entry => entry.aircraftJsonKey + ":" + string.Join(",", entry.hardpointIndices)).ToList();
-            if (!actual.SequenceEqual(expected.Select(entry => entry.aircraft + ":" + string.Join(",", entry.sets))))
+            if (!actual.SequenceEqual(expected.Concat(ModdedAircraftMounts.For(weapon)).Select(entry => entry.aircraft + ":" + string.Join(",", entry.sets))))
                 throw new InvalidDataException("Unexpected hardpoints for " + weapon + ": " + string.Join(" ", actual));
         }
 
