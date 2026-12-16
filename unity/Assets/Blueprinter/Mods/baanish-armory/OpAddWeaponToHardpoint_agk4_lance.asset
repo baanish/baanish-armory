@@ -32,3 +32,15 @@ MonoBehaviour:
     hardpointIndices: 01000000
   - aircraftJsonKey: COIN
     hardpointIndices: 02000000
+  - aircraftJsonKey: P_Trisurface1
+    hardpointIndices: 060000000700000008000000
+  - aircraftJsonKey: Aryx_F16M_KingViper
+    hardpointIndices: 03000000
+  - aircraftJsonKey: Aryx_PropAttacker1
+    hardpointIndices: 02000000030000000400000005000000
+  - aircraftJsonKey: Aryx_LightFighter1
+    hardpointIndices: 0200000003000000
+  - aircraftJsonKey: 1509_palafighter1
+    hardpointIndices: 0200000003000000
+  - aircraftJsonKey: Aryx_LightHelicopter1
+    hardpointIndices: 00000000010000000200000003000000

@@ -16,7 +16,7 @@ See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal
 
 A passive optical reconnaissance missile for the EW-25 Medusa. It uses the stock ARAD-116 airframe and motor and the stock Eyeball optical seeker.
 
-- **Carriage:** EW-25 Medusa outer wing pylons only, 1 round per pylon (2 rounds maximum). No internal bay mount.
+- **Carriage:** EW-25 Medusa outer wing pylons only, 1 round per pylon (2 rounds maximum). No internal bay mount. With the MC-260 Chimera mod installed, also its wing pylons.
 - **Cost:** $2,500,000 per round ($0 empty rack).
 - **Mass and signature:** 400 kg missile, 425 kg loaded rack (25 kg empty), drag 0.1 loaded / 0.01 empty, RCS 0.005 loaded / 0.001 empty.
 - **Propulsion:** Two-stage motor (50 kN for 2 s with 30 kg fuel, then 23 kN for 10 s with 120 kg fuel).
@@ -36,6 +36,13 @@ A 90 mm, 3.92 m laser-guided rocket based on the stock AGR-24 Kingpin.
   - VT-7 Vagrant: center pylon
   - T/A-30 Compass: inner wing pylons
   - CI-22 Cricket: fuselage pylons
+- **Carriage on aircraft from other mods**, offered when that mod is installed:
+  - FS-3 Ternion: inner, middle and outer wing pylons
+  - F-16M King Viper: mid wing pylons
+  - OA-27 Cavalier: inner and outer pylons
+  - F-99 Shrike: inner and outer wing pylons
+  - KR-33 Agni: inner and middle wing pylons
+  - RAH-72 Knockout: inner and outer pylons
 - **Cost:** $150,000 per round plus $30,000 empty pod ($630,000 per loaded pod).
 - **Mass and signature:** 116 kg rocket, 559 kg loaded pod (95 kg empty), drag 0.08 loaded and empty, RCS 0.005 loaded and empty.
 - **Propulsion and handling:** The motor produces 35.7 kN for 5.15 s and uses 72 kg of fuel. WeaponInfo sets a 4-degree launch alignment requirement and an AI firing range of 1,000 to 12,000 m. The laser seeker's angle setting is 5 degrees.
@@ -49,6 +56,14 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - FS-12 Revoker: 20 rounds max (8 internal across mirrored 4-round bay mounts, 12 external across two 6-round wing racks; no wingtip mount).
   - FS-20 Vortex: 20 rounds max (8 internal across 2-round bay mounts, up to 12 external on inner 2- or 4-round racks and wingtip 2-round racks).
   - KR-67 Ifrit: 28 rounds max (12 internal across 6-round bay mounts, up to 16 external on 2- or 4-round racks across four wing pylons).
+- **Carriage on aircraft from other mods**, offered when that mod is installed:
+  - F-22E Strike Raptor: 6-round mounts in the left and right bays, 4-round mounts in the outer bays, 2-round mounts in the inner bays.
+  - FS-3 Ternion: 6-round mounts in the forward and rear bays; 2- or 4-round racks on the inner and middle wing pylons, 2-round racks on the outer wing pylons.
+  - F-16M King Viper: 2- or 4-round racks on the mid wing pylons.
+  - FR-80 Huntsman: a 6-round mount in the rear bays, 2-round mounts in the long heater bays. The forward bays are too short for a Karambit rack.
+  - FS-41 Eclipse: 6-round mounts in the forward and rear bays; 2-, 4- or 6-round racks on the wing glove and wing pylons.
+  - F-99 Shrike: a 4-round mount in the weapon bay; 2-round racks on the inner and outer wing pylons, a 4-round rack on the centreline pylon.
+  - KR-33 Agni: 2- or 4-round racks on the inner wing pylons, 2-round racks on the middle wing pylons and wingtips.
 - **Cost:** $500,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
 - **Mass and signature:** 62.98 kg launch mass (43.75 kg dry). Internal mounts add 0 drag and 0 RCS. External racks add drag 0.175/0.06 (x2), 0.35/0.12 (x4), or 0.525/0.18 (x6) loaded/empty, and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
 - **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 3.25 kN for 6 s. A low-altitude shot from a subsonic launcher peaks near Mach 2.5. Faster or higher launches go faster. The 12 nautical mile launch envelope is nominal, not a guaranteed interception range.
@@ -71,6 +86,7 @@ Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body w
   - EW-25 Medusa: inner wing pylons
   - Alkyon AB-4: wing pylons
   - SFB-81 Darkreach: inner front, inner rear and outer weapon bays (six carriers)
+- **Carriage on aircraft from other mods**, offered when that mod is installed: F-22E Strike Raptor inner and outer wing pylons, F-16M King Viper mid wing pylons, MC-260 Chimera wing pylons. No modded aircraft carries one in a bay.
 - **Mass and reach:** 1,300 kg per carrier. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
 - **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
 - **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.
@@ -93,7 +109,7 @@ The VL-49 Tarantula has no Armory mount, so it keeps its stock presets only.
 
 ## Compatibility and known limits
 
-The weapons are experimental. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.4.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
+The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.4.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
 
 ## Development and licensing
 

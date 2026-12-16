@@ -18,3 +18,13 @@ MonoBehaviour:
     hardpointIndices: 0300000004000000
   - aircraftJsonKey: Multirole1
     hardpointIndices: 0400000005000000
+  - aircraftJsonKey: P_Trisurface1
+    hardpointIndices: 060000000700000008000000
+  - aircraftJsonKey: Aryx_F16M_KingViper
+    hardpointIndices: 03000000
+  - aircraftJsonKey: Aryx_Interceptor1
+    hardpointIndices: 0500000006000000
+  - aircraftJsonKey: Aryx_LightFighter1
+    hardpointIndices: 0200000003000000
+  - aircraftJsonKey: 1509_palafighter1
+    hardpointIndices: 020000000300000005000000

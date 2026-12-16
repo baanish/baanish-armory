@@ -84,6 +84,8 @@ unity/Assets/BaanishArmory/Editor/Lrmc2ModelImport.cs
 unity/Assets/BaanishArmory/Editor/Lrmc2ModelImport.cs.meta
 unity/Assets/BaanishArmory/Editor/Lrmc2Stats.cs
 unity/Assets/BaanishArmory/Editor/Lrmc2Stats.cs.meta
+unity/Assets/BaanishArmory/Editor/ModdedAircraftMounts.cs
+unity/Assets/BaanishArmory/Editor/ModdedAircraftMounts.cs.meta
 unity/Assets/BaanishArmory/Editor/PrototypeBuild.cs
 unity/Assets/BaanishArmory/Editor/PrototypeBuild.cs.meta
 unity/Assets/BaanishArmory/Lrmc2.meta
