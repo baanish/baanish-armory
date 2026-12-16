@@ -23,6 +23,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | LRMC carriers | [A jammed carrier releases untracked](#a-jammed-carrier-releases-untracked) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Multiplayer](#multiplayer) | Observed | f407db2, DLL b585df7e | no |
 | AI loadouts | [Preset airframes carry and fire Armory weapons](#preset-airframes-carry-and-fire-armory-weapons) | Observed | #33, DLL 7597ec32 | no |
+| All weapons | [Mounts on other mods' aircraft](#mounts-on-other-mods-aircraft) | Observed | DLL 3289daed | no |
 | Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 
 ## SAAM-18 Karambit
@@ -252,6 +253,24 @@ Repeat it by hand:
 
 1. Start Escalation as an observer and let it run for 30 minutes or more.
 2. Look for: Brawlers, Ibises and Vagrants with Lance pods, AB-4s with carriers on the wing pylons and Darkreaches opening their bays to launch Trojans.
+
+## Mounts on other mods' aircraft
+
+Proves each aircraft listed in `ModdedAircraftMounts.cs` offers and carries its Armory mounts when its mod is installed, that each weapon family launches from one of them, and that Armory loads cleanly without them.
+
+Latest result, Observed, game build 26327221 (0.34.6) with Blueprinter 2.1.1, `Baanish.Karambit.dll` SHA-256 3289daedf77f358ee915a1c212d535253f249ed1ae87555190c4a61adaa84052. Aircraft mods: F-22E 1.0.5, FS-3 Ternion 1.0.1, F-16M 1.2.5, FR-80 Huntsman 0.4.86, OA-27 1.0.3, FS-41 1.2.3, F-99 1.1.4, KR-33 1.0.2, MC-260 1.2.4, RAH-72 1.1.2.
+
+- Each aircraft's hardpoint catalog lists every Armory mount registered for it, and its aircraft menu showed and kept the Armory picks.
+- Each aircraft spawned in the air with an Armory loadout and the expected round counts, for example 32 Karambits on the FS-41 (6-round mounts in both bays, a 6-round and a 4-round rack on the pylons) and 16 Lances on the OA-27 and RAH-72.
+- One launch per family: LRMC-2 and Karambit from the F-22E at an aircraft, Lance from the F-16M and Eyeball-XL from the MC-260 at a truck.
+- With no aircraft mods installed, a stock Ifrit flew with Armory loaded, no Armory or Blueprinter errors, and one Blueprinter warning per modded aircraft entry (`Aircraft <key> not found`, 35 in all).
+- Bay fit was checked offline against each bay's door outline. The FR-80's forward bays put a Karambit rack about 0.26 m past the door, so they carry none.
+
+Repeat it by hand:
+
+1. Install Armory with one of the listed aircraft mods.
+2. Open the aircraft menu on that aircraft and pick an Armory mount on each listed hardpoint.
+3. Look for: the mount on the preview aircraft, and the rounds in the station list after Fly.
 
 ## Install
 

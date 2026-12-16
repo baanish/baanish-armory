@@ -153,6 +153,10 @@ Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baan
 - Six `OpAddWeaponToHardpoint_*.asset` files register the mounts on `Fighter1` ([1] `4_internal`, [2] `6_external`), `SmallFighter1` ([1,2] `2_internal`, [3] `2_external`/`4_external`, [4] `2_external`), and `Multirole1` ([1,2] `6_internal`, [4,5] `2_external`/`4_external`).
 - Validated by `KarambitAssetBuild.Validate` (delta-v/mass math, material/icon checks, seat capsule clearances, external rail contact and 3 mm fin clearance, internal LOD coverage, and hardpoint capacities).
 
+### Mounts on other mods' aircraft
+
+`unity/Assets/BaanishArmory/Editor/ModdedAircraftMounts.cs` lists the hardpoint sets on other mods' aircraft (by aircraft key) that carry each Armory mount. The Lance, Karambit and LRMC authoring steps append these entries after the stock aircraft in each `OpAddWeaponToHardpoint_*.asset`, and the Eyeball-XL entry is added to `OpAddWeaponToHardpoint.asset` by hand. `PrototypeBuild` and `KarambitAssetBuild.Validate` check the registrations against the list. Blueprinter logs a warning and skips each aircraft key that is not loaded, so Armory loads with none of those mods installed. The stock-prefab fit checks do not cover these aircraft: [TESTING.md](TESTING.md#mounts-on-other-mods-aircraft) records their in-game check.
+
 ### SAAM-18 Karambit runtime plugin (`src/Karambit/`)
 
 `KarambitPlugin` (`BepInPlugin` GUID `dev.baanish.karambit`, version `0.4.0`) patches four game methods via Harmony:

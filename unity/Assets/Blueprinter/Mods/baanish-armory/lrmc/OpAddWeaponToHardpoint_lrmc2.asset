@@ -24,3 +24,9 @@ MonoBehaviour:
     hardpointIndices: 03000000
   - aircraftJsonKey: FastBomber1
     hardpointIndices: 03000000
+  - aircraftJsonKey: Aryx_F22E_StrikeRaptor
+    hardpointIndices: 0800000009000000
+  - aircraftJsonKey: Aryx_F16M_KingViper
+    hardpointIndices: 03000000
+  - aircraftJsonKey: Aryx_CargoPlane1
+    hardpointIndices: 00000000

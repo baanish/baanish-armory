@@ -16,3 +16,5 @@ MonoBehaviour:
   aircraft:
   - aircraftJsonKey: EW1
     hardpointIndices: 04000000
+  - aircraftJsonKey: Aryx_CargoPlane1
+    hardpointIndices: 00000000

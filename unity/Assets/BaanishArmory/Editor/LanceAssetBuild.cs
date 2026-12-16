@@ -413,16 +413,17 @@ namespace BaanishArmory.Editor
             op.name = Path.GetFileNameWithoutExtension(path);
             var so = new SerializedObject(op);
             Set(so, "weaponJsonKey", "baanish_agk4_lance_4pod");
+            var hardpoints = Hardpoints.Concat(ModdedAircraftMounts.For("baanish_agk4_lance_4pod")).ToArray();
             var aircraft = so.FindProperty("aircraft");
-            aircraft.arraySize = Hardpoints.Length;
-            for (var i = 0; i < Hardpoints.Length; i++)
+            aircraft.arraySize = hardpoints.Length;
+            for (var i = 0; i < hardpoints.Length; i++)
             {
                 var entry = aircraft.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("aircraftJsonKey").stringValue = Hardpoints[i].aircraft;
+                entry.FindPropertyRelative("aircraftJsonKey").stringValue = hardpoints[i].aircraft;
                 var indices = entry.FindPropertyRelative("hardpointIndices");
-                indices.arraySize = Hardpoints[i].sets.Length;
-                for (var j = 0; j < Hardpoints[i].sets.Length; j++)
-                    indices.GetArrayElementAtIndex(j).intValue = Hardpoints[i].sets[j];
+                indices.arraySize = hardpoints[i].sets.Length;
+                for (var j = 0; j < hardpoints[i].sets.Length; j++)
+                    indices.GetArrayElementAtIndex(j).intValue = hardpoints[i].sets[j];
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(op);
