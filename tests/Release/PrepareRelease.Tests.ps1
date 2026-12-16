@@ -97,7 +97,7 @@ $assetOrder = [string[]]$actualFiles
 Assert-ReleaseTest ($assetOrder[0] -ceq 'baanish-armory-v0.4.0-nomm.zip') 'The NOMM archive must be the first release asset.'
 $listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.4.0-nomnom.json') -Raw | ConvertFrom-Json
 $listed = $listing.artifacts[0]
-Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateArtifacts -ceq 'True' -and @($listing.artifacts).Count -eq 1 -and
+Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateArtifacts -ceq 'True' -and $listing.isAiAssisted -ceq 'True' -and @($listing.artifacts).Count -eq 1 -and
     $listed.fileName -ceq 'baanish-armory-v0.4.0-nomm.zip' -and $listed.version -ceq '0.4.0' -and
     $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.4.0/baanish-armory-v0.4.0-nomm.zip' -and
     $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.4.0-nomm.zip'))) -and
