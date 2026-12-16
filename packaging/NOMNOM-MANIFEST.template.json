@@ -27,7 +27,7 @@
       "version": "@VERSION@",
       "category": "preRelease",
       "type": "plugin",
-      "gameVersion": "0.34.6",
+      "gameVersion": "@GAME_VERSION@",
       "downloadUrl": "https://github.com/baanish/baanish-armory/releases/download/v@VERSION@/baanish-armory-v@VERSION@-nomm.zip",
       "hash": "sha256:@SHA256@",
       "dependencies": [

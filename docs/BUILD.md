@@ -45,7 +45,7 @@ Close the Unity Editor before running batch builds. From the repository root in 
 ./scripts/Build-Karambit.ps1 -GameDir '<path to Nuclear Option>'
 ```
 
-`Build-Karambit.ps1` and `Publish-Release.ps1` read the game folder from the `NUCLEAR_OPTION_DIR` environment variable when `-GameDir` is omitted.
+`Build-Karambit.ps1`, `Prepare-Release.ps1` and `Publish-Release.ps1` read the game folder from the `NUCLEAR_OPTION_DIR` environment variable when `-GameDir` is omitted.
 
 Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
 
@@ -76,13 +76,14 @@ The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `l
 ```powershell
 ./scripts/Prepare-Release.ps1 `
   -BuildDirectory '.local/builds/prototype-<timestamp>' `
-  -KarambitBuildDirectory '.local/karambit-build'
+  -KarambitBuildDirectory '.local/karambit-build' `
+  -GameDir '<path to Nuclear Option>'
 ```
 
-`Prepare-Release.ps1` verifies both build checksums, compares the exported `.source.zip` archive against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.4.0.0`, runs `Test-Source.ps1`, and writes 11 files under `.local/releases/0.4.0-<timestamp>/`:
+`Prepare-Release.ps1` reads the installed game version from `NuclearOption_Data/globalgamemanagers` and stops if the README or `docs/INSTALL.md` names another `Nuclear Option x.y.z`. It verifies both build checksums, compares the exported `.source.zip` archive against the working tree, verifies `Baanish.Karambit.dll` assembly version `0.4.0.0`, runs `Test-Source.ps1`, and writes 11 files under `.local/releases/0.4.0-<timestamp>/`:
 
 - `baanish-armory-v0.4.0-nomm.zip` contains the 7 install entries at the archive root, since NOMM supplies the install folder: `baanish-armory_0.4.0.nobp`, `Baanish.Karambit.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files. Its name sorts first among the release assets, since the NOMM catalog imports the first asset.
-- `baanish-armory-v0.4.0-nomnom.json`, the NOMNOM catalog listing generated from `packaging/NOMNOM-MANIFEST.template.json`, with the NOMM archive's SHA-256 and download URL. See [RELEASE.md](RELEASE.md).
+- `baanish-armory-v0.4.0-nomnom.json`, the NOMNOM catalog listing generated from `packaging/NOMNOM-MANIFEST.template.json`, with the installed game version and the NOMM archive's SHA-256 and download URL. See [RELEASE.md](RELEASE.md).
 - `baanish-armory-v0.4.0-plugin-only.zip` contains the same entries under `BepInEx/plugins/baanish-armory/`, to extract into the game folder.
 - `baanish-armory_0.4.0-manual-install.zip` contains the same entries under `baanish-armory/`.
 - `baanish-armory_0.4.0-repository-source.zip`

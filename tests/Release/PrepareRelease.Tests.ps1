@@ -29,6 +29,17 @@ git -C $fixturePath init --quiet
 if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the packaging fixture repository.' }
 [IO.File]::WriteAllLines((Join-Path $fixturePath 'config/release-source-files.txt'), [string[]]$publicFiles, [Text.UTF8Encoding]::new($false))
 
+# The fixture game names the version the docs require, so the check follows the docs instead of a pinned number.
+$gameVersion = [regex]::Match((Get-Content -LiteralPath (Join-Path $fixturePath 'README.md') -Raw), 'Nuclear Option (\d+\.\d+\.\d+)').Groups[1].Value
+Assert-ReleaseTest ($gameVersion -ne '') 'README.md names no Nuclear Option version.'
+$gameDir = Join-Path $fixturePath '.local/game'
+$gameSettings = Join-Path $gameDir 'NuclearOption_Data/globalgamemanagers'
+New-Item -ItemType Directory -Path (Split-Path -Parent $gameSettings) | Out-Null
+function Write-TestGameVersion([string]$Version) {
+    [IO.File]::WriteAllText($gameSettings, "`0`02022.3.62f2`0`01.0`0`0$Version`0`01.0`0")
+}
+Write-TestGameVersion $gameVersion
+
 $mainBuild = Join-Path $fixturePath '.local/main-build'
 $karambitBuild = Join-Path $fixturePath '.local/karambit-build'
 New-Item -ItemType Directory -Path $mainBuild, (Join-Path $karambitBuild 'runtime') | Out-Null
@@ -36,7 +47,7 @@ New-Item -ItemType Directory -Path $mainBuild, (Join-Path $karambitBuild 'runtim
 function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
     $assetDirectory = Join-Path $fixturePath "unity/Assets/Blueprinter/Mods/$ModName"
     [IO.File]::WriteAllText((Join-Path $Directory "$($ModName)_$Version.nobp"), "fixture bundle $ModName $Version")
-    @{ modName = $ModName; modVersion = $Version; gameVersion = '0.34.6' } | ConvertTo-Json |
+    @{ modName = $ModName; modVersion = $Version; gameVersion = $gameVersion } | ConvertTo-Json |
         Set-Content -LiteralPath (Join-Path $Directory 'patch_manifest.json') -Encoding utf8NoBOM
     $archive = [IO.Compression.ZipFile]::Open((Join-Path $Directory "$($ModName)_$Version.source.zip"), [IO.Compression.ZipArchiveMode]::Create)
     try {
@@ -81,7 +92,7 @@ Write-TestChecksums $karambitBuild $karambitNames
 [IO.File]::WriteAllText((Join-Path $karambitBuild 'runtime/TestHelper.dll'), 'excluded test helper')
 
 $prepareScript = Join-Path $fixturePath 'scripts/Prepare-Release.ps1'
-$releasePath = & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -PassThru
+$releasePath = & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -GameDir $gameDir -PassThru
 Assert-ReleaseTest ($releasePath -is [string] -and (Test-Path -LiteralPath $releasePath -PathType Container)) 'Packaging did not return one release directory.'
 $expectedFiles = @(
     'baanish-armory-v0.4.0-nomm.zip', 'baanish-armory-v0.4.0-nomnom.json', 'baanish-armory-v0.4.0-plugin-only.zip',
@@ -99,7 +110,7 @@ $listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.4
 $listed = $listing.artifacts[0]
 Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateArtifacts -ceq 'True' -and $listing.isAiAssisted -ceq 'True' -and @($listing.artifacts).Count -eq 1 -and
     $listed.fileName -ceq 'baanish-armory-v0.4.0-nomm.zip' -and $listed.version -ceq '0.4.0' -and
-    $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.4.0/baanish-armory-v0.4.0-nomm.zip' -and
+    $listed.gameVersion -ceq $gameVersion -and $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.4.0/baanish-armory-v0.4.0-nomm.zip' -and
     $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.4.0-nomm.zip'))) -and
     $listed.dependencies.Count -eq 1 -and $listed.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and
     $listed.dependencies[0].version -ceq '2.0.1') 'The catalog listing does not describe the NOMM archive.'
@@ -107,7 +118,7 @@ $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw |
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
     $artifact.version -ceq '0.4.0' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
-    $artifact.gameVersion -ceq '0.34.6' -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
+    $artifact.gameVersion -ceq $gameVersion -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
 $payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.4.0.nobp', 'meta.json',
@@ -135,13 +146,16 @@ foreach ($archiveName in $installArchives.Keys) {
 function Assert-RejectedInput([string]$ExpectedError) {
     $before = @(Get-ChildItem -LiteralPath (Join-Path $fixturePath '.local/releases') -Directory).Count
     $failure = $null
-    try { & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -PassThru | Out-Null }
+    try { & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -GameDir $gameDir -PassThru | Out-Null }
     catch { $failure = $_.Exception.Message }
     Assert-ReleaseTest ($null -ne $failure -and $failure.Contains($ExpectedError, [StringComparison]::Ordinal)) "Expected rejection containing '$ExpectedError', got '$failure'."
     $after = @(Get-ChildItem -LiteralPath (Join-Path $fixturePath '.local/releases') -Directory).Count
     Assert-ReleaseTest ($before -eq $after) 'Invalid input created a release output directory.'
 }
 
+Write-TestGameVersion '0.0.1'
+Assert-RejectedInput "README.md names Nuclear Option $gameVersion, but the installed game is 0.0.1."
+Write-TestGameVersion $gameVersion
 $savedRecord = [IO.File]::ReadAllBytes((Join-Path $mainBuild 'interloper-inputs.txt'))
 Remove-Item -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt')
 Assert-RejectedInput 'Missing file:'
@@ -176,4 +190,4 @@ Write-TestChecksums $mainBuild $mainNames
 Assert-RejectedInput 'Build source differs from the working copy:'
 [IO.File]::WriteAllBytes($mainSource, $savedSource)
 Write-TestChecksums $mainBuild $mainNames
-Write-Host "PASS: coupled payload, NOMM dependency metadata, catalog listing, eleven exports, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"
+Write-Host "PASS: coupled payload, NOMM dependency metadata, catalog listing, eleven exports, installed game version, three install ZIP layouts, missing runtime, tampered artifact and stale source checks. Fixture: $fixturePath"
