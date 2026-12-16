@@ -22,6 +22,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | LRMC carriers | [AI pilots carry and launch them](#ai-pilots-carry-and-launch-them) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [A jammed carrier releases untracked](#a-jammed-carrier-releases-untracked) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Multiplayer](#multiplayer) | Observed | f407db2, DLL b585df7e | no |
+| AI loadouts | [Preset airframes carry and fire Armory weapons](#preset-airframes-carry-and-fire-armory-weapons) | Observed | #33, DLL 7597ec32 | no |
 | Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 
 ## SAAM-18 Karambit
@@ -227,6 +228,30 @@ Repeat it by hand:
 1. Host a session and have a second player join.
 2. As the client, fire a carrier at a target 20 km away.
 3. Look for: the carrier's wings and fins deployed on both screens, the bay opening about 8 km out, and the kill.
+
+## AI loadouts
+
+### Preset airframes carry and fire Armory weapons
+
+Proves the AI spawns the airframes that use stock presets with the Armory presets as well as the stock ones, and fires the Armory weapons they carry.
+
+Latest result, Observed. Five stock Escalation games, AI on both sides, 45 sim minutes each, game build 26327221 (0.34.6). The build is the pull request's commit, before its squash onto `main`. Every game added all six Armory presets. A spawn log recorded the preset picked each time:
+
+| Aircraft | Armory preset picks | Stock preset picks | Armory weapon launches |
+| --- | --- | --- | --- |
+| A-19 Brawler | Lance Rockets 8 | 30 | 39 Lance |
+| UH-90 Ibis | Lance Gunship 12 | 37 | 14 Lance |
+| VT-7 Vagrant | Lance Strike 18 | 53 | 31 Lance |
+| Alkyon AB-4 | Trojan SEAD 5, Interloper Truck 3 | 8 | 8 Trojan, 6 Interloper |
+| SFB-81 Darkreach | Trojan Carriers 3 | 14 | 18 Trojan |
+
+- Stock presets still made up 142 of the 191 preset picks.
+- A launch is credited to an airframe type when every AI aircraft with that Armory weapon selected at the launch, on the same target where one matched, was of that type. 5 launches with candidates of more than one type are left out.
+
+Repeat it by hand:
+
+1. Start Escalation as an observer and let it run for 30 minutes or more.
+2. Look for: Brawlers, Ibises and Vagrants with Lance pods, AB-4s with carriers on the wing pylons and Darkreaches opening their bays to launch Trojans.
 
 ## Install
 

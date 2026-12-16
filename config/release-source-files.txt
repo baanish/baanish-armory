@@ -48,6 +48,7 @@ scripts/New-Lrmc2Mission.ps1
 scripts/Prepare-Release.ps1
 scripts/Publish-Release.ps1
 scripts/Test-Source.ps1
+src/Karambit/ArmoryAiPresets.cs
 src/Karambit/Karambit.csproj
 src/Karambit/KarambitPlugin.cs
 src/Karambit/KarambitPolicy.cs
