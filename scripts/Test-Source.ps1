@@ -16,7 +16,7 @@ foreach ($name in $sourceFiles) {
     if ($name -match '(^|/)(\.local|\.git|_donotship|Library|Temp|UserSettings|Logs|BlueprinterCache|Generated|nuclearoption|TextMesh Pro|155mmrailgun|Example)(/|$)' -or
         $name -match '(?i)\.(dll|pdb|nobp|zip|blend\d*)$|\.prototype-receipt\.json$' -or
         $name -match '(^|/)\.\.?(/|$)|\\|:|^/|//|/$' -or
-$name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README\.md|LICENSE|CONTRIBUTING\.md|THIRD-PARTY-NOTICES\.md|docs/[^/]+\.md|packaging/NOMNOM-MANIFEST\.template\.json|docs/images/ifrit-(scythe|karambit)\.webp|config/(prototype-baseline-0.5.0.json|game-asset-references\.json|release-source-files\.txt)|scripts/(Build-Prototype|Prepare-Release|Publish-Release|Test-Source|Build-Karambit|Get-InterloperInputs|New-KarambitMission|New-KarambitStockMission|New-Lrmc2Mission)\.ps1|src/Karambit/[^/]+\.(cs|csproj)|tests/Karambit/[^/]+\.(cs|csproj)|tests/Release/PrepareRelease\.Tests\.ps1|art/references/(eyeball-xl-lineart-clean-reference|karambit-angled-rack-sketch|karambit-upward-radar-sketch)\.png|art/source/karambit/build_karambit\.py|art/source/lance/[^/]+\.(py|png)|art/source/lrmc2/[^/]+\.(py|png)|unity/.+)$') {
+$name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README\.md|LICENSE|CONTRIBUTING\.md|THIRD-PARTY-NOTICES\.md|docs/[^/]+\.md|packaging/NOMNOM-MANIFEST\.template\.json|docs/images/ifrit-(scythe|karambit)\.webp|config/(prototype-baseline-0.5.0.json|game-asset-references\.json|release-source-files\.txt)|scripts/(Build-Art|Build-Prototype|Prepare-Release|Publish-Release|Test-Source|Build-Karambit|Get-InterloperInputs|New-KarambitMission|New-KarambitStockMission|New-Lrmc2Mission)\.ps1|src/Karambit/[^/]+\.(cs|csproj)|tests/Karambit/[^/]+\.(cs|csproj)|tests/Release/(PrepareRelease\.Tests\.ps1|check_bundle_assets\.py)|art/references/(eyeball-xl-lineart-clean-reference|karambit-angled-rack-sketch|karambit-upward-radar-sketch)\.png|art/source/[^/]+\.py|art/source/(eyeball|karambit|lance|lrmc2)/[^/]+\.(py|png|json)|unity/.+)$') {
         throw "Unexpected public source file: $name"
     }
     $path = Join-Path $workspacePath $name
@@ -39,8 +39,8 @@ foreach ($required in @('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md', 'docs/
 $baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.5.0.json') -Raw | ConvertFrom-Json
 if ($baseline.schemaVersion -ne 1 -or $baseline.modVersion -cne '0.5.0' -or
     $baseline.unityVersion -cne '2022.3.62f2' -or $baseline.hashPolicy -cne 'png-bytes;other-files-utf8-lf-no-bom' -or
-    @($baseline.files).Count -ne 51) {
-    throw 'Expected the reviewed 0.5.0 baseline schema, versions, hash policy and 51 authored files.'
+    @($baseline.files).Count -ne 65) {
+    throw 'Expected the reviewed 0.5.0 baseline schema, versions, hash policy and 65 authored files.'
 }
 $modFolder = 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $expected = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)

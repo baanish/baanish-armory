@@ -2489,7 +2489,7 @@ GameObject:
   - component: {fileID: 82589667821646929}
   - component: {fileID: 114372920208702427}
   - component: {fileID: 114025901758691103}
-  - component: {fileID: 8987820247666474797}
+  - component: {fileID: 8497168904018084417}
   m_Layer: 13
   m_Name: baanish_agk4_lance
   m_TagString: Untagged
@@ -2543,8 +2543,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ce7d6ad143c11934aad61cbd4b0f20d3, type: 2}
-  - {fileID: 2100000, guid: 2f6bf9049589566438b752ff290ea93a, type: 2}
+  - {fileID: 2100000, guid: 37752adcc569ec04eba9435df22b0db8, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2691,7 +2690,7 @@ MonoBehaviour:
     - {fileID: 114302127217294661}
     audioSources:
     - {fileID: 82589667821646929}
-    - {fileID: 8987820247666474797}
+    - {fileID: 8497168904018084417}
     startupSource: {fileID: 0}
     lights:
     - {fileID: 108336590748365959}
@@ -2964,7 +2963,7 @@ MonoBehaviour:
     Interval: 0.05
   extrapolationFactor: 1
   Missile: {fileID: 114044625135789424}
---- !u!82 &8987820247666474797
+--- !u!82 &8497168904018084417
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

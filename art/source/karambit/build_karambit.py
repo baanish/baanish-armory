@@ -1,8 +1,9 @@
 """Export SAAM-18 Karambit geometry in Unity metres with its nose along +Z.
 
 Run: python art/source/karambit/build_karambit.py --output .local/karambit-art --assets unity/Assets/Blueprinter/_donotship
-JSON and OBJ use the stock Scythe root offset and its existing Weapons4 atlas.
-The exporter uses Python's standard library for geometry and Pillow for the HUD icon.
+JSON and OBJ use the stock Scythe root offset and the Karambit's own atlas (karambit.png), painted here after
+the Peregrine: light grey body and radome, two blue bands, dark grey strakes and fins, small black stencils.
+The exporter uses Python's standard library for geometry and Pillow for the atlas and the HUD icon.
 """
 
 import argparse
@@ -12,6 +13,7 @@ import math
 from pathlib import Path
 import re
 import struct
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -20,10 +22,9 @@ PROFILE = {"length": 1.814801, "diameter": .12, "nose_fraction": .42,
            "fin_span": .28, "fin_thickness": .004, "strake_radius": .084,
            "strake_thickness": .003, "radial_segments": 16, "nose_segments": 8,
            "nose_tip_length": .012}
-# Pixel fields are inside the Scythe's own islands. Their normal maps are flat;
-# the long raised-spine island contains vents and cannot wrap around a cylinder.
+# Pixel fields of the 512 px atlas that write_atlas paints.
 UV_PIXELS = {"body": [249, 294, 266, 379], "nose": [213, 137, 245, 215],
-             "fin": [218, 145, 244, 215], "strake": [218, 145, 244, 215],
+             "fin": [300, 145, 326, 215], "strake": [300, 145, 326, 215],
              "nozzle": [264, 64, 303, 93], "metal": [225, 64, 242, 82]}
 UV_REGIONS = {name: [(left + 2) / 512, (right - 2) / 512,
                      1 - (bottom - 2) / 512, 1 - (top + 2) / 512]
@@ -32,7 +33,12 @@ UV_REGIONS = {name: [(left + 2) / 512, (right - 2) / 512,
 STOCK_UV_PER_METRE = .260781 / .6410945
 DETAIL_PIXELS = {"service_hatch": [248, 255, 266, 275],
                  "warning": [235, 218, 254, 238],
-                 "fastener": [254, 246, 257, 249]}
+                 "fastener": [254, 246, 257, 249],
+                 "stencil": [340, 130, 362, 240], "stencil_port": [366, 130, 388, 240]}
+# A patch whose physical size differs from the atlas density: (around the body, along it) in metres.
+DETAIL_SIZES = {"stencil": (.022, .11), "stencil_port": (.022, .11)}
+BODY_GREY, RADOME_GREY, FIN_GREY = (196, 199, 201), (206, 208, 209), (72, 75, 78)
+NOZZLE_DARK, METAL, INK = (52, 52, 54), (112, 114, 117), (24, 24, 26)
 SECTION_JOINTS = (.23, .72, PROFILE["length"] * (1 - PROFILE["nose_fraction"]) - .013)
 BAND_CENTRES = (.33, 1.00)
 BAND_WIDTH = .04
@@ -239,6 +245,7 @@ class Mesh:
         left, top, right, bottom = DETAIL_PIXELS[detail]
         width = (right - left) / (512 * STOCK_UV_PER_METRE)
         height = (bottom - top) / (512 * STOCK_UV_PER_METRE)
+        width, height = DETAIL_SIZES.get(detail, (width, height))
         radius = PROFILE["diameter"] / 2 + .00012
         half_angle = width / (2 * radius)
         angles = {angle - half_angle, angle + half_angle}
@@ -471,10 +478,39 @@ def build(stock):
         mesh.shell_patch(i * math.pi / 2, .49 if i % 2 else .85, "service_hatch")
     for angle in (0, math.pi):
         mesh.shell_patch(angle, .625, "warning")
+        mesh.shell_patch(angle, .47, "stencil" if angle == 0 else "stencil_port")
     for centre in BAND_CENTRES:
         mesh.lathe([(centre - BAND_WIDTH / 2, radius + .0002),
                     (centre + BAND_WIDTH / 2, radius + .0002)], "nose", "blue_bands")
     return mesh, mesh.check(envelope), envelope, centre_z, nose, strake, fin
+
+
+def write_atlas(output, mesh):
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from stencil import stamp
+    image = Image.new("RGBA", (512, 512))
+    draw = ImageDraw.Draw(image)
+    paint = {"body": (BODY_GREY, 90), "nose": (RADOME_GREY, 110), "fin": (FIN_GREY, 80),
+             "nozzle": (NOZZLE_DARK, 120), "metal": (METAL, 140)}
+    for region, (colour, smoothness) in paint.items():
+        left, top, right, bottom = UV_PIXELS[region]
+        draw.rectangle((left, top, right, bottom), fill=colour + (smoothness,))
+    left, top, right, bottom = DETAIL_PIXELS["service_hatch"]
+    draw.rectangle((left, top, right, bottom), fill=BODY_GREY + (90,))
+    draw.rectangle((left + 2, top + 2, right - 2, bottom - 2), outline=(150, 153, 155, 90))
+    left, top, right, bottom = DETAIL_PIXELS["warning"]
+    draw.rectangle((left, top, right, bottom), fill=BODY_GREY + (90,))
+    for y in range(top + 5, bottom - 3, 4):
+        draw.line((left + 4, y, right - 4, y), fill=INK + (90,))
+    left, top, right, bottom = DETAIL_PIXELS["fastener"]
+    draw.rectangle((left, top, right, bottom), fill=(90, 92, 95, 120))
+    for name, flank in (("stencil", (1.0, 0.0, 0.0)), ("stencil_port", (-1.0, 0.0, 0.0))):
+        left, top, right, bottom = DETAIL_PIXELS[name]
+        draw.rectangle((left, top, right, bottom), fill=BODY_GREY + (90,))
+        stamp(image, mesh, (left / 512, 1 - bottom / 512, right / 512, 1 - top / 512), flank,
+              "SAAM-18", 0.014, INK, 90)
+    image.save(output / "karambit.png")
 
 
 def write_icon(output, nose, strake, fin):
@@ -506,11 +542,6 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / ".local/karambit-art")
     parser.add_argument("--assets", type=Path, default=STOCK)
     args = parser.parse_args()
-    material = args.assets / "Material/Weapons4_PLACEHOLDER.mat"
-    material_guid = re.search(r"^guid: ([0-9a-f]{32})$",
-                              material.with_suffix(".mat.meta").read_text(encoding="utf8"), re.MULTILINE)
-    if material_guid is None:
-        raise ValueError("Scythe material has no valid Unity GUID")
     mesh, bounds, envelope, centre, nose, strake, fin = build(args.assets)
     expanded_vertices = len(mesh.vertices)
     mesh = mesh.weld(envelope)
@@ -524,8 +555,7 @@ def main():
     (args.output / "karambit.json").write_text(payload, encoding="utf8", newline="\n")
     metadata = {"profile": PROFILE, "axes": "Unity X right, Y up, Z nose forward",
                 "bounds": bounds, "half_scythe_envelope": envelope, "centre_z": centre,
-                "material": "Weapons4", "material_guid": material_guid[1],
-                "base_map": "weapons4_b_PLACEHOLDER.png", "uv_regions": UV_REGIONS,
+                "base_map": "karambit.png", "uv_regions": UV_REGIONS,
                 "uv_pixels": UV_PIXELS, "stock_uv_per_metre": STOCK_UV_PER_METRE,
                 "detail_pixels": DETAIL_PIXELS, "detail_texels_per_metre": 512 * STOCK_UV_PER_METRE,
                 "section_joints": {"centres_from_tail": SECTION_JOINTS, "width": .004, "depth": .0008},
@@ -540,10 +570,11 @@ def main():
                 "triangle_budget": TRIANGLE_BUDGET, "expanded_vertices": expanded_vertices,
                 "exact_attribute_weld_roundtrip": True, "index_bits": 16,
                 "parts": mesh.parts, "sha256": hashlib.sha256(payload.encode()).hexdigest()}
+    write_atlas(args.output, mesh)
     metadata["icon"] = write_icon(args.output, nose, strake, fin)
     (args.output / "karambit.metadata.json").write_text(
         json.dumps(metadata, indent=2) + "\n", encoding="utf8", newline="\n")
-    lines = ["# SAAM-18 Karambit; metres; +Z nose; stock Weapons4 atlas", "o karambit"]
+    lines = ["# SAAM-18 Karambit; metres; +Z nose; karambit.png atlas", "o karambit"]
     lines.extend("v " + " ".join(f"{x:.9f}" for x in row) for row in mesh.vertices)
     lines.extend("vt " + " ".join(f"{x:.9f}" for x in row) for row in mesh.uv)
     lines.extend("vn " + " ".join(f"{x:.9f}" for x in row) for row in mesh.normals)

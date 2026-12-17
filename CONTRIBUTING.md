@@ -12,9 +12,11 @@ Include:
 
 ## Models and art
 
-- **Eyeball-XL:** Keep the ARAD-116 body size and three recessed downward-facing windows on the lower nose (center facing straight down, side windows angled 45 degrees down and outward, upper nose clear).
-- **AGK-4 Lance:** Edit the scripts in `art/source/lance/` and rebuild with `LanceAssetBuild.Author` as described in [docs/BUILD.md](docs/BUILD.md#rebuilding-agk-4-lance-assets). Do not edit exported mesh assets by hand. Keep `3.92` m length and `0.09` m diameter synchronized across `lance_shape.py`, `lance_pod.py`, `LanceAssetBuild.cs`, and `PrototypeBuild.cs`.
-- **SAAM-18 Karambit:** Edit `art/source/karambit/build_karambit.py` and rebuild with `./scripts/Build-Karambit.ps1 -GameDir '<path to Nuclear Option>' -AuthorAssets`, then `./scripts/Build-Prototype.ps1`. Keep the 1.814801 m length, 120 mm body, and two matte blue bands unless a design change is agreed first.
+- **Eyeball-XL:** Edit `art/source/eyeball/model_eyeball.py`. Keep the body size, which the rail fit and launch depend on, and the three recessed downward-facing windows on the lower nose (center facing straight down, side windows angled 45 degrees down and outward, upper nose clear).
+- **AGK-4 Lance:** Edit the scripts in `art/source/lance/`. Keep `3.92` m length and `0.09` m diameter synchronized across `lance_shape.py`, `model_pod.py`, `LanceAssetBuild.cs`, and `PrototypeBuild.cs`.
+- **SAAM-18 Karambit:** Edit `art/source/karambit/build_karambit.py` (shape), `model_karambit.py` (paint) or `model_rail.py` (lane rail). Keep the 1.814801 m length, 120 mm body, and two blue bands unless a design change is agreed first.
+
+Rebuild every model with `./scripts/Build-Art.ps1` and its Unity authoring step, as described in [docs/BUILD.md](docs/BUILD.md#rebuilding-weapon-art), then `./scripts/Build-Prototype.ps1`. Do not edit exported mesh or texture assets by hand.
 
 Submit editable source files for new art. Do not commit extracted game textures, game assemblies, asset dumps, or third-party reference photographs.
 

@@ -7,7 +7,7 @@
 - `unity/Assets/Blueprinter/Mods/baanish-armory/`: the one Blueprinter mod (`0.5.0`). Eyeball-XL and AGK-4 Lance sit at its root, SAAM-18 Karambit in `karambit/` and the LRMC carriers in `lrmc/`. All of them build into one bundle.
 - `unity/Assets/BaanishArmory/Editor/`: Unity Editor scripts for reference seeding, weapon authoring, dependency bundling, and asset validation.
 - `src/Karambit/`: `netstandard2.1` BepInEx 5 + Harmony plugin (`Baanish.Karambit.dll`, version `0.5.0`, GUID `dev.baanish.karambit`).
-- `art/source/lance/` and `art/source/karambit/`: procedural mesh, pod, stencil, and icon generators.
+- `art/source/`: the generators for every weapon model, its baked maps and its icon. `bake.py` bakes a Blender model's paint, grime and wear into game maps, `stencils.py` draws the stencil lettering, and `icon.py` draws a silhouette icon. `eyeball/`, `lance/` and `karambit/` hold each weapon's Blender model scripts; `lrmc2/` holds the carriers'.
 - `config/`: stock GUID map (`game-asset-references.json`), Armory asset hash baseline (`prototype-baseline-0.5.0.json`), and tracked public file manifest (`release-source-files.txt`).
 - `scripts/`: PowerShell 7 build, test, packaging, mission generation, and release scripts.
 - `tests/`: offline policy tests (`tests/Karambit`) and release packaging tests (`tests/Release`).
@@ -18,8 +18,7 @@
 - Unity Editor `2022.3.62f2` (pinned in `unity/ProjectSettings/ProjectVersion.txt`).
 - A local copy of Nuclear Option `0.34.2` with BepInEx 5 installed. The plugin project references `Assembly-CSharp.dll` and `BepInEx.dll` without copying them into build output.
 - AssetRipper `2.0.0` (exporting with Script Content Level 1 and Script Export Format set to Decompilation) to extract stock assets for the Unity project.
-- Python 3 with Pillow (`python -m pip install pillow`) to regenerate Karambit meshes/icons or Lance icons/stencils.
-- Blender 4.2+ on `PATH` to regenerate Lance meshes.
+- Python 3 with Pillow (`python -m pip install pillow`) and Blender 4.2+ with a GPU Cycles device to regenerate weapon models, maps and icons.
 
 Use regular directories for the repository and AssetRipper export. Source validation rejects symlinks, junctions, and other reparse points in tracked paths.
 
@@ -49,27 +48,25 @@ Close the Unity Editor before running batch builds. From the repository root in 
 
 Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
 
-- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 51 baseline hashes, verifies stock references, and validates the Eyeball-XL, Lance, Karambit and carrier assets. It writes `baanish-armory_0.5.0.nobp`, `baanish-armory_0.5.0.source.zip`, `patch_manifest.json` and `asset-validation.txt` under `.local/builds/prototype-<timestamp>/`.
+- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 65 baseline hashes, verifies stock references, and validates the Eyeball-XL, Lance, Karambit and carrier assets. It writes `baanish-armory_0.5.0.nobp`, `baanish-armory_0.5.0.source.zip`, `patch_manifest.json` and `asset-validation.txt` under `.local/builds/prototype-<timestamp>/`.
   - It also records the bundle and carrier asset hashes in `interloper-inputs.txt`. Packaging rejects the bundle if a carrier prefab or model asset has changed since the build.
 - `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` and writes `runtime/Baanish.Karambit.dll` and `SHA256SUMS.txt` under `.local/karambit-build/`.
-  - Pass `-AuthorAssets` to rerun `art/source/karambit/build_karambit.py` and `KarambitAssetBuild.Author` first, then rebuild the bundle with `Build-Prototype.ps1`.
+  - Pass `-AuthorAssets` to rerun `KarambitAssetBuild.Author` on the art in `.local/karambit-art/` first, then rebuild the bundle with `Build-Prototype.ps1`.
 
-### Rebuilding AGK-4 Lance assets
+### Rebuilding weapon art
 
-Run these steps only when changing Lance geometry, textures, icon, or authored stats:
+Run these steps only when changing a weapon's model, paint, icon, or authored stats:
 
 ```powershell
-$export = '<path to AssetRipper ExportedProject/Assets>'
-$preview = '.local/lance-preview'
-
-blender --background --factory-startup --python art/source/lance/build_lance.py -- $preview $export
-blender --background --factory-startup "$preview/lance.blend" --python art/source/lance/export_lance_meshes.py -- .local/lance-export $export
-python art/source/lance/lance_icon.py
-python art/source/lance/lance_stencil.py
-& '<path to Unity.exe>' -batchmode -quit -projectPath "$PWD/unity" -executeMethod BaanishArmory.Editor.LanceAssetBuild.Author
+./scripts/Build-Art.ps1 -BlenderPath '<path to blender.exe>'
+foreach ($step in 'EyeballVisualImport', 'LanceAssetBuild', 'KarambitAssetBuild') {
+    & '<path to Unity.exe>' -batchmode -quit -projectPath "$PWD/unity" -executeMethod "BaanishArmory.Editor.$step.Author"
+}
 ```
 
-The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `lance_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.5.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
+`Build-Art.ps1` writes the Lance rounds and pod to `.local/lance-export/`, the Eyeball-XL and its icon to `.local/eyeball-art/`, and the Karambit and its lane rail to `.local/karambit-art/`: a mesh JSON per model with its colour, normal and occlusion maps. `python art/source/lance/lance_icon.py` redraws the Lance icon.
+
+The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `model_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.5.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
 
 ### Creating release packages
 
@@ -104,7 +101,7 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ./tests/Release/PrepareRelease.Tests.ps1
 ```
 
-- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 51 baseline hashes in `config/prototype-baseline-0.5.0.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
+- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 65 baseline hashes in `config/prototype-baseline-0.5.0.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
 - `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
 - `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 11-file release output, NOMM metadata, the catalog listing, the 7 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
 
@@ -129,8 +126,8 @@ These scripts support local single-player testing. CI does not run them:
 Eyeball-XL uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-armory/`. It has no runtime plugin.
 
 - `baanish_eyeball_xl_definition.asset` (`MissileDefinition`, key `baanish_eyeball_xl`), `baanish_eyeball_xl_info.asset` (`WeaponInfo`), and `baanish_eyeball_xl_single.asset` (`WeaponMount`, key `baanish_eyeball_xl_single`).
-- `baanish_eyeball_xl.prefab`: stock ARAD-116 body and two-stage `Missile` (`50 kN / 2 s / 30 kg`, `23 kN / 10 s / 120 kg`, `mass: 400`, `finArea: 0.5`, `blastYield: 0`, `pierceDamage: 300`), stock `OpticalSeeker` (`loftAmount: 0.4`, `terrainAvoidance: 1`, `useDatalink: 1`, `triggerMissileWarning: 1`), and stock `TargetDetector` (`visualRange: 12000`, `magnification: 1`, `checkInterval: 2`). Uses custom `baanish_eyeball_xl_mesh.asset` (5,059 vertices, 6,906 body triangles with `Missiles2.mat` and 96 window triangles with `Weapons5.mat`).
-- `baanish_eyeball_xl_single.prefab`: single external `MountedMissile` rail.
+- `baanish_eyeball_xl.prefab`: two-stage `Missile` (`50 kN / 2 s / 30 kg`, `23 kN / 10 s / 120 kg`, `mass: 400`, `finArea: 0.5`, `blastYield: 0`, `pierceDamage: 300`), stock `OpticalSeeker` (`loftAmount: 0.4`, `terrainAvoidance: 1`, `useDatalink: 1`, `triggerMissileWarning: 1`), and stock `TargetDetector` (`visualRange: 12000`, `magnification: 1`, `checkInterval: 2`). Draws `baanish_eyeball_xl_mesh.asset` (4,751 vertices, 4,430 triangles) with its own baked paint, `baanish_eyeball_xl.mat`.
+- `baanish_eyeball_xl_single.prefab`: single external `MountedMissile` on the game's own single rail (`launchpylon1`), referenced unmodified.
 - `OpAddWeaponToHardpoint.asset`: registers `baanish_eyeball_xl_single` on `EW1` hardpoint set `4`.
 - Validated by `PrototypeBuild.ValidatePrototypeSettings`, `PrototypeBuild.ValidateVisualModel`, and `EyeballVisualImport.ValidateAuthoredIcon`.
 
@@ -138,18 +135,18 @@ Eyeball-XL uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-arm
 
 Lance uses Blueprinter assets in `unity/Assets/Blueprinter/Mods/baanish-armory/`. It has no runtime plugin.
 
-- `LanceAssetBuild.Author` copies stock Kingpin (`Rocket2` / `Rocket2_4Pod`) placeholders while preserving `.meta` GUIDs, imports Blender JSON meshes (`lance.json`, `lance_folded.json`, `lance_4pod.json`, `seats.json`) from `.local/lance-export/`, copies the Pillow icon and stencil PNGs, builds `baanish_agk4_stencil.mat` from `Missiles4` (`ColorableAttachment` shader), and writes `OpAddWeaponToHardpoint_agk4_lance.asset`.
+- `LanceAssetBuild.Author` copies stock Kingpin (`Rocket2` / `Rocket2_4Pod`) placeholders while preserving `.meta` GUIDs, imports the Blender meshes (`lance.json`, `lance_folded.json`, `lance_4pod.json`, `seats.json`) and their baked maps from `.local/lance-export/` into `baanish_agk4_lance.mat` (both rounds) and `baanish_agk4_lance_4pod.mat` (the pod), copies the icon, and writes `OpAddWeaponToHardpoint_agk4_lance.asset`.
 - `baanish_agk4_lance.prefab`: `Missile` (`thrust: 35700`, `burnTime: 5.15`, `fuelMass: 72`, `mass: 116`, `finArea: 0.035`, `pierceDamage: 3000`, `blastYield: 2`, `fireArmor: 6`, `fireTolerance: 0.3`) and `LaserSeeker` (`maxSeekerAngle: 5`, `selfDestructAtSpeed: 200`). Motor particle durations and trail `emitLifetime` are stretched to match the 5.15 s burn, and a looping `rocket_fast_loop` `AudioSource` is added beside the stock one-shot `KingpinLaunch` clip.
-- `baanish_agk4_lance_4pod.prefab`: 4 `MountedMissile` seats with `railLength: 3.92`, `railSpeed: 20`, resized pod `CapsuleCollider` along Z, and updated `LODGroup.size`.
+- `baanish_agk4_lance_4pod.prefab`: the pod (7,968 triangles) with its own strongback and lugs, 4 `MountedMissile` seats with `railLength: 3.92`, `railSpeed: 20`, resized pod `CapsuleCollider` along Z, and updated `LODGroup.size`. The flight round has 928 triangles and the folded round 880.
 - `OpAddWeaponToHardpoint_agk4_lance.asset` registers `baanish_agk4_lance_4pod` on `Multirole1` [5], `SmallFighter1` [3], `Fighter1` [2], `CAS1` [2,3], `AttackHelo1` [3,4], `UtilityHelo1` [0,1], `VTOLTrainer1` [0], `trainer` [1], and `COIN` [2].
 - Validated by `PrototypeBuild.ValidateLanceSettings` and `PrototypeBuild.ValidateLanceVisuals`.
 
 ### SAAM-18 Karambit assets
 
-Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baanish-armory/karambit/` from stock AAM-29 Scythe (`AAM2`) placeholders and `.local/karambit-art/` outputs from `art/source/karambit/build_karambit.py`:
+Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baanish-armory/karambit/` from stock AAM-29 Scythe (`AAM2`) placeholders and the models and maps in `.local/karambit-art/`, which `Build-Art.ps1` writes from `art/source/karambit/`:
 
-- `baanish_karambit.prefab`: 1.814801 m custom mesh (2,096 triangles, 2,814 vertices, budget 2,106) with stock `Weapons4` material (submesh 0) and matte blue `baanish_karambit_blue_band.mat` (submesh 1). Sets `Missile` (`mass: 62.97749`, booster `8772.262 N / 2 s / 8.772262 kg`, sustainer `3252.737 N / 6 s / 10.455226 kg`, `finArea: 0.15`, `maxTurnRate: 10`, `gLimit: 15`, `blastYield: 8`, `pierceDamage: 400`) and `ARHSeeker` (`loftAmount: 0`, `jamTolerance: 0.6`, `homeOnJam: false`, `jinkEvasion.amount: 0`, inherited `maxRange: 15000`, `minSignal: 0.5`, `maxTrackingAngle: 60`, `terminalRange: 12000`).
-- Six mounts (`baanish_karambit_{2,4,6}_{internal,external}`) double each stock Scythe lane into front and rear tandem seats. Rack seats take `priority: 0` (front) and `10` (rear), bay seats `20` and `30`, so every rack round fires before the bay opens. External racks deform the stock `launchpylon1` mesh per lane to match the 5-degree nose-down tandem bodies while keeping the stock `pylon_double1` adapter on 4- and 6-round mounts.
+- `baanish_karambit.prefab`: 1.814801 m mesh (2,104 triangles) with its own baked paint, `baanish_karambit_paint.mat`. Sets `Missile` (`mass: 62.97749`, booster `8772.262 N / 2 s / 8.772262 kg`, sustainer `3252.737 N / 6 s / 10.455226 kg`, `finArea: 0.15`, `maxTurnRate: 10`, `gLimit: 15`, `blastYield: 8`, `pierceDamage: 400`) and `ARHSeeker` (`loftAmount: 0`, `jamTolerance: 0.6`, `homeOnJam: false`, `jinkEvasion.amount: 0`, inherited `maxRange: 15000`, `minSignal: 0.5`, `maxTrackingAngle: 60`, `terminalRange: 12000`).
+- Six mounts (`baanish_karambit_{2,4,6}_{internal,external}`) double each stock Scythe lane into front and rear tandem seats. Rack seats take `priority: 0` (front) and `10` (rear), bay seats `20` and `30`, so every rack round fires before the bay opens. External racks fit the Karambit lane rail (`baanish_karambit_rail_mesh.asset`, 1,792 triangles, `baanish_karambit_rail.mat`) to each lane's 5-degree nose-down tandem bodies, and keep the game's own `pylon_double1` adapter, unmodified, on 4- and 6-round mounts.
 - Six `OpAddWeaponToHardpoint_*.asset` files register the mounts on `Fighter1` ([1] `4_internal`, [2] `6_external`), `SmallFighter1` ([1,2] `2_internal`, [3] `2_external`/`4_external`, [4] `2_external`), and `Multirole1` ([1,2] `6_internal`, [4,5] `2_external`/`4_external`).
 - Validated by `KarambitAssetBuild.Validate` (delta-v/mass math, material/icon checks, seat capsule clearances, external rail contact and 3 mm fin clearance, internal LOD coverage, and hardpoint capacities).
 
