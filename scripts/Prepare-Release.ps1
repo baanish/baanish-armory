@@ -12,7 +12,7 @@ Set-StrictMode -Version Latest
 $workspacePath = Split-Path -Parent $PSScriptRoot
 $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
-if ($version -ne '0.5.0') { throw 'Review the packaging contract before preparing a different version.' }
+if ($version -ne '0.5.1') { throw 'Review the packaging contract before preparing a different version.' }
 if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 # Unity stores Application.version, the game version players and the mod catalog see, in globalgamemanagers. It is the
 # file's only text shaped like 0.x.y: its other version strings are Unity's own (2022.3.62f2) and platform bundle versions (1.0).
@@ -131,7 +131,7 @@ if (Compare-Object $inputs (Get-Content -LiteralPath $inputRecord) -CaseSensitiv
 Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 244
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.AssemblyName]::GetAssemblyName($runtimePath)
-if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.5.0.0') {
+if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.5.1.0') {
     throw 'Karambit runtime identity or compiled version differs from the release.'
 }
 
