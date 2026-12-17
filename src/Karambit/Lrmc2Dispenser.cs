@@ -35,7 +35,7 @@ internal static class Lrmc2Dispenser
         // range never closes on an aircraft flying more than release range above it. A tracked target needs no sight from the
         // carrier: low over land it only sees past the last crest, too close for the rounds to turn, so they are released
         // at range and acquire after the crest, as an AGM-48 launched from an aircraft does.
-        private static void Postfix(Missile ___missile, bool ___dispensed, byte ___dmgID, float ___detectionRange)
+        private static void Postfix(Missile ___missile, bool ___dispensed, DamageableIndex ___damageableIndex, float ___detectionRange)
         {
             if (___dispensed || ___missile.NetworkHQ == null || ___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
                 return;
@@ -44,15 +44,16 @@ internal static class Lrmc2Dispenser
             if (tracked ? !Lrmc2Policy.InReleaseReach(toTarget.x, toTarget.z)
                     : NearestKnownHostile(___missile, Lrmc2Policy.ReleaseRange, Lrmc2Policy.ReleaseConeDegrees) == null)
                 return;
-            ___missile.Damage(___dmgID, new DamageInfo(0f, 0f, 0f, 1f));
+            ___missile.Damage(___damageableIndex, new DamageInfo(0f, 0f, 0f, 1f));
         }
     }
 
     [HarmonyPatch(typeof(AircraftSelectionMenu), nameof(AircraftSelectionMenu.DisplayInfo))]
     private static class PayloadStats
     {
-        private static void Postfix(AircraftSelectionMenu __instance, WeaponInfo weaponInfo)
+        private static void Postfix(AircraftSelectionMenu __instance, WeaponMount mount)
         {
+            WeaponInfo? weaponInfo = mount != null ? mount.info : null;
             if (weaponInfo == null || weaponInfo.weaponIcon == null || weaponInfo.cargo || weaponInfo.troops || weaponInfo.weaponPrefab == null ||
                 !weaponInfo.weaponPrefab.TryGetComponent(out Missile carrier) || carrier.definition == null ||
                 !Lrmc2Policy.IsCarrier(carrier.definition.jsonKey) || !weaponInfo.weaponPrefab.TryGetComponent(out SubmunitionDispenser dispenser))
@@ -105,7 +106,7 @@ internal static class Lrmc2Dispenser
             if (carrier.IsServer)
             {
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
-                Vector3 velocity = carrier.rb.velocity + side * ejectSpeed;
+                Vector3 velocity = carrier.rb.linearVelocity + side * ejectSpeed;
                 Unit roundTarget = prefabs[i].GetComponent<IRSeeker>() != null ? InfraredTarget(carrier, stowed[i].position, targets[i]) : targets[i];
                 Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, roundTarget, owner);
                 // A stock missile keeps crediting its launcher after the pilot ejects or the launcher is lost; so do the rounds.
@@ -113,7 +114,7 @@ internal static class Lrmc2Dispenser
                     round.NetworkownerID = carrier.ownerID;
                 // Missile.StartMissile moves the round to its owner's position plus this offset on the next physics step, after
                 // the owner has flown that step: lead the offset by the step so the speed gap to the owner does not shift it.
-                round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.velocity : Vector3.zero)) * Time.fixedDeltaTime;
+                round.NetworkstartOffsetFromOwner += (velocity - (owner.rb != null ? owner.rb.linearVelocity : Vector3.zero)) * Time.fixedDeltaTime;
                 Lrmc2Seeker.Log?.LogInfo($"{carrier.definition.unitName} release id={carrier.persistentID} round={i + 1}/{seats.Length} weapon={seats[i].name} " +
                     $"target={roundTarget.persistentID} type={roundTarget.unitName} name={roundTarget.UniqueName} range_m={Vector3.Distance(carrier.transform.position, roundTarget.transform.position):F0}");
             }

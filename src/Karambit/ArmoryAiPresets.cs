@@ -70,10 +70,10 @@ internal static class ArmoryAiPresets
             problem = $"stock preset {preset.StockPreset} not found";
             return null;
         }
-        List<WeaponMount> weapons = new(source.loadout.weapons);
+        List<Loadout.Mount> mounts = source.loadout.Clone().mounts;
         foreach ((int set, string mountKey) in preset.Swaps)
         {
-            WeaponMount? mount = set < weaponManager.hardpointSets.Length && set < weapons.Count
+            WeaponMount? mount = set < weaponManager.hardpointSets.Length && set < mounts.Count
                 ? weaponManager.hardpointSets[set].weaponOptions.FirstOrDefault(option => option != null && option.jsonKey == mountKey)
                 : null;
             if (mount == null)
@@ -81,9 +81,9 @@ internal static class ArmoryAiPresets
                 problem = $"{mountKey} is not registered on hardpoint set {set}";
                 return null;
             }
-            weapons[set] = mount;
+            mounts[set] = new Loadout.Mount(mount);
         }
         problem = "";
-        return new StandardLoadout { Name = preset.Name, FuelRatio = source.FuelRatio, loadout = new Loadout { weapons = weapons } };
+        return new StandardLoadout { Name = preset.Name, FuelRatio = source.FuelRatio, loadout = new Loadout(mounts) };
     }
 }

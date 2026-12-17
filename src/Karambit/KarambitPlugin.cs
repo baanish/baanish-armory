@@ -4,6 +4,7 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using NuclearOption.SavedMission;
 using UnityEngine;
 
 namespace Baanish.Karambit;
@@ -67,8 +68,9 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     [HarmonyPatch(typeof(Hardpoint), nameof(Hardpoint.SpawnMount))]
     private static class KarambitMountPitchPatch
     {
-        private static void Postfix(Hardpoint __instance, GameObject __result, Aircraft aircraft, WeaponMount weaponMount)
+        private static void Postfix(Hardpoint __instance, GameObject __result, Aircraft aircraft, Loadout.Mount mount)
         {
+            WeaponMount weaponMount = mount.WeaponMount;
             if (__result == null || weaponMount.missileBay || !weaponMount.jsonKey.StartsWith("baanish_karambit_", StringComparison.Ordinal))
                 return;
             __result.transform.rotation = aircraft.transform.rotation;
@@ -265,7 +267,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 {
                     cue = position;
                     if (tracked)
-                        cueVelocity = designated.rb != null ? designated.rb.velocity : Vector3.zero;
+                        cueVelocity = designated.rb != null ? designated.rb.linearVelocity : Vector3.zero;
                 }
             }
             nextCueUpdate = Time.timeSinceLevelLoad + 1f;
@@ -348,7 +350,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 {
                     lastReturnTime = now;
                     knownPosition = locked.GlobalPosition();
-                    knownVelocity = locked.rb.velocity;
+                    knownVelocity = locked.rb.linearVelocity;
                     Missile.NetworkseekerMode = Missile.SeekerMode.activeLock;
                     return;
                 }
@@ -391,7 +393,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             locked = acquired;
             lastReturnTime = now;
             knownPosition = acquired.GlobalPosition();
-            knownVelocity = acquired.rb.velocity;
+            knownVelocity = acquired.rb.linearVelocity;
             signal = measuredSignal;
             acquired.onAddRadarChaff += OnChaff;
             Missile.SetTarget(acquired);
@@ -448,7 +450,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 terminal = nextTerminal;
                 log.LogInfo($"Karambit profile id={Missile.persistentID} phase={(terminal ? "terminal" : "cruise")} alt_m={Missile.GlobalPosition().y:F1} range_m={range:F1}");
             }
-            GlobalPosition aimpoint = knownPosition + TargetCalc.GetLeadVectorWithAccel(knownPosition, Missile.GlobalPosition(), knownVelocity, Missile.rb.velocity, Vector3.zero, maxLead);
+            GlobalPosition aimpoint = knownPosition + TargetCalc.GetLeadVectorWithAccel(knownPosition, Missile.GlobalPosition(), knownVelocity, Missile.rb.linearVelocity, Vector3.zero, maxLead);
             Vector3 direction = aimpoint - Missile.GlobalPosition();
             direction.y = 0f;
             if (now >= nextTerrainCheck)
@@ -472,7 +474,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     log.LogInfo($"Karambit guidance_profile id={Missile.persistentID} target={guidanceTarget?.persistentID.ToString() ?? "none"} profile={(profile == GuidanceProfile.Ground ? "ground" : "air")} reason={profile} target_agl_m={targetAltitudeAgl:F1} target_vertical_speed_mps={knownVelocity.y:F1}");
                 }
                 terrainAheadHeight = SurfaceHeight(Missile.GlobalPosition());
-                Vector3 heading = Vector3.RotateTowards(new Vector3(Missile.rb.velocity.x, 0f, Missile.rb.velocity.z).normalized,
+                Vector3 heading = Vector3.RotateTowards(new Vector3(Missile.rb.linearVelocity.x, 0f, Missile.rb.linearVelocity.z).normalized,
                     direction.normalized, 10f * Mathf.Deg2Rad, 0f);
                 GlobalPosition terrainAhead = Missile.GlobalPosition() + heading * KarambitPolicy.TerrainLookAhead(Missile.speed, direction.magnitude);
                 int samples = Mathf.Max(1, Mathf.CeilToInt((terrainAhead - Missile.GlobalPosition()).magnitude / 500f));
@@ -489,7 +491,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     terrainAheadHeight = Mathf.Max(terrainAheadHeight, ObstacleHeight(obstacle, heading));
                 // Probe the bounded descent too: a level ray and spaced height samples can miss narrow obstacles.
                 float speed = Mathf.Max(Missile.speed, 100f);
-                float pitch = Mathf.Asin(Mathf.Clamp(Missile.rb.velocity.y / speed, -1f, 1f));
+                float pitch = Mathf.Asin(Mathf.Clamp(Missile.rb.linearVelocity.y / speed, -1f, 1f));
                 float pitchRate = Mathf.Min(turnRate * Mathf.Deg2Rad, 9.81f * gLimit / speed);
                 Vector3 predicted = Missile.transform.position;
                 float remaining = KarambitPolicy.TerrainLookAhead(speed, direction.magnitude);
@@ -519,18 +521,18 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             {
                 float lookAhead = Mathf.Min(direction.magnitude, Mathf.Max(Missile.speed * 0.5f, 200f));
                 aimpoint = Missile.GlobalPosition() + direction.normalized * lookAhead;
-                float pitch = KarambitPolicy.CruisePitch(Missile.GlobalPosition().y, terrainAheadHeight, Missile.speed, Missile.rb.velocity.y, turnRate, gLimit, knownPosition.y);
+                float pitch = KarambitPolicy.CruisePitch(Missile.GlobalPosition().y, terrainAheadHeight, Missile.speed, Missile.rb.linearVelocity.y, turnRate, gLimit, knownPosition.y);
                 float cruiseGoal = KarambitPolicy.CruiseAltitude(terrainAheadHeight, knownPosition.y);
                 if (Mathf.Abs(cruiseGoal - previousCruiseGoal) > 0.1f)
                     cruiseTrim = 0f;
                 previousCruiseGoal = cruiseGoal;
-                cruiseTrim = KarambitPolicy.CruiseTrim(cruiseTrim, cruiseGoal - Missile.GlobalPosition().y, Missile.rb.velocity.y, dt);
+                cruiseTrim = KarambitPolicy.CruiseTrim(cruiseTrim, cruiseGoal - Missile.GlobalPosition().y, Missile.rb.linearVelocity.y, dt);
                 float leadTime = lookAhead / Mathf.Max(Missile.speed, 1f);
                 aimpoint.y = Missile.GlobalPosition().y + Mathf.Tan(pitch) * lookAhead + 4.905f * leadTime * leadTime + cruiseTrim;
             }
             else if (terrainBlocked || Missile.GlobalPosition().y < terrainAheadHeight + KarambitPolicy.CruiseClearance)
             {
-                float pitch = KarambitPolicy.CruisePitch(Missile.GlobalPosition().y, terrainAheadHeight, Missile.speed, Missile.rb.velocity.y, turnRate, gLimit);
+                float pitch = KarambitPolicy.CruisePitch(Missile.GlobalPosition().y, terrainAheadHeight, Missile.speed, Missile.rb.linearVelocity.y, turnRate, gLimit);
                 float lookAhead = Mathf.Min(direction.magnitude, Mathf.Max(Missile.speed * 0.5f, 200f));
                 float leadTime = lookAhead / Mathf.Max(Missile.speed, 1f);
                 float safeAltitude = Missile.GlobalPosition().y + Mathf.Tan(pitch) * lookAhead + 4.905f * leadTime * leadTime;
@@ -549,7 +551,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     (Missile.speed < minimumSpeed || Missile.LosingGround() || Missile.MissedTarget()))
                 {
                     log.LogInfo($"Karambit self_destruct id={Missile.persistentID} age_s={Missile.timeSinceSpawn:F1} speed_mps={Missile.speed:F1}");
-                    Missile.Detonate(Missile.rb.velocity, hitArmor: false, hitTerrain: false);
+                    Missile.Detonate(Missile.rb.linearVelocity, hitArmor: false, hitTerrain: false);
                 }
             }
         }

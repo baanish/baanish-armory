@@ -14,17 +14,18 @@ $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armor
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
 if ($version -ne '0.5.1') { throw 'Review the packaging contract before preparing a different version.' }
 if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
-# Unity stores Application.version, the game version players and the mod catalog see, in globalgamemanagers. It is the
-# file's only text shaped like 0.x.y: its other version strings are Unity's own (2022.3.62f2) and platform bundle versions (1.0).
+# Unity stores Application.version, the game version players and the mod catalog see, in globalgamemanagers, as a
+# length-prefixed string shaped like 0.x or 0.x.y (0.34.6, then 0.35). Its other version strings are Unity's own and platform
+# bundle versions (1.0), and a 0.x inside other text is no version, so a match must fill its whole string.
 $gameSettingsPath = Join-Path ([IO.Path]::GetFullPath($GameDir, $PWD.Path)) 'NuclearOption_Data/globalgamemanagers'
 if (-not (Test-Path -LiteralPath $gameSettingsPath -PathType Leaf)) { throw "No installed game to read its version from: $gameSettingsPath not found" }
-$gameVersions = @([regex]::Matches([IO.File]::ReadAllText($gameSettingsPath, [Text.Encoding]::Latin1), '(?<![\d.])0\.\d+\.\d+(?![\d.])') |
-    ForEach-Object Value | Select-Object -Unique)
+$gameVersions = @([regex]::Matches([IO.File]::ReadAllText($gameSettingsPath, [Text.Encoding]::Latin1), '(?<len>[\x03-\x0f])\x00\x00\x00(?<v>0\.\d+(?:\.\d+)?)(?![\d.])') |
+    Where-Object { [int][char]$_.Groups['len'].Value -eq $_.Groups['v'].Length } | ForEach-Object { $_.Groups['v'].Value } | Select-Object -Unique)
 if ($gameVersions.Count -ne 1) { throw "Expected one game version in $gameSettingsPath, found $($gameVersions -join ', ')" }
 $gameVersion = $gameVersions[0]
 Write-Host "Installed Nuclear Option version: $gameVersion"
 foreach ($document in 'README.md', 'docs/INSTALL.md') {
-    $requirements = [regex]::Matches((Get-Content -LiteralPath (Join-Path $workspacePath $document) -Raw), 'Nuclear Option (\d+\.\d+\.\d+)')
+    $requirements = [regex]::Matches((Get-Content -LiteralPath (Join-Path $workspacePath $document) -Raw), 'Nuclear Option (\d+\.\d+(?:\.\d+)?)')
     if ($requirements.Count -eq 0) { throw "$document must name the required game as Nuclear Option $gameVersion." }
     foreach ($match in $requirements) {
         if ($match.Groups[1].Value -cne $gameVersion) { throw "$document names Nuclear Option $($match.Groups[1].Value), but the installed game is $gameVersion." }
