@@ -21,6 +21,8 @@ namespace BaanishArmory.Editor
             var manifest = Invoke<PatchManifest>("BuildPatchManifest", displayName, version, assets, included);
             if (manifest == null)
                 throw new InvalidDataException("Blueprinter could not resolve game references.");
+            foreach (var patch in manifest.Patches)
+                UseGameTypeName(patch.GameAsset);
 
             const string manifestPath = BlueprinterSettings.GeneratedFolder + "/patch_manifest.json";
             BlueprinterAssets.EnsureFolder(BlueprinterSettings.GeneratedFolder);
@@ -39,6 +41,19 @@ namespace BaanishArmory.Editor
             if (!Invoke<bool>("BuildAssetBundles", cache, bundleName, targetAssets, gameAssets))
                 throw new InvalidDataException("Blueprinter dependency bundle build failed.");
             Invoke<object>("CopyBuiltMod", cache, bundleName, displayName, version, outputFolder);
+        }
+
+        // Unity 6 renamed PhysicMaterial to PhysicsMaterial and kept the old name as an obsolete stub with no assets,
+        // but this Unity 2022.3 editor records stock physic materials under the old name. Blueprinter 2.2.0 then finds
+        // no loaded match, so it hosts a game world and reloads the main menu on every launch to look for one.
+        private static void UseGameTypeName(LocationRef location)
+        {
+            const string editorType = "UnityEngine.PhysicMaterial, UnityEngine.PhysicsModule";
+            const string gameType = "UnityEngine.PhysicsMaterial, UnityEngine.PhysicsModule";
+            if (location?.asset?.type != editorType)
+                return;
+            location.asset.type = gameType;
+            location.id = location.asset.name + "|" + gameType;
         }
 
         // The pinned Blueprinter revision exposes only the all-game-assets build publicly.
