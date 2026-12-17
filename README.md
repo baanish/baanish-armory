@@ -6,7 +6,7 @@ Requires Nuclear Option 0.34.6, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1]
 
 ## Install
 
-Download `baanish-armory_0.5.0-manual-install.zip` from the [0.5.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.5.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
+Download `baanish-armory_0.5.1-manual-install.zip` from the [0.5.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.5.1). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
@@ -109,7 +109,7 @@ The VL-49 Tarantula has no Armory mount, so it keeps its stock presets only.
 
 ## Compatibility and known limits
 
-The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.5.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
+The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.5.1.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
 
 ## Development and licensing
 
