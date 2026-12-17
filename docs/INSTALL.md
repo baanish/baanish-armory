@@ -1,4 +1,4 @@
-# Install baanish-armory 0.5.1
+# Install baanish-armory 0.5.2
 
 You need Nuclear Option 0.35, BepInEx 5 for Windows x64, and
 [Blueprinter 2.2.0](https://github.com/nikkorap/NOBlueprinter-Releases).
@@ -10,12 +10,12 @@ Keep Blueprinter enabled.
    `BepInEx/plugins/baanish-karambit-prototype` and `BepInEx/plugins/baanish-lrmc`
    folders if you have them. If NOMM manages the old copy, uninstall it through
    NOMM. Keep backups outside `BepInEx`. If an old folder stays, the game skips
-   its older DLL but loads its bundle beside 0.5.1, and either copy of a weapon
+   its older DLL but loads its bundle beside 0.5.2, and either copy of a weapon
    can win.
-3. Extract `baanish-armory_0.5.1-manual-install.zip`. If you do not have it,
-   download it from the [0.5.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.5.1).
+3. Extract `baanish-armory_0.5.2-manual-install.zip`. If you do not have it,
+   download it from the [0.5.2 release](https://github.com/baanish/baanish-armory/releases/tag/v0.5.2).
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
-   folder. Keep `baanish-armory_0.5.1.nobp`, `Baanish.Karambit.dll`, and
+   folder. Keep `baanish-armory_0.5.2.nobp`, `Baanish.Karambit.dll`, and
    `meta.json` together. Karambit and the LRMC carriers need the DLL.
 5. Launch the game and check the loadouts. The EW-25 Medusa's outer wing
    pylons offer Eyeball-XL. The FS-20 Vortex's inner wing pylons offer the

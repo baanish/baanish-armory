@@ -39,7 +39,7 @@ art/source/meshkit.py
 art/source/stencil.py
 art/source/stencils.py
 config/game-asset-references.json
-config/prototype-baseline-0.5.1.json
+config/prototype-baseline-0.5.2.json
 config/release-source-files.txt
 docs/BUILD.md
 docs/DESIGN.md
