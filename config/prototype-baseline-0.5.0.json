@@ -10,7 +10,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance.mat",
-      "sha256": "351f82e8cfaba71c98698177fa44bd9d35b2c7083e9770164170ddd6668e8e08"
+      "sha256": "e31762dc85d1972ce1958b5d783bf1d23786810f238e6d0ae8f95fd3574d8476"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance.mat.meta",
@@ -26,7 +26,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod.mat",
-      "sha256": "7f238d1b163ff65d3a4c724339cc7d4dc8393bfd03d965ebcf9286af84395224"
+      "sha256": "b3d14d4af20b0004815baff6551c9c55ca3cc1bc20e0acc28ac16a790c56be1f"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod.mat.meta",
@@ -71,6 +71,14 @@
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod.prefab.meta",
       "sha256": "7d06a7e313774a337c213d7452efb841496b515005c2ac523fc9082bfa682ba3"
+    },
+    {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_metallic.png",
+      "sha256": "f8f71bb97221d5cebc5aeee93e79bc4e9f20ccb6735bb08458ac1b48e2d13312"
+    },
+    {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_metallic.png.meta",
+      "sha256": "fe39fb32b950281dcba5326d280a641582cd5fad542f30e31a52d84590afb090"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_normal.png",
@@ -137,6 +145,14 @@
       "sha256": "cc9330d0553480a1309b0b748444c3a4d38b17174bbe7d1978308cc18e9151f1"
     },
     {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_metallic.png",
+      "sha256": "faddcc32bdcfe3bf525534e681c65290a6e0c873d6cba186a15609642445d954"
+    },
+    {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_metallic.png.meta",
+      "sha256": "016cf28456644fbfd25a60f54e7f11502b07f14c2920a1d2e136f6c488b6dd39"
+    },
+    {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_normal.png",
       "sha256": "9cfaa3cd70bad1474525fc736bcab98957a459491e7656961f0d7a9e4b9a757c"
     },
@@ -146,7 +162,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl.mat",
-      "sha256": "7aa58bbe89b202c73495711dd57ae8c390d8cbf19e5722b022264c59d1ebe5bd"
+      "sha256": "a89a05fcdd96b31cd5780cbe0fa3b4d170f143063d7eed234a73b3d3fb2bef09"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl.mat.meta",
@@ -199,6 +215,14 @@
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_mesh.asset.meta",
       "sha256": "4478bd18305bda3ce1273f7c803c019e64b577bcafb24093ac9ec0511a9f8621"
+    },
+    {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_metallic.png",
+      "sha256": "dde43c8815336a837f75b9eea3f919a35b24179d24cb1d6dbe766a1451ef5c24"
+    },
+    {
+      "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_metallic.png.meta",
+      "sha256": "69f4693ee3c47f3058bcc977db70c303252e22f3af44965e61c7eca308bcadb9"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_normal.png",

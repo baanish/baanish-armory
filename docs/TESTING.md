@@ -25,7 +25,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | AI loadouts | [Preset airframes carry and fire Armory weapons](#preset-airframes-carry-and-fire-armory-weapons) | Observed | #33, DLL 7597ec32 | no |
 | All weapons | [Mounts on other mods' aircraft](#mounts-on-other-mods-aircraft) | Observed | DLL 3289daed | no |
 | Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
-| All weapons | [Original models in game](#original-models-in-game) | Observed | #37, DLL 4a4c72b8 | no |
+| All weapons | [Original models in game](#original-models-in-game) | Observed | #37, DLL 7194cc77 | no |
 
 ## SAAM-18 Karambit
 
@@ -279,16 +279,17 @@ Repeat it by hand:
 
 Proves the original Eyeball-XL, Lance and Karambit models and maps load, sit on their mounts and launch, with the game's own single rail and twin adapter beneath them.
 
-Latest result, Observed, game build 26327221 (0.34.6), `Baanish.Karambit.dll` SHA-256 4a4c72b8d06e29405765e0f342aea2416eb07d2d6abe1944e2c8855403a4553d, bundle SHA-256 7f41b2234053a57e8def15b5500e35c42ff7242d12f06023256c2762646c27ea:
+Latest result, Observed, game build 26327221 (0.34.6), `Baanish.Karambit.dll` SHA-256 7194cc771a42de919181049efad39aa2f4c729f1ec7314af778c579f8879a558, bundle SHA-256 4cc37d9371ba0537a6e81746762419ffbeb021c7b6738b3f996a4ffca68a577b:
 
 - A Medusa carried the Eyeball-XL on an outer wing pylon, on the game's single rail.
 - An Ifrit and a Vagrant carried Lance pods. Lances launched from both, and the Vagrant's partly fired pod showed open, empty tubes.
 - An Ifrit and a Revoker carried Karambit x2, x4 and x6 racks and bay mounts, with the lane rails on the rounds and the twin adapter on the x4 and x6 racks. A Karambit launched from the Revoker.
+- Every model showed the matte finish, colours and markings of its approved render, with no mirror-like reflections.
 
 Repeat it by hand:
 
 1. Load the weapons above on those aircraft and spawn in the air.
-2. Look for: each round seated on its rail with no gap or overlap, the paint and stencils on each round, and the pod tubes emptying as the Lances fire.
+2. Look for: each round seated on its rail with no gap or overlap, the paint and stencils on each round, a matte finish like the stock stores beside it, and the pod tubes emptying as the Lances fire.
 
 ## Install
 

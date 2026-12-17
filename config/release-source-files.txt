@@ -138,6 +138,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_ao.png
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_ao.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_mesh.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_mesh.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_metallic.png
+unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_metallic.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_normal.png
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_4pod_normal.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_ao.png
@@ -152,6 +154,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_info.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_info.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_mesh.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_mesh.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_metallic.png
+unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_metallic.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_normal.png
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance_normal.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl.mat
@@ -170,6 +174,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_info.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_info.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_mesh.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_mesh.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_metallic.png
+unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_metallic.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_normal.png
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_normal.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_single.asset
@@ -239,6 +245,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint.png
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint_ao.png
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint_ao.png.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint_metallic.png
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint_metallic.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint_normal.png
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_paint_normal.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail.mat
@@ -249,6 +257,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_ao.p
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_ao.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_mesh.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_mesh.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_metallic.png
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_metallic.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_normal.png
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_rail_normal.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc.meta

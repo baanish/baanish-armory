@@ -80,8 +80,8 @@ namespace BaanishArmory.Editor
             GameAssetSetup.VerifyImportedReferences();
             // Blueprinter collects the karambit and lrmc subfolders into this one mod and bundle.
             var assets = BlueprinterAssets.GetModAssetPaths(ModName);
-            if (assets.Length != 117)
-                throw new InvalidDataException("Expected 30 Eyeball-XL and Lance, 37 Karambit and 50 carrier assets.");
+            if (assets.Length != 122)
+                throw new InvalidDataException("Expected 33 Eyeball-XL and Lance, 39 Karambit and 50 carrier assets.");
             foreach (var path in assets)
             {
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
@@ -393,8 +393,8 @@ namespace BaanishArmory.Editor
         {
             if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.5.0" ||
                 baseline.unityVersion != "2022.3.62f2" || baseline.hashPolicy != "png-bytes;other-files-utf8-lf-no-bom" ||
-                baseline.files == null || baseline.files.Length != 65)
-                throw new InvalidDataException("Expected the checked-in 0.5.0 source baseline with 65 files.");
+                baseline.files == null || baseline.files.Length != 71)
+                throw new InvalidDataException("Expected the checked-in 0.5.0 source baseline with 71 files.");
             var relativeMod = "unity/" + ModFolder;
             var modPath = Path.GetFullPath(Path.Combine(workspace, relativeMod));
             var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
