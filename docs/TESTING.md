@@ -325,7 +325,8 @@ Latest result, Observed, game build 27462665 (0.35) with Blueprinter 2.2.0, `Baa
 - AI presets: in a stock Escalation game watched for 22 sim minutes, the Lance Strike, Lance Gunship and Lance Rockets presets were added, AI aircraft launched 16 Lances and 2 Trojans, and the Trojans released on a corvette.
 - The aircraft menu offered the Interloper, Assassin, Trojan, Lance and Karambit mounts on the Revoker and Ifrit and kept each pick. The cockpit HUD named the selected Armory weapon, its round count and range, and showed SHOOT on the locked target.
 - Blueprinter logged no version warning for the 0.35.0 bundle. The released 0.5.1 bundle, built for 0.34.2, logged `targets game 0.34.2, current 0.35` and still mounted and launched its carriers.
-- Not covered: mounts on other mods' aircraft, since the F-22E 1.0.5 itself fails to load its hardpoints on 0.35 (`Field not found: HardpointSet.weaponMount`), and the encyclopedia and weapon info pages, which were not opened.
+- Weapon info: hovering each Armory weapon in the aircraft menu showed its icon, seeker, range, AP, HE, RCS, cost and description: Karambit (ARH, 12.0 nm, AP 400, $500.0k), Lance (Laser, 6.5 nm, AP 3000, $150.0k), Interloper (SARH, 97.2 nm, AP 800, $4.78m), Assassin (SARH, AP 800, $4.25m), Trojan (SARH, AP 6200, $3.36m) and Eyeball-XL (Optical, 5.4 nm, AP 300, $2.50m).
+- Not covered: mounts on other mods' aircraft, since the F-22E 1.0.5 itself fails to load its hardpoints on 0.35 (`Field not found: HardpointSet.weaponMount`), and the encyclopedia browser in the main menu, which was not opened.
 
 Repeat it by hand:
 
