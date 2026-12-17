@@ -60,38 +60,17 @@ namespace BaanishArmory.Editor
 
         // A URP Lit material over a model's baked maps (art/source/bake.py): <name>.png is the albedo with smoothness
         // in alpha, <name>_normal.png the tangent-space normal map and <name>_ao.png the ambient occlusion.
+        // Blueprinter rebinds bundle materials to the game's own Lit shader, which ships only the keyword variants the
+        // game's materials use. Smoothness read from albedo alpha has no such variant, so in game it fell back to the
+        // uniform _Smoothness of 1 and the weapons read as mirrors. The material therefore takes the stock stores'
+        // layout: a metallic-gloss map (<name>_metallic.png) with metallic 0 and the baked smoothness in alpha.
         internal static Material AuthorBaked(string artDir, string name, string materialPath)
         {
             var stem = Path.Combine(Path.GetDirectoryName(materialPath), Path.GetFileNameWithoutExtension(materialPath));
             var albedo = ImportTexture(Path.Combine(artDir, name + ".png"), stem + ".png", TextureImporterType.Default, true);
             var normal = ImportTexture(Path.Combine(artDir, name + "_normal.png"), stem + "_normal.png", TextureImporterType.NormalMap, false);
             var occlusion = ImportTexture(Path.Combine(artDir, name + "_ao.png"), stem + "_ao.png", TextureImporterType.Default, false);
-            var material = AuthorColour(materialPath, Color.white, albedo, 1f);
-            material.SetTexture("_BumpMap", normal);
-            material.SetFloat("_BumpScale", 1f);
-            material.EnableKeyword("_NORMALMAP");
-            material.SetTexture("_OcclusionMap", occlusion);
-            material.SetFloat("_OcclusionStrength", 1f);
-            material.EnableKeyword("_OCCLUSIONMAP");
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        private static Texture2D ImportTexture(string source, string texturePath, TextureImporterType type, bool srgb)
-        {
-            File.Copy(source, texturePath, true);
-            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
-            importer.textureType = type;
-            importer.sRGBTexture = srgb;
-            importer.alphaIsTransparency = false;
-            importer.mipmapEnabled = true;
-            importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
-        }
-
-        internal static Material AuthorColour(string materialPath, Color colour, Texture2D atlas, float smoothness)
-        {
+            var gloss = AuthorGlossMap(Path.Combine(artDir, name + ".png"), stem + "_metallic.png");
             var shader = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("Missing URP Lit shader.");
             var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (material == null)
@@ -101,17 +80,53 @@ namespace BaanishArmory.Editor
             }
             material.shader = shader;
             material.name = Path.GetFileNameWithoutExtension(materialPath);
-            material.SetTexture("_BaseMap", atlas);
-            material.SetColor("_BaseColor", colour);
+            material.shaderKeywords = new[] { "_METALLICSPECGLOSSMAP", "_NORMALMAP", "_OCCLUSIONMAP" };
+            material.SetTexture("_BaseMap", albedo);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_MetallicGlossMap", gloss);
             material.SetFloat("_Metallic", 0);
-            material.SetFloat("_Smoothness", smoothness);
-            material.SetFloat("_SmoothnessTextureChannel", atlas == null ? 0 : 1);
-            if (atlas == null)
-                material.DisableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
-            else
-                material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            material.SetFloat("_Smoothness", 1f);
+            material.SetFloat("_SmoothnessTextureChannel", 0);
+            material.SetTexture("_BumpMap", normal);
+            material.SetFloat("_BumpScale", 1f);
+            material.SetTexture("_OcclusionMap", occlusion);
+            material.SetFloat("_OcclusionStrength", 1f);
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        // Unpainted atlas texels are black with alpha 255; they get smoothness 0 so the distant mips, which average them
+        // into the painted islands, stay matte.
+        private static Texture2D AuthorGlossMap(string albedoSource, string glossPath)
+        {
+            var albedo = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            albedo.LoadImage(File.ReadAllBytes(albedoSource));
+            var pixels = albedo.GetPixels32();
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var p = pixels[i];
+                pixels[i] = new Color32(0, 0, 0, p.r == 0 && p.g == 0 && p.b == 0 && p.a == 255 ? (byte)0 : p.a);
+            }
+            var gloss = new Texture2D(albedo.width, albedo.height, TextureFormat.RGBA32, false);
+            gloss.SetPixels32(pixels);
+            File.WriteAllBytes(glossPath, gloss.EncodeToPNG());
+            Object.DestroyImmediate(albedo);
+            Object.DestroyImmediate(gloss);
+            return ImportTexture(glossPath, glossPath, TextureImporterType.Default, false);
+        }
+
+        private static Texture2D ImportTexture(string source, string texturePath, TextureImporterType type, bool srgb)
+        {
+            if (Path.GetFullPath(source) != Path.GetFullPath(texturePath))
+                File.Copy(source, texturePath, true);
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
+            importer.textureType = type;
+            importer.sRGBTexture = srgb;
+            importer.alphaIsTransparency = false;
+            importer.mipmapEnabled = true;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
         }
 
         // The Karambit lane rail (art/source/karambit/model_rail.py), drawn in the frame of the game's single missile

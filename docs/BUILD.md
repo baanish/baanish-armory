@@ -48,7 +48,7 @@ Close the Unity Editor before running batch builds. From the repository root in 
 
 Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
 
-- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 65 baseline hashes, verifies stock references, and validates the Eyeball-XL, Lance, Karambit and carrier assets. It writes `baanish-armory_0.5.0.nobp`, `baanish-armory_0.5.0.source.zip`, `patch_manifest.json` and `asset-validation.txt` under `.local/builds/prototype-<timestamp>/`.
+- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 71 baseline hashes, verifies stock references, and validates the Eyeball-XL, Lance, Karambit and carrier assets. It writes `baanish-armory_0.5.0.nobp`, `baanish-armory_0.5.0.source.zip`, `patch_manifest.json` and `asset-validation.txt` under `.local/builds/prototype-<timestamp>/`.
   - It also records the bundle and carrier asset hashes in `interloper-inputs.txt`. Packaging rejects the bundle if a carrier prefab or model asset has changed since the build.
 - `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` and writes `runtime/Baanish.Karambit.dll` and `SHA256SUMS.txt` under `.local/karambit-build/`.
   - Pass `-AuthorAssets` to rerun `KarambitAssetBuild.Author` on the art in `.local/karambit-art/` first, then rebuild the bundle with `Build-Prototype.ps1`.
@@ -64,7 +64,7 @@ foreach ($step in 'EyeballVisualImport', 'LanceAssetBuild', 'KarambitAssetBuild'
 }
 ```
 
-`Build-Art.ps1` writes the Lance rounds and pod to `.local/lance-export/`, the Eyeball-XL and its icon to `.local/eyeball-art/`, and the Karambit and its lane rail to `.local/karambit-art/`: a mesh JSON per model with its colour, normal and occlusion maps. `python art/source/lance/lance_icon.py` redraws the Lance icon.
+`Build-Art.ps1` writes the Lance rounds and pod to `.local/lance-export/`, the Eyeball-XL and its icon to `.local/eyeball-art/`, and the Karambit and its lane rail to `.local/karambit-art/`: a mesh JSON per model with its colour, normal and occlusion maps. The Unity step gives each material the stock stores' URP Lit layout (`_METALLICSPECGLOSSMAP`, normal and occlusion maps), with a `_metallic.png` it writes from the colour map's alpha: Blueprinter binds the materials to the game's own Lit shader, which has no variant that reads smoothness from the colour map. `python art/source/lance/lance_icon.py` redraws the Lance icon.
 
 The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `model_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.5.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
 
@@ -101,7 +101,7 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ./tests/Release/PrepareRelease.Tests.ps1
 ```
 
-- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 65 baseline hashes in `config/prototype-baseline-0.5.0.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
+- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 71 baseline hashes in `config/prototype-baseline-0.5.0.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
 - `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
 - `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Karambit.dll`, runs `Prepare-Release.ps1`, and checks the 11-file release output, NOMM metadata, the catalog listing, the 7 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
 

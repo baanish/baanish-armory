@@ -39,8 +39,8 @@ foreach ($required in @('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md', 'docs/
 $baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.5.0.json') -Raw | ConvertFrom-Json
 if ($baseline.schemaVersion -ne 1 -or $baseline.modVersion -cne '0.5.0' -or
     $baseline.unityVersion -cne '2022.3.62f2' -or $baseline.hashPolicy -cne 'png-bytes;other-files-utf8-lf-no-bom' -or
-    @($baseline.files).Count -ne 65) {
-    throw 'Expected the reviewed 0.5.0 baseline schema, versions, hash policy and 65 authored files.'
+    @($baseline.files).Count -ne 71) {
+    throw 'Expected the reviewed 0.5.0 baseline schema, versions, hash policy and 71 authored files.'
 }
 $modFolder = 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $expected = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
