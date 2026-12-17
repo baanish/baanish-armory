@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "modVersion": "0.5.1",
-  "gameVersion": "0.34.2",
+  "gameVersion": "0.35.0",
   "assets": [
     {
       "exportPath": "AudioClip/MissileLaunch_BigFast.ogg",
@@ -151,8 +151,8 @@
       "objects": [{ "fileId": 4300000, "type": "UnityEngine.Mesh, UnityEngine.CoreModule" }]
     },
     {
-      "exportPath": "PhysicMaterial/Metal.physicMaterial",
-      "path": "PhysicMaterial/Metal_PLACEHOLDER.physicMaterial",
+      "exportPath": "PhysicsMaterial/Metal.physicMaterial",
+      "path": "PhysicsMaterial/Metal_PLACEHOLDER.physicMaterial",
       "guid": "9de9d3256f0dac9429ccb6f53d9cdc30",
       "objects": [{ "fileId": 13400000, "type": "UnityEngine.PhysicMaterial, UnityEngine.PhysicsModule" }]
     },

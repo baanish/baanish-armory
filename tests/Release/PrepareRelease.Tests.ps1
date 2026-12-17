@@ -30,13 +30,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the packaging fixture rep
 [IO.File]::WriteAllLines((Join-Path $fixturePath 'config/release-source-files.txt'), [string[]]$publicFiles, [Text.UTF8Encoding]::new($false))
 
 # The fixture game names the version the docs require, so the check follows the docs instead of a pinned number.
-$gameVersion = [regex]::Match((Get-Content -LiteralPath (Join-Path $fixturePath 'README.md') -Raw), 'Nuclear Option (\d+\.\d+\.\d+)').Groups[1].Value
+$gameVersion = [regex]::Match((Get-Content -LiteralPath (Join-Path $fixturePath 'README.md') -Raw), 'Nuclear Option (\d+\.\d+(?:\.\d+)?)').Groups[1].Value
 Assert-ReleaseTest ($gameVersion -ne '') 'README.md names no Nuclear Option version.'
 $gameDir = Join-Path $fixturePath '.local/game'
 $gameSettings = Join-Path $gameDir 'NuclearOption_Data/globalgamemanagers'
 New-Item -ItemType Directory -Path (Split-Path -Parent $gameSettings) | Out-Null
 function Write-TestGameVersion([string]$Version) {
-    [IO.File]::WriteAllText($gameSettings, "`0`02022.3.62f2`0`01.0`0`0$Version`0`01.0`0")
+    [IO.File]::WriteAllText($gameSettings, "$([char]11)`0`0`06000.3.28f1$([char]3)`0`0`01.0$([char]$Version.Length)`0`0`0$Version$([char]3)`0`0`01.0")
 }
 Write-TestGameVersion $gameVersion
 
@@ -114,14 +114,14 @@ Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateAr
     $listed.gameVersion -ceq $gameVersion -and $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.5.1/baanish-armory-v0.5.1-nomm.zip' -and
     $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.5.1-nomm.zip'))) -and
     $listed.dependencies.Count -eq 1 -and $listed.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and
-    $listed.dependencies[0].version -ceq '2.0.1') 'The catalog listing does not describe the NOMM archive.'
+    $listed.dependencies[0].version -ceq '2.2.0') 'The catalog listing does not describe the NOMM archive.'
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
     $artifact.version -ceq '0.5.1' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
     $artifact.gameVersion -ceq $gameVersion -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
-    $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.0.1') 'NOMM metadata must depend on Blueprinter without extending it.'
+    $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.2.0') 'NOMM metadata must depend on Blueprinter without extending it.'
 $payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.5.1.nobp', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{

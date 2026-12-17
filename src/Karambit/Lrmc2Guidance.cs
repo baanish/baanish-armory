@@ -111,7 +111,7 @@ internal static class Lrmc2Seeker
                 Log?.LogInfo($"LRMC-2 retarget id={___missile.persistentID} target={picked.persistentID} flight_s={___missile.timeSinceSpawn:F1} range_m={Vector3.Distance(___missile.transform.position, picked.transform.position):F0}");
                 ___targetUnit = picked;
                 ___knownPos = known;
-                ___knownVel = picked.rb != null ? picked.rb.velocity : Vector3.zero;
+                ___knownVel = picked.rb != null ? picked.rb.linearVelocity : Vector3.zero;
                 picked.onAddRadarChaff += (Action<RadarChaff>)OnChaff.CreateDelegate(typeof(Action<RadarChaff>), __instance);
                 Track(__instance, ___missile, picked, ref ___targetTransform);
                 return true;
@@ -162,7 +162,7 @@ internal static class Lrmc2Seeker
         if (___missile.seekerMode != Missile.SeekerMode.activeLock)
             ___missile.NetworkseekerMode = Missile.SeekerMode.activeLock;
         ___knownPos = linked;
-        ___knownVel = ___targetUnit.rb != null ? ___targetUnit.rb.velocity : Vector3.zero;
+        ___knownVel = ___targetUnit.rb != null ? ___targetUnit.rb.linearVelocity : Vector3.zero;
         ___knownAccel = Vector3.zero;
         SendTargetInfo.Invoke(__instance, null);
         return false;

@@ -2,7 +2,7 @@
 
 A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, SAAM-18 Karambit intercepts cruise missiles and other airborne targets, and the LRMC carriers fly missiles out to a distant target and release them close in.
 
-Requires Nuclear Option 0.34.6, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1](https://github.com/nikkorap/NOBlueprinter-Releases).
+Requires Nuclear Option 0.35, BepInEx 5 (Windows x64), and [Blueprinter 2.2.0](https://github.com/nikkorap/NOBlueprinter-Releases).
 
 ## Install
 

@@ -16,7 +16,7 @@
 
 - Windows, PowerShell 7.2+, Git, and the .NET 8 SDK.
 - Unity Editor `2022.3.62f2` (pinned in `unity/ProjectSettings/ProjectVersion.txt`).
-- A local copy of Nuclear Option `0.34.2` with BepInEx 5 installed. The plugin project references `Assembly-CSharp.dll` and `BepInEx.dll` without copying them into build output.
+- A local copy of Nuclear Option `0.35` with BepInEx 5 installed. The plugin project references `Assembly-CSharp.dll` and `BepInEx.dll` without copying them into build output.
 - AssetRipper `2.0.0` (exporting with Script Content Level 1 and Script Export Format set to Decompilation) to extract stock assets for the Unity project.
 - Python 3 with Pillow (`python -m pip install pillow`) and Blender 4.2+ with a GPU Cycles device to regenerate weapon models, maps and icons.
 
@@ -27,7 +27,7 @@ Use regular directories for the repository and AssetRipper export. Source valida
 The Unity project pins `com.nikkorap.blueprinter` to commit `9a4a8e509480cbcde901a577985d5e9cbc570d91` in `unity/Packages/manifest.json`.
 
 1. Open `unity/` in Unity `2022.3.62f2` and let Unity restore packages.
-2. Open **Blueprinter > Project Setup**, enter game version `0.34.2`, click **Import Game Assemblies**, and select `NuclearOption.exe`. Wait for compilation and domain reload to finish.
+2. Open **Blueprinter > Project Setup**, enter game version `0.35.0` (Blueprinter Editor takes three numbers), click **Import Game Assemblies**, and select `NuclearOption.exe`. Wait for compilation and domain reload to finish.
 3. Run **Baanish Armory > Import game assets with stable references** and choose the AssetRipper `ExportedProject/Assets` directory. `GameAssetSetup.Import` seeds 64 GUIDs before the Blueprinter import and verifies 65 object references afterward. A plain Blueprinter import can assign GUIDs that do not match the checked-in assets.
 4. Import TMP Essentials when prompted, then run **Refresh Op References**.
 

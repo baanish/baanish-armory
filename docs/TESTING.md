@@ -26,6 +26,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | All weapons | [Mounts on other mods' aircraft](#mounts-on-other-mods-aircraft) | Observed | DLL 3289daed | no |
 | Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 | All weapons | [Original models in game](#original-models-in-game) | Observed | #37, DLL 7194cc77 | no |
+| All weapons | [Nuclear Option 0.35](#nuclear-option-035) | Observed | #39, DLL 5b1d001f | no |
 
 ## SAAM-18 Karambit
 
@@ -309,3 +310,26 @@ Repeat it by hand:
 1. Install 0.4.0 and leave the old `baanish-karambit-prototype` folder in `BepInEx/plugins`.
 2. Launch the game and open `BepInEx/LogOutput.log`.
 3. Look for: `Skipping [SAAM-18 Karambit 0.3.0]`, duplicate key warnings from `baanish-karambit-prototype`, and SAAM-18 in the Ifrit's loadout.
+
+## Nuclear Option 0.35
+
+Proves each weapon loads, mounts, launches and hits on Nuclear Option 0.35 as it did on 0.34.6, and that Blueprinter 2.2.0 raises no version warning for the bundle.
+
+Latest result, Observed, game build 27462665 (0.35) with Blueprinter 2.2.0, `Baanish.Karambit.dll` SHA-256 5b1d001f13dce66c58a2e2185643a4f5c3dd6eecb5489cb18dbb8eb6a8a73d62, bundle SHA-256 929ed27439376d1e454be7b1ceba150408ff85e026f30cf3c0cc913cac226f76:
+
+- Karambit: x2, x4 and x6 racks and bay mounts loaded on the Revoker, Vortex and Ifrit with the expected round counts. Rounds launched, locked their designated targets and hit CI-22s. Against a crossing helicopter the round turned at most 8.4 degrees per second, inside its 10 degree cap, and hit.
+- Lance: an Ifrit and a Chicane carried two pods of four. From the Chicane, with the nose on a tank 4.5 km out, a Lance hit it and the pods emptied. From the Ifrit, a hit came when the tank sat inside the laser seeker's 10 degree cone at launch, and misses when it did not.
+- LRMC carriers: an Interloper on a Medusa pylon and in Darkreach bays released two Scythes on a CI-22 at about 9.5 km and the CI-22 was destroyed. An Assassin released its Scythe and MMR-S3 and killed its CI-22. A Trojan released one AGM-48 on each of four tanks and all four were destroyed.
+- Eyeball-XL: launched from a Medusa at a tank; the player's contacts grew from 6 to 8 during its flight.
+- An AI Ifrit fired an Interloper at the player, the player's missile warning showed it, and it released two Scythes at the player.
+- AI presets: in a stock Escalation game watched for 22 sim minutes, the Lance Strike, Lance Gunship and Lance Rockets presets were added, AI aircraft launched 16 Lances and 2 Trojans, and the Trojans released on a corvette.
+- The aircraft menu offered the Interloper, Assassin, Trojan, Lance and Karambit mounts on the Revoker and Ifrit and kept each pick. The cockpit HUD named the selected Armory weapon, its round count and range, and showed SHOOT on the locked target.
+- Blueprinter logged no version warning for the 0.35.0 bundle. The released 0.5.1 bundle, built for 0.34.2, logged `targets game 0.34.2, current 0.35` and still mounted and launched its carriers.
+- Weapon info: hovering each Armory weapon in the aircraft menu showed its icon, seeker, range, AP, HE, RCS, cost and description: Karambit (ARH, 12.0 nm, AP 400, $500.0k), Lance (Laser, 6.5 nm, AP 3000, $150.0k), Interloper (SARH, 97.2 nm, AP 800, $4.78m), Assassin (SARH, AP 800, $4.25m), Trojan (SARH, AP 6200, $3.36m) and Eyeball-XL (Optical, 5.4 nm, AP 300, $2.50m).
+- Not covered: mounts on other mods' aircraft, since the F-22E 1.0.5 itself fails to load its hardpoints on 0.35 (`Field not found: HardpointSet.weaponMount`), and the encyclopedia browser in the main menu, which was not opened.
+
+Repeat it by hand:
+
+1. Install Nuclear Option 0.35, Blueprinter 2.2.0 and this build.
+2. Fly each weapon above from the aircraft named and fire it at the target named.
+3. Look for: each weapon in the aircraft menu, on its mount, on the HUD when selected, and the launch, release and hit as described.

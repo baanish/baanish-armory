@@ -59,7 +59,7 @@ namespace BaanishArmory.Editor
             var imported = false;
             Application.LogCallback capture = (message, trace, kind) =>
             {
-                if (kind == LogType.Error || kind == LogType.Exception || kind == LogType.Assert)
+                if ((kind == LogType.Error || kind == LogType.Exception || kind == LogType.Assert) && !PrototypeBuild.IsUnity6RendererFeatureError(message))
                     errors.Add(message);
                 if (message == "[Blueprinter] Imported game assets")
                     imported = true;
@@ -104,7 +104,7 @@ namespace BaanishArmory.Editor
             var mapPath = Path.GetFullPath(Path.Combine(Application.dataPath, "../../config/game-asset-references.json"));
             RequireUnredirectedPath(mapPath);
             var map = JsonUtility.FromJson<ReferenceMap>(File.ReadAllText(mapPath));
-            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.5.1" || map.gameVersion != "0.34.2" ||
+            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.5.1" || map.gameVersion != "0.35.0" ||
                 map.assets == null || map.assets.Length != 64 ||
                 map.assets.Any(asset => asset == null || asset.objects == null) ||
                 map.assets.Sum(asset => asset.objects.Length) != 65)
@@ -126,7 +126,7 @@ namespace BaanishArmory.Editor
 
         private static Dictionary<string, string> Preflight(string projectRoot, string exportRoot, ReferenceMap map, Func<string, string> findGuid)
         {
-            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.5.1" || map.gameVersion != "0.34.2" ||
+            if (map == null || map.schemaVersion != 1 || map.modVersion != "0.5.1" || map.gameVersion != "0.35.0" ||
                 map.assets == null || map.assets.Length != 64)
                 throw new InvalidDataException("Expected the reviewed 0.5.1 game asset reference map.");
             RequireUnredirectedPath(projectRoot);

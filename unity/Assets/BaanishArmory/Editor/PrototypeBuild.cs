@@ -113,7 +113,7 @@ namespace BaanishArmory.Editor
             var editorDiagnostics = new List<string>();
             Application.LogCallback capture = (message, stack, type) =>
             {
-                if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                if ((type == LogType.Error || type == LogType.Exception || type == LogType.Assert) && !IsUnity6RendererFeatureError(message))
                 {
                     errors.Add(message);
                     editorDiagnostics.Add(message + "\n" + stack);
@@ -157,7 +157,7 @@ namespace BaanishArmory.Editor
         private static void ValidateManifest(PatchManifest manifest, string version)
         {
             if (manifest.modName != ModName || manifest.modVersion != version ||
-                manifest.schemaVersion != 3 || manifest.gameVersion != "0.34.2" ||
+                manifest.schemaVersion != 3 || manifest.gameVersion != "0.35.0" ||
                 manifest.Ops.Any(op => op.opId != "OpAddWeaponToHardpoint" && op.opId != "OpAddToEncyclopedia"))
                 throw new InvalidDataException("Unexpected prototype manifest identity or operation count.");
             var targets = new HashSet<string>();
@@ -348,6 +348,13 @@ namespace BaanishArmory.Editor
                     ?? throw new InvalidDataException("Unassigned or mistyped reference in " + path));
             return result;
         }
+
+        // The game's volumetric cloud and 3D HUD glow renderer features override Unity 6 render graph methods that the
+        // Unity 2022.3 editor lacks, so loading the game's URP renderer asset logs these type load errors. The bundle
+        // carries neither feature.
+        internal static bool IsUnity6RendererFeatureError(string message) =>
+            message == "TypeLoadException: VTable setup of type NuclearOption.Effects.VolumetricClouds.VolumetricCloudFeature+PreCloudObjectsPass failed" ||
+            message == "TypeLoadException: VTable setup of type NuclearOption.PhysicalHUD.Rendering.HUDUnifiedGlowFeature+HUDUnifiedGlowPass failed";
 
         private static void ThrowBuildErrors(List<string> errors)
         {
