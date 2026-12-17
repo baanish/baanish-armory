@@ -22,8 +22,6 @@ namespace BaanishArmory.Editor
         private const float LaunchPitchDegrees = 5f;
         private const float ExternalTandemGap = .02f;
         private const float ExternalBodyClearance = .01f;
-        private static readonly Color BandColor = new Color32(45, 83, 170, 255);
-        private const float BandSmoothness = .2f;
         private static readonly Vector3 LengthScale = new Vector3(1f, 1f, 0.5f);
         private static readonly Quaternion LaunchRotation = Quaternion.Euler(LaunchPitchDegrees, 0, 0);
 
@@ -99,7 +97,8 @@ namespace BaanishArmory.Editor
             }
             var stockMesh = Load<Mesh>(Stock("Mesh/AAM2_PLACEHOLDER.asset"));
             var shortMesh = AuthorMesh();
-            var bandMaterial = AuthorBandMaterial();
+            var bodyMaterial = ArmoryArt.AuthorBaked(Path.Combine(ArmoryArt.Workspace, ".local", "karambit-art"), "karambit", Prefix + "_paint.mat");
+            ArmoryArt.AuthorLaneRail();
             var icon = AuthorIcon();
             var remap = new Dictionary<Object, Object>
             {
@@ -134,10 +133,7 @@ namespace BaanishArmory.Editor
             });
             EditPrefab(Prefix + ".prefab", remap, root =>
             {
-                root.GetComponent<MeshRenderer>().sharedMaterials = new[]
-                {
-                    Load<Material>(Stock("Material/Weapons4_PLACEHOLDER.mat")), bandMaterial,
-                };
+                root.GetComponent<MeshRenderer>().sharedMaterials = new[] { bodyMaterial };
                 // Bake the mesh scale; keeping the root at unit scale also keeps
                 // multiplayer spawns correct when stock SendScale is disabled.
                 var positions = root.GetComponentsInChildren<Transform>(true).Where(t => t != root.transform)
@@ -226,7 +222,7 @@ namespace BaanishArmory.Editor
             var model = JsonUtility.FromJson<Model>(File.ReadAllText(Path.Combine(workspace, ".local", "karambit-art", "karambit.json")));
             var count = model.vertices.Length / 3;
             if (count < 100 || model.vertices.Length % 3 != 0 || model.normals.Length != count * 3 ||
-                model.uv.Length != count * 2 || model.submeshes.Length != 2)
+                model.uv.Length != count * 2 || model.submeshes.Length != 1)
                 throw new InvalidDataException("Invalid generated Karambit mesh.");
             var mesh = new Mesh { name = "baanish_karambit_mesh" };
             mesh.SetVertices(Enumerable.Range(0, count).Select(i => new Vector3(model.vertices[i * 3], model.vertices[i * 3 + 1], model.vertices[i * 3 + 2])).ToList());
@@ -238,34 +234,6 @@ namespace BaanishArmory.Editor
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
             return SaveMesh(mesh, Prefix + "_mesh.asset");
-        }
-
-        private static Material AuthorBandMaterial()
-        {
-            var path = Prefix + "_blue_band.mat";
-            var paint = new Material(Load<Material>(Stock("Material/Weapons4_PLACEHOLDER.mat")))
-            {
-                name = "baanish_karambit_blue_band",
-            };
-            paint.SetColor("_BaseColor", BandColor);
-            paint.SetColor("_Color", BandColor);
-            paint.SetTexture("_MetallicGlossMap", null);
-            paint.DisableKeyword("_METALLICSPECGLOSSMAP");
-            paint.SetFloat("_Metallic", 0f);
-            paint.SetFloat("_Smoothness", BandSmoothness);
-            paint.SetTexture("_BumpMap", null);
-            paint.DisableKeyword("_NORMALMAP");
-            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (existing == null)
-                AssetDatabase.CreateAsset(paint, path);
-            else
-            {
-                EditorUtility.CopySerialized(paint, existing);
-                Object.DestroyImmediate(paint);
-                paint = existing;
-                EditorUtility.SetDirty(paint);
-            }
-            return paint;
         }
 
         private static Sprite AuthorIcon()
@@ -310,7 +278,7 @@ namespace BaanishArmory.Editor
                 var front = seats[i];
                 front.GetComponent<MeshRenderer>().sharedMaterials = new[]
                 {
-                    Load<Material>(Stock("Material/Weapons4_PLACEHOLDER.mat")), Load<Material>(Prefix + "_blue_band.mat"),
+                    Load<Material>(Prefix + "_paint.mat"),
                 };
                 var transform = front.transform;
                 var mountedRotation = mount.internalMount ? transform.rotation : root.transform.rotation * LaunchRotation;
@@ -381,8 +349,12 @@ namespace BaanishArmory.Editor
 
         private static void AuthorExternalRack(GameObject root, MountSpec mount)
         {
-            var stock = Load<Mesh>(Stock("Mesh/launchpylon1_PLACEHOLDER.asset"));
-            var rails = root.GetComponentsInChildren<MeshFilter>(true).Where(filter => filter.sharedMesh == stock).ToArray();
+            // The game rack's twin adapter stays as it is. Each of its rails becomes the Armory's lane rail, fitted below
+            // to the two half-length rounds on that lane; the lane rail is drawn in the game rail's frame for that fit.
+            var stockRail = Load<Mesh>(Stock("Mesh/launchpylon1_PLACEHOLDER.asset"));
+            var stock = Load<Mesh>(ArmoryArt.RailMesh);
+            var paint = Load<Material>(ArmoryArt.RailMaterial);
+            var rails = root.GetComponentsInChildren<MeshFilter>(true).Where(filter => filter.sharedMesh == stockRail).ToArray();
             Object.DestroyImmediate(root.GetComponent<MeshFilter>());
             var radians = LaunchPitchDegrees * Mathf.Deg2Rad;
             var massCenter = GetMissileCenterOfMass();
@@ -413,7 +385,6 @@ namespace BaanishArmory.Editor
                     var nativeVertices = stock.vertices;
                     var triangles = stock.triangles;
                     var normal = root.transform.InverseTransformDirection(rail.transform.up).normalized;
-                    var width = root.transform.InverseTransformDirection(rail.transform.right).normalized;
                     var floors = new Dictionary<float, float>();
                     mesh = Object.Instantiate(stock);
                     mesh.name = "baanish_karambit_" + mount.key + "_pylon_mesh";
@@ -427,7 +398,9 @@ namespace BaanishArmory.Editor
                         }
                         var native = root.transform.InverseTransformPoint(rail.transform.TransformPoint(vertex));
                         var nativeBottom = root.transform.InverseTransformPoint(rail.transform.TransformPoint(new Vector3(0, floor, vertex.z))).y;
-                        var weight = Mathf.Clamp01((vertex.y - floor) / (stock.bounds.max.y - floor));
+                        // The lane rail's housing and launch rail (below Y 0) move down onto the rounds whole; only
+                        // the web above them, up to the hardpoint plane, takes up the drop.
+                        var weight = Mathf.Clamp01(vertex.y / stock.bounds.max.y);
                         native.z = Mathf.Lerp(rearZ, frontZ, Mathf.InverseLerp(stock.bounds.min.z, stock.bounds.max.z, vertex.z));
                         if (mount.stock == "AAM2_triple")
                         {
@@ -436,25 +409,22 @@ namespace BaanishArmory.Editor
                             var underside = root.transform.InverseTransformPoint(rail.transform.TransformPoint(new Vector3(0, floor, vertex.z)));
                             var correction = contact - underside;
                             correction.z = 0;
-                            native -= width * (Vector3.Dot(native - underside, width) * .55f);
                             native += correction * (1 - weight);
                         }
                         else
                         {
-                            native.x = lane.x + (native.x - lane.x) * .45f;
                             var bottom = lane.y + .056f / Mathf.Cos(radians) - Mathf.Tan(radians) * native.z;
-                            // Keep the stock upper pins and tapered adapter. Only the
-                            // rail underside follows the smaller tandem bodies.
                             native.y = Mathf.Min(0, Mathf.Min(0, native.y) + (bottom - nativeBottom) * (1 - weight));
                         }
                         return rail.transform.InverseTransformPoint(root.transform.TransformPoint(native));
                     }).ToArray();
+                    // The fit moves and stretches the rail without turning or squeezing it, so the baked normals hold.
                     mesh.RecalculateBounds();
-                    mesh.RecalculateNormals();
                     mesh.RecalculateTangents();
                     mesh = SaveMesh(mesh, ExternalRailMeshPath(mount, laneIndex));
                 }
                 rail.sharedMesh = mesh;
+                rail.GetComponent<MeshRenderer>().sharedMaterials = new[] { paint };
                 foreach (var collider in rail.GetComponents<Collider>()) Object.DestroyImmediate(collider);
                 var convex = rail.gameObject.AddComponent<MeshCollider>();
                 convex.sharedMesh = mesh;
@@ -536,21 +506,13 @@ namespace BaanishArmory.Editor
             var mesh = Load<Mesh>(Prefix + "_mesh.asset");
             if (Mathf.Abs(mesh.bounds.size.z - stockMesh.bounds.size.z * .5f) > .00001f ||
                 Mathf.Abs(mesh.bounds.center.z - stockMesh.bounds.center.z * .5f) > .00001f ||
-                mesh.bounds.size.x > stockMesh.bounds.size.x || mesh.bounds.size.y > stockMesh.bounds.size.y || mesh.subMeshCount != 2)
+                mesh.bounds.size.x > stockMesh.bounds.size.x || mesh.bounds.size.y > stockMesh.bounds.size.y || mesh.subMeshCount != 1)
                 throw new InvalidDataException("Reference-shaped Karambit must retain its half-Scythe length and fit the stock carriage envelope.");
-            var bodyMaterial = Load<Material>(Stock("Material/Weapons4_PLACEHOLDER.mat"));
-            var bandMaterial = Load<Material>(Prefix + "_blue_band.mat");
-            if (bandMaterial.shader != bodyMaterial.shader || bandMaterial.GetColor("_BaseColor") != BandColor ||
-                new[] { "_BaseMap", "_OcclusionMap" }.Any(property =>
-                    bandMaterial.GetTexture(property) != bodyMaterial.GetTexture(property)) ||
-                new[] { "_MetallicGlossMap", "_BumpMap" }.Any(property => bandMaterial.GetTexture(property) != null) ||
-                bandMaterial.IsKeywordEnabled("_METALLICSPECGLOSSMAP") || bandMaterial.IsKeywordEnabled("_NORMALMAP") ||
-                bandMaterial.GetFloat("_Metallic") != 0f || bandMaterial.GetFloat("_Smoothness") != BandSmoothness)
-                throw new InvalidDataException("Blue bands must be nonmetallic paint with smoothness 0.2, stock shader, albedo and occlusion.");
+            var bodyMaterial = Load<Material>(Prefix + "_paint.mat");
             var missileRenderer = Load<GameObject>(Prefix + ".prefab").GetComponent<MeshRenderer>();
-            if (!missileRenderer.sharedMaterials.SequenceEqual(new[] { bodyMaterial, bandMaterial }) ||
+            if (!missileRenderer.sharedMaterials.SequenceEqual(new[] { bodyMaterial }) || !ArmoryArt.IsOwnArt(missileRenderer) ||
                 new SerializedObject(Load<Object>(Prefix + "_info.asset")).FindProperty("weaponIcon").objectReferenceValue != Load<Sprite>(Prefix + "_icon.png"))
-                throw new InvalidDataException("Karambit must use the stock Weapons4 material and matching authored silhouette.");
+                throw new InvalidDataException("Karambit must draw its own mesh and baked paint with the matching authored silhouette.");
             RequireFloat(new SerializedObject(Load<Object>(Prefix + "_info.asset")), "targetRequirements.maxRange", MaxRange);
             RequireFloat(new SerializedObject(Load<Object>(Prefix + "_info.asset")), "massPerRound", Mass);
             RequireFloat(new SerializedObject(Load<Object>(Prefix + "_definition.asset")), "mass", Mass);
@@ -648,8 +610,8 @@ namespace BaanishArmory.Editor
                         throw new InvalidDataException("The rendered six-round missile axes must retain unit scale and 5-degree pitch: " + component.name);
                     if (component.GetComponent<MeshFilter>().sharedMesh != mesh)
                         throw new InvalidDataException("Mounted rounds must use the authored Karambit mesh: " + mount.key);
-                    if (!component.GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { bodyMaterial, bandMaterial }))
-                        throw new InvalidDataException("Mounted Karambit must use the stock Weapons4 material: " + mount.key);
+                    if (!component.GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { bodyMaterial }))
+                        throw new InvalidDataException("Mounted Karambit must use its own baked paint: " + mount.key);
                     foreach (var field in new[] { "railLength", "railSpeed", "railDelay", "doorOpenDuration" })
                         RequireFloat(seat, field, original.FindProperty(field).floatValue);
                     if (seat.FindProperty("railDirection").intValue != original.FindProperty("railDirection").intValue)
@@ -705,21 +667,26 @@ namespace BaanishArmory.Editor
                 .Select(lane => Load<Mesh>(ExternalRailMeshPath(mount, lane))).ToArray();
             var supports = prefab.GetComponentsInChildren<MeshFilter>(true).Where(filter =>
                 !seats.Any(seat => seat.transform == filter.transform)).ToArray();
-            var native = Load<Mesh>(Stock("Mesh/launchpylon1_PLACEHOLDER.asset"));
+            var native = Load<Mesh>(ArmoryArt.RailMesh);
             var adapter = Load<Mesh>(Stock("Mesh/pylon_double1_PLACEHOLDER.asset"));
+            var adapterPaint = Load<Material>(Stock("Material/Missiles1_PLACEHOLDER.mat"));
             var nativePrefab = Load<GameObject>(Stock("GameObject/" + mount.stock + "_PLACEHOLDER.prefab"));
-            var nativeRails = nativePrefab.GetComponentsInChildren<MeshFilter>(true).Where(filter => filter.sharedMesh == native).ToArray();
+            var nativeRails = nativePrefab.GetComponentsInChildren<MeshFilter>(true)
+                .Where(filter => filter.sharedMesh == Load<Mesh>(Stock("Mesh/launchpylon1_PLACEHOLDER.asset"))).ToArray();
             var adapterCount = originals.Length > 1 ? 1 : 0;
+            var laneRails = supports.Where(filter => railMeshes.Contains(filter.sharedMesh)).ToArray();
             if (nativeRails.Length != mount.rounds / 2 ||
                 supports.Length != originals.Length + adapterCount ||
-                supports.Count(filter => railMeshes.Contains(filter.sharedMesh)) != originals.Length ||
+                laneRails.Length != originals.Length ||
                 supports.Count(filter => filter.sharedMesh == adapter) != adapterCount ||
-                supports.Any(filter => filter.GetComponent<MeshRenderer>() == null ||
-                    !filter.GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { Load<Material>(Stock("Material/Missiles1_PLACEHOLDER.mat")) })) ||
-                native.vertexCount != 848 || native.triangles.Length != 1944 || adapter.vertexCount != 620 || adapter.triangles.Length != 1848 ||
+                laneRails.Any(filter => filter.GetComponent<MeshRenderer>() == null ||
+                    !filter.GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { Load<Material>(ArmoryArt.RailMaterial) }) ||
+                    !ArmoryArt.IsOwnArt(filter.GetComponent<MeshRenderer>())) ||
+                supports.Where(filter => filter.sharedMesh == adapter).Any(filter =>
+                    !filter.GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { adapterPaint })) ||
                 railMeshes.Any(mesh => !mesh.triangles.SequenceEqual(native.triangles) || !mesh.uv.SequenceEqual(native.uv) || mesh.vertexCount != native.vertexCount) ||
-                supports.Sum(filter => filter.sharedMesh.triangles.Length / 3) != (originals.Length == 3 ? 2560 : originals.Length == 2 ? 1912 : 648))
-                throw new InvalidDataException("External rack must retain the native tapered adapter, per-lane rails, UVs, materials and triangle budget: " + mount.key);
+                supports.Sum(filter => filter.sharedMesh.triangles.Length / 3) != originals.Length * native.triangles.Length / 3 + adapterCount * adapter.triangles.Length / 3)
+                throw new InvalidDataException("External rack must keep the game's twin adapter and draw the Armory lane rail on every lane: " + mount.key);
             for (var i = 0; i < nativeRails.Length; i++)
             {
                 var actual = supports.Where(filter => railMeshes.Contains(filter.sharedMesh)).ElementAt(i).transform;
@@ -731,9 +698,8 @@ namespace BaanishArmory.Editor
             if (adapterCount != 0)
             {
                 var actual = supports.Single(filter => filter.sharedMesh == adapter).transform;
-                var stockAdapter = Load<GameObject>(Stock("GameObject/" + mount.stock + "_PLACEHOLDER.prefab"))
-                    .GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.sharedMesh == adapter).transform;
-                if (actual.localPosition != stockAdapter.localPosition || actual.localRotation != stockAdapter.localRotation || actual.localScale != stockAdapter.localScale)
+                var original = nativePrefab.GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.sharedMesh == adapter).transform;
+                if (actual.localPosition != original.localPosition || actual.localRotation != original.localRotation || actual.localScale != original.localScale)
                     throw new InvalidDataException("The native adapter must remain unchanged: " + mount.key);
             }
             var supportGeometry = supports.Select(filter => (vertices: filter.sharedMesh.vertices.Select(vertex =>

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 552909734, guid: 06dd3d5416bf43ea368cc39ff96e6d5a, type: 3}
   m_Name: baanish_karambit_6_external
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   prefab: {fileID: 1709254077376921, guid: 639521ae9b7b9984ca08dc7419611f84, type: 3}
   jsonKey: baanish_karambit_6_external
   info: {fileID: 11400000, guid: 5076ae611090c3046bd2df3e9b360fb6, type: 2}

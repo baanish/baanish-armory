@@ -1,4 +1,4 @@
-"""The AGK-4 Lance's shape, shared by the Blender model, the loadout icon and the pod stencil.
+"""The AGK-4 Lance's shape, shared by the Blender model, the paint atlas and the loadout icon.
 
 Pure Python so scripts outside Blender can use it. Distances are metres along the rocket, measured from the
 body's own tail (the nozzle bell sticks out NOZZLE behind it). Radii are metres.
@@ -14,14 +14,26 @@ NOZZLE_THROAT = [(0.031, -NOZZLE + 0.001), (0.019, -0.03), (0.012, -0.008)]
 NOZZLE_LIP = [NOZZLE_BELL[0], NOZZLE_THROAT[0]]  # closes the exit rim between the bell and the throat
 BOATTAIL = [(0.028, 0.0), (0.038, 0.035), (RADIUS, 0.08)]
 
-# Body, back to front: dark fin section, motor band, a long bare-metal motor in five casings, joint,
-# guidance section carrying the laser windows, a thin warhead band for the small charge, then the warhead.
-# Each entry is (atlas strip, length, flip the strip along the body).
-GUIDANCE = ("silver_3", 0.215, False)
-SECTIONS = [("dark", 0.32, False), ("band_orange", 0.043, False),
-            ("silver_1", 0.484, False), ("silver_2", 0.484, True), ("silver_3", 0.484, False),
-            ("silver_1", 0.484, True), ("silver_2", 0.484, False), ("band_black", 0.04, False),
-            GUIDANCE, ("band_yellow", 0.033, False), ("silver_1", 0.188, True)]
+# Body, back to front: fin section, a joint band, the motor in five casings (the fourth carries the stencil),
+# a black joint, the guidance section carrying the laser windows, a yellow band for the small charge, then the
+# warhead. Each entry is (atlas strip, length, flip the strip along the body).
+GUIDANCE = ("guidance", 0.215, False)
+SECTIONS = [("aft", 0.32, False), ("band_olive", 0.043, False),
+            ("motor", 0.484, False), ("motor", 0.484, True), ("motor", 0.484, False),
+            ("motor_stencil", 0.484, False), ("motor", 0.484, False), ("band_black", 0.04, False),
+            GUIDANCE, ("band_yellow", 0.033, False), ("warhead", 0.188, True)]
+
+# The Lance's colour atlas (lance.png, painted by lance_paint.py): strip -> (u0, v0, u1, v1). Strips run along U
+# and round half the body in V (the stencil strip round all of it, so each flank has its own label).
+ATLAS = {
+    "motor": (0.0, 0.94, 1.0, 1.0), "aft": (0.0, 0.82, 1.0, 0.88),
+    "guidance": (0.0, 0.76, 1.0, 0.82), "warhead": (0.0, 0.70, 1.0, 0.76),
+    "band_black": (0.0, 0.67, 0.25, 0.70), "band_yellow": (0.25, 0.67, 0.5, 0.70),
+    "band_olive": (0.5, 0.67, 0.75, 0.70), "tip": (0.75, 0.67, 1.0, 0.70),
+    "nozzle": (0.0, 0.61, 0.5, 0.67), "throat": (0.5, 0.61, 0.75, 0.67), "glass": (0.75, 0.61, 1.0, 0.67),
+    "fin": (0.0, 0.55, 0.5, 0.61),
+    "motor_stencil": (0.0, 0.35, 1.0, 0.47),
+}
 BODY_START = BOATTAIL[-1][1]
 TIP_Y = LENGTH - NOZZLE
 TIP_LENGTH = 0.14   # dark penetrator tip at the end of the nose

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,6 +11,35 @@ namespace BaanishArmory.Editor
     {
         private const string ModFolder = "Assets/Blueprinter/Mods/baanish-armory";
         private const string IconPath = ModFolder + "/baanish_eyeball_xl_icon.png";
+        internal const string MeshPath = ModFolder + "/baanish_eyeball_xl_mesh.asset";
+        internal const string MaterialPath = ModFolder + "/baanish_eyeball_xl.mat";
+
+        // The Eyeball-XL model, its baked paint and its loadout icon, from art/source/eyeball/model_eyeball.py
+        // (written to .local/eyeball-art). It hangs on the game's own single rail, which the prefabs reference
+        // unchanged. Prefab stats and seeker stay as authored.
+        [MenuItem("Baanish Armory/Author Eyeball-XL model")]
+        public static void Author()
+        {
+            var art = Path.Combine(ArmoryArt.Workspace, ".local", "eyeball-art");
+            var mesh = ArmoryArt.ImportMesh(Path.Combine(art, "eyeball_xl.json"), MeshPath);
+            var paint = ArmoryArt.AuthorBaked(art, "eyeball_xl", MaterialPath);
+            File.Copy(Path.Combine(art, "eyeball_xl_icon.png"), IconPath, true);
+            AssetDatabase.ImportAsset(IconPath, ImportAssetOptions.ForceSynchronousImport);
+            foreach (var name in new[] { "baanish_eyeball_xl.prefab", "baanish_eyeball_xl_single.prefab" })
+            {
+                var path = ModFolder + "/" + name;
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var missile = root.GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.sharedMesh == mesh);
+                    missile.GetComponent<MeshRenderer>().sharedMaterials = new[] { paint };
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[BaanishArmory] Authored the Eyeball-XL model.");
+        }
 
         public static void ValidateAuthoredIcon() => ValidateAuthoredIcon(IconPath, ModFolder + "/baanish_eyeball_xl_info.asset");
 

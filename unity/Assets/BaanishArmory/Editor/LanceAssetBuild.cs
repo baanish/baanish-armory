@@ -10,14 +10,13 @@ using Object = UnityEngine.Object;
 namespace BaanishArmory.Editor
 {
     // Authors the AGK-4 Lance from the stock AGR-24 Kingpin: copies of the Kingpin flight prefab, pod prefab,
-    // unit definition, weapon info and 4-pod mount, re-pointed at the Lance meshes, icon and stats.
-    // Meshes come from art/source/lance/export_lance_meshes.py (Blender), written to .local/lance-export.
+    // unit definition, weapon info and 4-pod mount, re-pointed at the Lance's own meshes, paint, icon and stats.
+    // The rounds and the pod with their baked maps come from scripts/Build-Art.ps1, written to .local/lance-export.
     // Re-runnable: each run refreshes the copies from stock and keeps their GUIDs.
     public static class LanceAssetBuild
     {
         private const string ModFolder = "Assets/Blueprinter/Mods/baanish-armory";
         private const string Prefix = ModFolder + "/baanish_agk4_lance";
-        private const string StencilPrefix = ModFolder + "/baanish_agk4_stencil";
         private const string XlIcon = ModFolder + "/baanish_eyeball_xl_icon.png";
         private const string XlHardpointOp = ModFolder + "/OpAddWeaponToHardpoint.asset";
 
@@ -45,18 +44,6 @@ namespace BaanishArmory.Editor
             ("COIN", new[] { 2 }),              // CI-22 Cricket: Fuselage Pylons
         };
 
-        [Serializable] private sealed class Submesh { public int[] indices; }
-
-        [Serializable]
-        private sealed class Model
-        {
-            public string name;
-            public float[] vertices;
-            public float[] normals;
-            public float[] uv;
-            public Submesh[] submeshes;
-        }
-
         [Serializable] private sealed class Seats { public float[] rounds; }
 
         private static string Stock(string relative) => BlueprinterSettings.GameAssetRootFolder + "/" + relative;
@@ -76,16 +63,16 @@ namespace BaanishArmory.Editor
                 ("MonoBehaviour/Rocket2_PLACEHOLDER.asset", Prefix + "_definition.asset"),
                 ("MonoBehaviour/info_rocket2_PLACEHOLDER.asset", Prefix + "_info.asset"),
                 ("MonoBehaviour/Rocket2_4Pod_PLACEHOLDER.asset", Prefix + "_4pod.asset"),
-                ("Material/Missiles4_PLACEHOLDER.mat", StencilPrefix + ".mat"),
             };
             foreach (var (source, target) in copies)
                 RefreshCopy(Stock(source), target);
 
-            var lance = ImportMesh(Path.Combine(export, "lance.json"), Prefix + "_mesh.asset");
-            var folded = ImportMesh(Path.Combine(export, "lance_folded.json"), Prefix + "_folded_mesh.asset");
-            var pod = ImportMesh(Path.Combine(export, "lance_4pod.json"), Prefix + "_4pod_mesh.asset");
+            var lance = ArmoryArt.ImportMesh(Path.Combine(export, "lance.json"), Prefix + "_mesh.asset");
+            var folded = ArmoryArt.ImportMesh(Path.Combine(export, "lance_folded.json"), Prefix + "_folded_mesh.asset");
+            var pod = ArmoryArt.ImportMesh(Path.Combine(export, "lance_4pod.json"), Prefix + "_4pod_mesh.asset");
             var icon = ImportIcon(Path.Combine(art, "agk4_lance_icon.png"), Prefix + "_icon.png");
-            var stencil = AuthorStencilMaterial(Path.Combine(art, "agk4_stencil.png"));
+            var paint = ArmoryArt.AuthorBaked(export, "lance", Prefix + ".mat");
+            var podPaint = ArmoryArt.AuthorBaked(export, "lance_4pod", Prefix + "_4pod.mat");
 
             var remap = new Dictionary<Object, Object>
             {
@@ -99,8 +86,6 @@ namespace BaanishArmory.Editor
                 [Load<Mesh>(Stock("Mesh/rocket2_4launcher1_PLACEHOLDER.asset"))] = pod,
                 [Load<Sprite>(Stock("Sprite/weaponIcon_rocket2_PLACEHOLDER.asset"))] = icon,
             };
-            var body = Load<Material>(Stock("Material/Missiles4_PLACEHOLDER.mat"));
-            var optics = Load<Material>(Stock("Material/Weapons5_PLACEHOLDER.mat"));
 
             EditAsset(Prefix + "_definition.asset", remap, so =>
             {
@@ -172,7 +157,7 @@ namespace BaanishArmory.Editor
                 foreach (var child in root.GetComponentsInChildren<Transform>(true).Where(t => t != root.transform))
                     if (Mathf.Abs(child.localPosition.z) > 0.3f)
                         child.localPosition = Vector3.Scale(child.localPosition, new Vector3(1, 1, Length / 1.959f));
-                SetMaterials(root, lance, body, optics);
+                SetMaterials(root, lance, paint);
             });
             var seats = JsonUtility.FromJson<Seats>(File.ReadAllText(Path.Combine(export, "seats.json"))).rounds;
             EditPrefab(Prefix + "_4pod.prefab", remap, root =>
@@ -191,8 +176,10 @@ namespace BaanishArmory.Editor
                     Set(so, "railLength", Length);
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
-                SetMaterials(root, folded, body, optics);
-                SetMaterials(root, pod, body, stencil);
+                SetMaterials(root, folded, paint);
+                SetMaterials(root, pod, podPaint);
+                // The pod carries its own strongback and lugs up to the hardpoint, in place of the copied rail.
+                Object.DestroyImmediate((root.transform.Find("pylon") ?? throw new InvalidDataException("The copied pod has no pylon.")).gameObject);
                 // The copied capsule still fits the short, wide Kingpin pod; fit it to the Lance pod along Z.
                 var podFilter = root.GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.sharedMesh == pod);
                 var capsule = podFilter.GetComponent<CapsuleCollider>() ?? throw new InvalidDataException("The pod has no capsule collider.");
@@ -324,32 +311,6 @@ namespace BaanishArmory.Editor
             }
         }
 
-        private static Mesh ImportMesh(string jsonPath, string assetPath)
-        {
-            var model = JsonUtility.FromJson<Model>(File.ReadAllText(jsonPath));
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
-            var created = mesh == null;
-            if (created)
-                mesh = new Mesh();
-            mesh.Clear();
-            mesh.name = Path.GetFileNameWithoutExtension(assetPath);
-            var count = model.vertices.Length / 3;
-            mesh.indexFormat = count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            mesh.SetVertices(Enumerable.Range(0, count).Select(i => new Vector3(model.vertices[i * 3], model.vertices[i * 3 + 1], model.vertices[i * 3 + 2])).ToList());
-            mesh.SetNormals(Enumerable.Range(0, count).Select(i => new Vector3(model.normals[i * 3], model.normals[i * 3 + 1], model.normals[i * 3 + 2])).ToList());
-            mesh.SetUVs(0, Enumerable.Range(0, count).Select(i => new Vector2(model.uv[i * 2], model.uv[i * 2 + 1])).ToList());
-            mesh.subMeshCount = model.submeshes.Length;
-            for (var i = 0; i < model.submeshes.Length; i++)
-                mesh.SetTriangles(model.submeshes[i].indices, i);
-            mesh.RecalculateBounds();
-            mesh.RecalculateTangents();
-            if (created)
-                AssetDatabase.CreateAsset(mesh, assetPath);
-            else
-                EditorUtility.SetDirty(mesh);
-            return mesh;
-        }
-
         private static Sprite ImportIcon(string source, string target)
         {
             File.Copy(source, target, true);
@@ -363,42 +324,6 @@ namespace BaanishArmory.Editor
             importer.textureCompression = reference.textureCompression;
             importer.SaveAndReimport();
             return Load<Sprite>(target);
-        }
-
-        // The stencil decal uses the stock ColorableAttachment shader (copied from Missiles4) with its own small
-        // maps: not metallic at the pod paint's smoothness, full AO, and no faction paint.
-        private static Material AuthorStencilMaterial(string stencilSource)
-        {
-            File.Copy(stencilSource, StencilPrefix + ".png", true);
-            AssetDatabase.ImportAsset(StencilPrefix + ".png", ImportAssetOptions.ForceSynchronousImport);
-            var metallic = SolidTexture(StencilPrefix + "_metallic.png", new Color32(0, 0, 0, 125));
-            var ao = SolidTexture(StencilPrefix + "_ao.png", new Color32(255, 255, 255, 255));
-            var paint = SolidTexture(StencilPrefix + "_paint.png", new Color32(0, 0, 0, 0));
-            var material = Load<Material>(StencilPrefix + ".mat");
-            material.name = Path.GetFileNameWithoutExtension(StencilPrefix);
-            material.SetTexture("_BaseColor", Load<Texture2D>(StencilPrefix + ".png"));
-            material.SetTexture("_Metallic", metallic);
-            material.SetTexture("_AO", ao);
-            material.SetTexture("_Paint", paint);
-            material.SetTexture("_Normal", null);
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        private static Texture2D SolidTexture(string path, Color32 colour)
-        {
-            var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
-            texture.SetPixels32(Enumerable.Repeat(colour, 16).ToArray());
-            File.WriteAllBytes(path, texture.EncodeToPNG());
-            Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.sRGBTexture = false;
-            importer.mipmapEnabled = false;
-            importer.filterMode = FilterMode.Point;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
-            return Load<Texture2D>(path);
         }
 
         private static void AuthorHardpointOp()

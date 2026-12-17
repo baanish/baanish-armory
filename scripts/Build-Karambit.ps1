@@ -3,7 +3,6 @@
 param(
     [string]$GameDir = $env:NUCLEAR_OPTION_DIR,
     [string]$UnityPath,
-    [string]$PythonPath = 'python',
     [switch]$AuthorAssets,
     [switch]$PassThru
 )
@@ -50,9 +49,8 @@ if ($projects.Count -ne 1) { throw 'Expected one Karambit runtime project.' }
 & dotnet build $projects[0].FullName -c Release "-p:GameDir=$GameDir" -o $runtime --nologo | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Karambit runtime compilation failed.' }
 # The Karambit's assets ship in the baanish-armory bundle: after authoring them, rebuild it with Build-Prototype.ps1.
+# Its models and maps come from Build-Art.ps1, in .local/karambit-art.
 if ($AuthorAssets) {
-    & $PythonPath (Join-Path $workspace 'art/source/karambit/build_karambit.py') --output (Join-Path $workspace '.local/karambit-art') --assets (Join-Path $project 'Assets/Blueprinter/_donotship') | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw 'Karambit model generation failed.' }
     $log = Join-Path $output ('unity-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '.log')
     $arguments = @('-batchmode', '-quit', '-projectPath', ('"' + $project + '"'),
         '-executeMethod', 'BaanishArmory.Editor.KarambitAssetBuild.Author', '-logFile', ('"' + $log + '"'))

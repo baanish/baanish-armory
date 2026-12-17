@@ -6,7 +6,7 @@ Requires Nuclear Option 0.34.6, BepInEx 5 (Windows x64), and [Blueprinter 2.0.1]
 
 ## Install
 
-Download `baanish-armory_0.5.0-manual-install.zip` from the [0.5.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.5.0). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
+Download `baanish-armory_0.5.1-manual-install.zip` from the [0.5.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.5.1). Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. Keep the `.nobp` bundles, `Baanish.Karambit.dll`, and `meta.json` together.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
@@ -14,7 +14,7 @@ See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal
 
 ### Eyeball-XL
 
-A passive optical reconnaissance missile for the EW-25 Medusa. It uses the stock ARAD-116 airframe and motor and the stock Eyeball optical seeker.
+A passive optical reconnaissance missile for the EW-25 Medusa, with a two-stage motor and the game's Eyeball optical seeker.
 
 - **Carriage:** EW-25 Medusa outer wing pylons only, 1 round per pylon (2 rounds maximum). No internal bay mount. With the MC-260 Chimera mod installed, also its wing pylons.
 - **Cost:** $2,500,000 per round ($0 empty rack).
@@ -24,7 +24,7 @@ A passive optical reconnaissance missile for the EW-25 Medusa. It uses the stock
 
 ### AGK-4 Lance
 
-A 90 mm, 3.92 m laser-guided rocket based on the stock AGR-24 Kingpin.
+A 90 mm, 3.92 m laser-guided rocket, carried in a four-round pod.
 
 - **Carriage:** Four-round pod (`AGK-4 Lance x4`) on nine aircraft:
   - KR-67 Ifrit: outer wing pylons
@@ -50,7 +50,7 @@ A 90 mm, 3.92 m laser-guided rocket based on the stock AGR-24 Kingpin.
 
 ### SAAM-18 Karambit
 
-A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end on each modified AAM-29 Scythe rail. Select incoming tracks, switch to SAAM-18, and use the game's burst fire.
+A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end on each launch rail. Select incoming tracks, switch to SAAM-18, and use the game's burst fire.
 
 - **Carriage:**
   - FS-12 Revoker: 20 rounds max (8 internal across mirrored 4-round bay mounts, 12 external across two 6-round wing racks; no wingtip mount).
@@ -109,7 +109,7 @@ The VL-49 Tarantula has no Armory mount, so it keeps its stock presets only.
 
 ## Compatibility and known limits
 
-The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.5.0.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
+The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested. Keep `Baanish.Karambit.dll` with `baanish-armory_0.5.1.nobp`. Without the DLL, Karambit loses its custom seeker and nose-down launch, and the carriers lose their guidance and release rules.
 
 ## Development and licensing
 

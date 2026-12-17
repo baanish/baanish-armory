@@ -67,10 +67,10 @@ namespace BaanishArmory.Editor
                 throw new InvalidOperationException("Finish play mode or compilation before building.");
 
             var info = JsonUtility.FromJson<ModInfo>(File.ReadAllText(ModFolder + "/modinfo.json"));
-            if (info.displayName != ModName || info.version != "0.5.0" || !ModBuilder.ValidateVersion(info.version, out var version))
-                throw new InvalidDataException("Expected the authored baanish-armory 0.5.0 source.");
+            if (info.displayName != ModName || info.version != "0.5.1" || !ModBuilder.ValidateVersion(info.version, out var version))
+                throw new InvalidDataException("Expected the authored baanish-armory 0.5.1 source.");
             var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
-            var baseline = JsonUtility.FromJson<SourceBaseline>(File.ReadAllText(Path.Combine(workspace, "config", "prototype-baseline-0.5.0.json")));
+            var baseline = JsonUtility.FromJson<SourceBaseline>(File.ReadAllText(Path.Combine(workspace, "config", "prototype-baseline-0.5.1.json")));
             ValidateSourceBaseline(workspace, baseline);
             if (Application.unityVersion != baseline.unityVersion)
                 throw new InvalidDataException("Use Unity " + baseline.unityVersion + " for this source baseline.");
@@ -80,8 +80,8 @@ namespace BaanishArmory.Editor
             GameAssetSetup.VerifyImportedReferences();
             // Blueprinter collects the karambit and lrmc subfolders into this one mod and bundle.
             var assets = BlueprinterAssets.GetModAssetPaths(ModName);
-            if (assets.Length != 102)
-                throw new InvalidDataException("Expected 23 Eyeball-XL and Lance, 29 Karambit and 50 carrier assets.");
+            if (assets.Length != 122)
+                throw new InvalidDataException("Expected 33 Eyeball-XL and Lance, 39 Karambit and 50 carrier assets.");
             foreach (var path in assets)
             {
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
@@ -391,10 +391,10 @@ namespace BaanishArmory.Editor
 
         private static void ValidateSourceBaseline(string workspace, SourceBaseline baseline)
         {
-            if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.5.0" ||
+            if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.5.1" ||
                 baseline.unityVersion != "2022.3.62f2" || baseline.hashPolicy != "png-bytes;other-files-utf8-lf-no-bom" ||
-                baseline.files == null || baseline.files.Length != 51)
-                throw new InvalidDataException("Expected the checked-in 0.5.0 source baseline with 51 files.");
+                baseline.files == null || baseline.files.Length != 71)
+                throw new InvalidDataException("Expected the checked-in 0.5.1 source baseline with 71 files.");
             var relativeMod = "unity/" + ModFolder;
             var modPath = Path.GetFullPath(Path.Combine(workspace, relativeMod));
             var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -433,30 +433,17 @@ namespace BaanishArmory.Editor
         private static void ValidateVisualModel()
         {
             EyeballVisualImport.ValidateAuthoredIcon();
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ModFolder + "/baanish_eyeball_xl_mesh.asset");
-            var bodyMaterial = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath("d4e7589a01e37824ea77fda6b56b8245"));
-            var opticsMaterial = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath("2f6bf9049589566438b752ff290ea93a"));
-            if (mesh == null || mesh.subMeshCount != 2 || mesh.vertexCount <= 692 ||
-                mesh.GetIndexCount(0) <= 568 * 3 || mesh.GetIndexCount(1) == 0 ||
-                bodyMaterial == null || opticsMaterial == null)
-                throw new InvalidDataException("Expected the validated faceted nose and three integrated windows with their stock materials.");
-            if (mesh.vertexCount != 5059 || mesh.GetIndexCount(0) != 6906 * 3 || mesh.GetIndexCount(1) != 96 * 3)
-                throw new InvalidDataException("The Eyeball-XL model requires 5059 vertices, 6906 body triangles and 96 optical-window triangles.");
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(EyeballVisualImport.MeshPath);
+            var paint = AssetDatabase.LoadAssetAtPath<Material>(EyeballVisualImport.MaterialPath);
+            if (mesh == null || mesh.subMeshCount != 1 || paint == null)
+                throw new InvalidDataException("Expected the Eyeball-XL model and its own paint.");
             foreach (var name in new[] { "baanish_eyeball_xl.prefab", "baanish_eyeball_xl_single.prefab" })
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ModFolder + "/" + name);
-                var matches = 0;
-                foreach (var filter in prefab.GetComponentsInChildren<MeshFilter>(true))
-                {
-                    if (filter.sharedMesh != mesh) continue;
-                    matches++;
-                    var renderer = filter.GetComponent<MeshRenderer>();
-                    if (renderer == null || renderer.sharedMaterials.Length != 2 ||
-                        renderer.sharedMaterials[0] != bodyMaterial || renderer.sharedMaterials[1] != opticsMaterial)
-                        throw new InvalidDataException("Custom missile must use Missiles2 body and Weapons5 optics materials: " + name);
-                }
-                if (matches != 1)
-                    throw new InvalidDataException("Expected one custom missile model in " + name);
+                var models = prefab.GetComponentsInChildren<MeshFilter>(true).Where(filter => filter.sharedMesh == mesh).ToList();
+                if (models.Count != 1 || !models[0].GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { paint }))
+                    throw new InvalidDataException("Expected one Eyeball-XL model with its own paint in " + name);
+                RequireOwnArt(prefab);
             }
             ValidateLanceVisuals();
         }
@@ -464,26 +451,37 @@ namespace BaanishArmory.Editor
         private static void ValidateLanceVisuals()
         {
             EyeballVisualImport.ValidateAuthoredIcon(ModFolder + "/baanish_agk4_lance_icon.png", ModFolder + "/baanish_agk4_lance_info.asset");
-            var body = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath("ce7d6ad143c11934aad61cbd4b0f20d3"));
-            var optics = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath("2f6bf9049589566438b752ff290ea93a"));
-            var stencil = AssetDatabase.LoadAssetAtPath<Material>(ModFolder + "/baanish_agk4_stencil.mat");
             var models = new[]
             {
-                (prefab: "baanish_agk4_lance.prefab", mesh: "baanish_agk4_lance_mesh.asset", materials: new[] { body, optics }, renderers: 1),
-                (prefab: "baanish_agk4_lance_4pod.prefab", mesh: "baanish_agk4_lance_folded_mesh.asset", materials: new[] { body, optics }, renderers: 4),
-                (prefab: "baanish_agk4_lance_4pod.prefab", mesh: "baanish_agk4_lance_4pod_mesh.asset", materials: new[] { body, stencil }, renderers: 1),
+                (prefab: "baanish_agk4_lance.prefab", mesh: "baanish_agk4_lance_mesh.asset", material: "baanish_agk4_lance.mat", renderers: 1),
+                (prefab: "baanish_agk4_lance_4pod.prefab", mesh: "baanish_agk4_lance_folded_mesh.asset", material: "baanish_agk4_lance.mat", renderers: 4),
+                (prefab: "baanish_agk4_lance_4pod.prefab", mesh: "baanish_agk4_lance_4pod_mesh.asset", material: "baanish_agk4_lance_4pod.mat", renderers: 1),
             };
             foreach (var model in models)
             {
                 var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ModFolder + "/" + model.mesh);
-                if (mesh == null || mesh.subMeshCount != 2 || model.materials.Any(material => material == null))
-                    throw new InvalidDataException("Expected two-material Lance model " + model.mesh);
+                var paint = AssetDatabase.LoadAssetAtPath<Material>(ModFolder + "/" + model.material);
+                if (mesh == null || mesh.subMeshCount != 1 || paint == null)
+                    throw new InvalidDataException("Expected the Lance model " + model.mesh + " and its own paint.");
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ModFolder + "/" + model.prefab);
                 var renderers = prefab.GetComponentsInChildren<MeshFilter>(true).Where(filter => filter.sharedMesh == mesh)
                     .Select(filter => filter.GetComponent<MeshRenderer>()).ToList();
-                if (renderers.Count != model.renderers || renderers.Any(renderer => renderer == null || !renderer.sharedMaterials.SequenceEqual(model.materials)))
-                    throw new InvalidDataException("Lance model " + model.mesh + " must use its stock and stencil materials in " + model.prefab);
+                if (renderers.Count != model.renderers || renderers.Any(renderer => renderer == null || !renderer.sharedMaterials.SequenceEqual(new[] { paint })))
+                    throw new InvalidDataException("Lance model " + model.mesh + " must use " + model.material + " in " + model.prefab);
+                RequireOwnArt(prefab);
             }
+        }
+
+        // NOMNOM policy 3.2: an Armory model draws only the mod's own meshes and textures, never the game's. The game's
+        // own rail and twin adapter stay referenced, unmodified.
+        internal static void RequireOwnArt(GameObject prefab)
+        {
+            var foreign = prefab.GetComponentsInChildren<MeshRenderer>(true)
+                .Where(renderer => renderer.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null &&
+                    !ArmoryArt.IsStockMount(filter) && !ArmoryArt.IsOwnArt(renderer))
+                .Select(renderer => renderer.name).ToList();
+            if (foreign.Count != 0)
+                throw new InvalidDataException(prefab.name + " draws game art on: " + string.Join(", ", foreign));
         }
 
         private static void RequireFile(string path)
