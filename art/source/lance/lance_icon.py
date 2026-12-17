@@ -71,7 +71,7 @@ for i, (strip, back, front, _) in enumerate(layout):
     if strip.startswith("band"):
         panel_line(back)
         panel_line(front)
-    elif i + 1 < len(layout) and strip.startswith("silver") and layout[i + 1][0].startswith("silver"):
+    elif i + 1 < len(layout) and strip.startswith("motor") and layout[i + 1][0].startswith("motor"):
         panel_line(front)                  # motor casing joints
 panel_line(TIP_Y - TIP_LENGTH, ogive(TIP_LENGTH, nose_length))
 
