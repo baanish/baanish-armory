@@ -119,7 +119,7 @@ These scripts support local single-player testing. CI does not run them:
 ### Shared Blueprinter bundling (`DependencyBundleBuild.cs`, `GameAssetSetup.cs`)
 
 - `GameAssetSetup` seeds `.meta` files from `config/game-asset-references.json` so authored assets can find stock materials, audio, meshes, and sprites. It calls UniTask's `PlayerLoopHelper.Init` by reflection before import so stock UI validation can run in batch mode.
-- `DependencyBundleBuild.Build` calls `Blueprinter.ModBuilder` methods by reflection. It bundles the stock dependencies the mod references rather than the full game export. Check the signatures of `GetIncludedAssetPaths`, `BuildPatchManifest`, `BuildAssetBundles`, and `CopyBuiltMod` when upgrading Blueprinter Editor.
+- `DependencyBundleBuild.Build` calls `Blueprinter.ModBuilder` methods by reflection. It bundles the stock dependencies the mod references rather than the full game export. It writes stock physic materials into the patch manifest as `UnityEngine.PhysicsMaterial`, their Unity 6 type: under the editor's `PhysicMaterial` name, Blueprinter finds no match in the game and reloads the main menu on every launch to look for one. Check the signatures of `GetIncludedAssetPaths`, `BuildPatchManifest`, `BuildAssetBundles`, and `CopyBuiltMod` when upgrading Blueprinter Editor.
 
 ### Eyeball-XL
 

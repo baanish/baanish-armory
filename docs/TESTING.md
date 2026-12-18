@@ -27,6 +27,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 | All weapons | [Original models in game](#original-models-in-game) | Observed | #37, DLL 7194cc77 | no |
 | All weapons | [Nuclear Option 0.35](#nuclear-option-035) | Observed | #39, DLL 5b1d001f | no |
+| Install | [No stock asset reload at startup](#no-stock-asset-reload-at-startup) | Observed | #41, DLL 6f54fe47 | no |
 
 ## SAAM-18 Karambit
 
@@ -310,6 +311,22 @@ Repeat it by hand:
 1. Install 0.4.0 and leave the old `baanish-karambit-prototype` folder in `BepInEx/plugins`.
 2. Launch the game and open `BepInEx/LogOutput.log`.
 3. Look for: `Skipping [SAAM-18 Karambit 0.3.0]`, duplicate key warnings from `baanish-karambit-prototype`, and SAAM-18 in the Ifrit's loadout.
+
+### No stock asset reload at startup
+
+Proves Blueprinter finds every stock asset the bundle names while the main menu loads, so it never hosts a game world and reloads the main menu to look for one.
+
+Latest result, Observed, game build 27462665 (0.35) with Blueprinter 2.2.0, `Baanish.Karambit.dll` SHA-256 6f54fe47c3be3f855d588c7cd93e66ec42f77451dc2a6b21394ac37c51c8b7af, bundle SHA-256 b5c19ecbe1a9a1b72de205a57a6c17a9b4450a7abfdcf1a362af3cd59200003b:
+
+- The bundle's manifest names the stock `Metal` physic material as `UnityEngine.PhysicsMaterial`. Blueprinter logged no `Loading additional assets`, no unresolved patch and no `Could not set`, and finished in 0.71 s. The game loaded the main menu once before the mission.
+- For contrast, the released 0.5.2 bundle (SHA-256 8ff6d0df) names it `UnityEngine.PhysicMaterial`. Blueprinter logged `Loading additional assets`, loaded the game world, reloaded the main menu, still logged `Game asset Metal ... not found` and `Patch Metal|UnityEngine.PhysicMaterial, UnityEngine.PhysicsModule unresolved`, and took 5.06 s. The released bundle never gets the game's Metal material onto its mount colliders on 0.35.
+- Both runs launched an Eyeball-XL from a Medusa at a tank and its flight ended normally.
+
+Repeat it by hand:
+
+1. Install Nuclear Option 0.35, Blueprinter 2.2.0 and this build, with no other Blueprinter mod.
+2. Launch the game to the main menu and open `BepInEx/LogOutput.log`.
+3. Look for: `[Plugin] Done in` with no `Loading additional assets` line and no `unresolved` warning from Blueprinter before it.
 
 ## Nuclear Option 0.35
 
