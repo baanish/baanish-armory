@@ -67,10 +67,10 @@ namespace BaanishArmory.Editor
                 throw new InvalidOperationException("Finish play mode or compilation before building.");
 
             var info = JsonUtility.FromJson<ModInfo>(File.ReadAllText(ModFolder + "/modinfo.json"));
-            if (info.displayName != ModName || info.version != "0.5.2" || !ModBuilder.ValidateVersion(info.version, out var version))
-                throw new InvalidDataException("Expected the authored baanish-armory 0.5.2 source.");
+            if (info.displayName != ModName || info.version != "0.5.3" || !ModBuilder.ValidateVersion(info.version, out var version))
+                throw new InvalidDataException("Expected the authored baanish-armory 0.5.3 source.");
             var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
-            var baseline = JsonUtility.FromJson<SourceBaseline>(File.ReadAllText(Path.Combine(workspace, "config", "prototype-baseline-0.5.2.json")));
+            var baseline = JsonUtility.FromJson<SourceBaseline>(File.ReadAllText(Path.Combine(workspace, "config", "prototype-baseline-0.5.3.json")));
             ValidateSourceBaseline(workspace, baseline);
             if (Application.unityVersion != baseline.unityVersion)
                 throw new InvalidDataException("Use Unity " + baseline.unityVersion + " for this source baseline.");
@@ -398,10 +398,10 @@ namespace BaanishArmory.Editor
 
         private static void ValidateSourceBaseline(string workspace, SourceBaseline baseline)
         {
-            if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.5.2" ||
+            if (baseline == null || baseline.schemaVersion != 1 || baseline.modVersion != "0.5.3" ||
                 baseline.unityVersion != "2022.3.62f2" || baseline.hashPolicy != "png-bytes;other-files-utf8-lf-no-bom" ||
                 baseline.files == null || baseline.files.Length != 71)
-                throw new InvalidDataException("Expected the checked-in 0.5.2 source baseline with 71 files.");
+                throw new InvalidDataException("Expected the checked-in 0.5.3 source baseline with 71 files.");
             var relativeMod = "unity/" + ModFolder;
             var modPath = Path.GetFullPath(Path.Combine(workspace, relativeMod));
             var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
