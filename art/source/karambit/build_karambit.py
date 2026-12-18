@@ -522,7 +522,7 @@ def write_icon(output, nose, strake, fin):
     image = Image.new("RGBA", (512 * scale, 256 * scale))
     draw = ImageDraw.Draw(image)
     def points(profile, sign=1):
-        return [((24 + z / PROFILE["length"] * 464) * scale,
+        return [((488 - z / PROFILE["length"] * 464) * scale,
                  (128 - sign * r / PROFILE["length"] * 464) * scale) for z, r in profile]
     # HUD sampling is independent of the render mesh's polygon budget.
     nose = nose_profile(22, 6)
