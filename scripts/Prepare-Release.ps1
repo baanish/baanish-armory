@@ -36,6 +36,7 @@ $karambitBuildPath = [IO.Path]::GetFullPath($KarambitBuildDirectory, $PWD.Path)
 $bundleName = "baanish-armory_$version.nobp"
 $sourceName = "baanish-armory_$version.source.zip"
 $nommName = "baanish-armory-v$version-nomm.zip"
+$manualName = "baanish-armory_$version-manual-install.zip"
 $listingTemplate = (Get-Content -LiteralPath (Join-Path $workspacePath 'packaging/NOMNOM-MANIFEST.template.json') -Raw) -replace '@GAME_VERSION@', $gameVersion
 $listing = $listingTemplate -replace '@VERSION@', $version | ConvertFrom-Json
 $listingArtifact = $listing.artifacts[0]
@@ -196,9 +197,9 @@ $payloadFiles = [ordered]@{
     'unity/LICENSE' = Join-Path $workspacePath 'unity/LICENSE'
 }
 $installArchives = [ordered]@{
-    "baanish-armory-v$version-nomm.zip" = ''
+    $nommName = ''
     "baanish-armory-v$version-plugin-only.zip" = 'BepInEx/plugins/baanish-armory/'
-    "baanish-armory_$version-manual-install.zip" = 'baanish-armory/'
+    $manualName = 'baanish-armory/'
 }
 foreach ($archiveName in $installArchives.Keys) {
     $archiveFiles = [ordered]@{}
@@ -225,7 +226,7 @@ $artifacts = @(Get-ChildItem -LiteralPath $outputPath -File | Sort-Object Name |
 $sourceSnapshot = @($sourceFiles | ForEach-Object { [ordered]@{ path = $_; sha256 = Get-ReleaseHash (Join-Path $workspacePath $_) } })
 [ordered]@{ mod = 'baanish-armory'; version = $version; published = $false; sourceFileCount = $sourceFiles.Count; sourceFiles = $sourceSnapshot; artifacts = $artifacts } |
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $outputPath 'release-manifest.json') -Encoding utf8NoBOM
-Get-ChildItem -LiteralPath $outputPath -File | Sort-Object Name | ForEach-Object { (Get-ReleaseHash $_.FullName) + '  ' + $_.Name } |
+@($nommName, $manualName) | ForEach-Object { (Get-ReleaseHash (Join-Path $outputPath $_)) + '  ' + $_ } |
     Set-Content -LiteralPath (Join-Path $outputPath 'SHA256SUMS.txt') -Encoding utf8NoBOM
 if (@(Get-ChildItem -LiteralPath $outputPath -File).Count -ne 11) { throw 'Expected exactly eleven verified release files.' }
 Write-Host "Verified local release package: $outputPath"

@@ -24,13 +24,13 @@ Then publish:
 ./scripts/Publish-Release.ps1 -GameDir '<Nuclear Option folder>' -Publish -NotesFile '<release notes>.md'
 ```
 
-It requires the local commit to match `main` on GitHub, tags it `v<version>`, uploads a draft prerelease with the NOMM archive first, checks every uploaded SHA-256, then publishes the prerelease.
+It requires the local commit to match `main` on GitHub and tags it `v<version>`. It uploads a draft prerelease with three assets in this order: `baanish-armory-v<version>-nomm.zip`, `baanish-armory_<version>-manual-install.zip`, and `SHA256SUMS.txt` listing those two ZIPs. It checks the order and SHA-256 of every uploaded asset, then publishes the prerelease. The other eight files stay under `.local/releases/`.
 
 GitHub lists release assets by name, ignoring case. `baanish-armory-v<version>-nomm.zip` sorts before every other asset, so the catalog imports it. Keep the asset names.
 
 ## Register in NOMNOM once
 
-Fork [KopterBuzz/NOMNOM](https://github.com/KopterBuzz/NOMNOM) and submit the release's `baanish-armory-v<version>-nomnom.json` as `modManifests/baanish-armory.json` in a pull request to `main`. Do not edit the compiled catalog. After it is accepted, refresh NOMM and install baanish-armory from its catalog to check the dependency install and toggling.
+Fork [KopterBuzz/NOMNOM](https://github.com/KopterBuzz/NOMNOM) and submit `baanish-armory-v<version>-nomnom.json` from the release's folder under `.local/releases/` as `modManifests/baanish-armory.json` in a pull request to `main`. Do not edit the compiled catalog. After it is accepted, refresh NOMM and install baanish-armory from its catalog to check the dependency install and toggling.
 
 The listing sets `autoUpdateArtifacts` to the string `"True"`. NOMNOM's hourly updater then finds later GitHub releases of this repository and imports the first asset of each. No further catalog pull request is needed for a new version. The updater copies the dependencies and game version from the previous artifact, so changing either needs a catalog correction as well as a template change.
 
