@@ -5,6 +5,7 @@ Pure Python so scripts outside Blender can use it. Unity axes: Z runs tail to no
 TAIL, NOSE, TIP = -2.205, 1.40, 2.12
 R = 0.13
 JOINTS = (-1.70, -0.10, 0.95)
+WARHEAD_BAND = 1.28
 
 
 def nose_radius(z):

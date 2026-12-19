@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "lance"))
 sys.path.insert(0, HERE)
 import bake  # noqa: E402
-from eyeball_shape import FIN_ROOT, JOINTS, OUTLINE, R, STRAKE, TAIL, TAIL_FIN, nose_radius  # noqa: E402
+from eyeball_shape import FIN_ROOT, JOINTS, OUTLINE, R, STRAKE, TAIL, TAIL_FIN, WARHEAD_BAND, nose_radius  # noqa: E402
 
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT, STENCILS = args[0], args[1]
@@ -36,7 +36,6 @@ OUT, STENCILS = args[0], args[1]
 # (roll angle, Z where the facet starts, its depth from the axis at the tip, window (centre Z, half length, half width))
 WINDOW_SCALE = 1.25        # along each window's length; across too, except the underside one, which meets both chines
 WINDOW_SHIFT = 0.06        # metres the windows sit further back than on the earlier, blunter nose
-WARHEAD_BAND = 1.28
 SEGMENTS = 40
 # (roll angle, Z where the facet starts, its depth from the axis at the tip, window (centre Z, half length, half width))
 bpy.ops.wm.read_factory_settings(use_empty=True)
