@@ -117,3 +117,11 @@ The carrier carries no warhead of its own. A carrier that never releases does no
 ### One carrier per bay hardpoint
 
 Folded, the carrier is 1.94 m across and 0.88 m tall. The Darkreach's bays take one carrier per hardpoint, six in all: a sweep of shifted, staggered, nested and rolled layouts found none that fits a second carrier with the doors shut and a clear drop for every carrier. The AB-4's forward and rear bays would take one carrier each, too few to give up a bay for, so the AB-4 carries them on its wing pylons only. A narrower fold does not help. With the tail fins folded down the flanks at full span, the stowed carrier is 1.24 m wide but 1.15 m tall, and the Darkreach's outer bays take none. Cut short to end at the belly line, the fins leave it 1.24 m wide and no taller than the body, and still no bay takes a second carrier per hardpoint. So the fins keep their full span and fold flat across the top.
+
+### Suppression: the Saboteur and the Q-4D
+
+The LRMC-4S Saboteur and the Q-4D (Suppression) drone put a missile warning on several aircraft at once. They carry the stock Karambit round at full strength: it already turns worse than any other air-to-air missile, at 10 degrees per second and 15 g against the Scythe's 20 and 30, so a fighter that defends escapes it. A target that ignores the warning still dies, which is why the warning works. A weaker copy would only add a second missile to keep in step.
+
+The Saboteur holds two Karambits nose to tail in each bay, where the Interloper holds one Scythe: a Karambit is half a Scythe long. It releases its four rounds 0.3 s apart, as the Trojan does, so a tandem pair cannot collide, and spreads them over its target and the nearest other hostile aircraft. Its price follows the carrier rule, two ALM-C450 airframes plus the rounds, $5.00m. Per round delivered that is about half the Interloper's.
+
+The Q-4D (Suppression) is the game's own airdropped Q-4D (A2A) drone with a different loadout: two Karambits on each main-bay hardpoint and one on each IRM-S2 bay hardpoint, six in all. The IRM-S2 seat is 2.55 m long, too short for a tandem pair. The drone keeps the stock drone's $18m price, which also leaves its missiles out. Player Q-4Ds pick the same two bay mounts.

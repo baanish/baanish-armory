@@ -62,10 +62,20 @@ namespace BaanishArmory.Editor
             new MountSpec("4_internal", "AAM2_double_internal", 4, true, 0, 0, 0, 0,
                 ("Fighter1", new[] { 1 })),
             new MountSpec("2_internal", "AAM2_single_internal", 2, true, 0, 0, 0, 0,
-                ("SmallFighter1", new[] { 1, 2 })),
+                ("SmallFighter1", new[] { 1, 2 }), ("UCAV1", new[] { 0 })),
             new MountSpec("6_internal", "AAM2_triple_internal", 6, true, 0, 0, 0, 0,
                 ("Multirole1", new[] { 1, 2 })),
+            // The Q-4D's IRM-S2 bay seat is too short for a tandem pair, so it takes one Karambit.
+            new MountSpec("1_internal", "AAM3_single_internal", 1, true, 0, 0, 0, 0,
+                ("UCAV1", new[] { 1 })),
         };
+
+        // Q-4D (Suppression): the game's own airdropped Q-4D (A2A) with six Karambits, four in its main bay and two in its
+        // IRM-S2 bay, carried in the Mercator's drop bays. Like the stock drone it is priced as the Q-4D alone.
+        private const string DroneKey = "baanish_ucav1_karambit6", DroneName = "Q-4D (Suppression)";
+        private const string DroneDescription = "Small combat drone in airdrop configuration, with six SAAM-18 Karambits to make hostile aircraft defend.";
+        private static readonly (string aircraft, int[] sets)[] DroneHardpoints = { ("CargoJet1", new[] { 1, 2 }) }; // C-75 Mercator: Forward and Rear Drop Bays
+        private static string DronePath => ModFolder + "/" + DroneKey;
 
         [Serializable] private sealed class EncyclopediaPayload { public AssetRef[] entries; }
         [Serializable] private sealed class HardpointPayload { public string weaponJsonKey; }
@@ -77,6 +87,9 @@ namespace BaanishArmory.Editor
         }
         private static string Stock(string relative) => BlueprinterSettings.GameAssetRootFolder + "/" + relative;
         private static string MountPath(MountSpec mount) => Prefix + "_" + mount.key;
+        // Two Karambits per stock Scythe lane, or one in a shorter stock seat.
+        private static bool Tandem(MountSpec mount) => !mount.stock.StartsWith("AAM3_", StringComparison.Ordinal);
+        private static string StockRound(MountSpec mount) => Tandem(mount) ? "AAM2" : "AAM3";
 
         [MenuItem("Baanish Armory/Author SAAM-18 Karambit prototype")]
         public static void Author()
@@ -90,29 +103,11 @@ namespace BaanishArmory.Editor
             RefreshCopy("GameObject/AAM2_PLACEHOLDER.prefab", Prefix + ".prefab");
             RefreshCopy("MonoBehaviour/AAM2_PLACEHOLDER.asset", Prefix + "_definition.asset");
             RefreshCopy("MonoBehaviour/AAM2_info_PLACEHOLDER.asset", Prefix + "_info.asset");
-            foreach (var mount in Mounts)
-            {
-                RefreshCopy("GameObject/" + mount.stock + "_PLACEHOLDER.prefab", MountPath(mount) + ".prefab");
-                RefreshCopy("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset", MountPath(mount) + ".asset");
-            }
-            var stockMesh = Load<Mesh>(Stock("Mesh/AAM2_PLACEHOLDER.asset"));
             var shortMesh = AuthorMesh();
             var bodyMaterial = ArmoryArt.AuthorBaked(Path.Combine(ArmoryArt.Workspace, ".local", "karambit-art"), "karambit", Prefix + "_paint.mat");
             ArmoryArt.AuthorLaneRail();
-            var icon = AuthorIcon();
-            var remap = new Dictionary<Object, Object>
-            {
-                [Load<GameObject>(Stock("GameObject/AAM2_PLACEHOLDER.prefab"))] = Load<GameObject>(Prefix + ".prefab"),
-                [Load<Object>(Stock("MonoBehaviour/AAM2_PLACEHOLDER.asset"))] = Load<Object>(Prefix + "_definition.asset"),
-                [Load<Object>(Stock("MonoBehaviour/AAM2_info_PLACEHOLDER.asset"))] = Load<Object>(Prefix + "_info.asset"),
-                [stockMesh] = shortMesh,
-                [Load<Sprite>(Stock("Sprite/weaponIcon_AAM2_PLACEHOLDER.asset"))] = icon,
-            };
-            foreach (var mount in Mounts)
-            {
-                remap[Load<GameObject>(Stock("GameObject/" + mount.stock + "_PLACEHOLDER.prefab"))] = Load<GameObject>(MountPath(mount) + ".prefab");
-                remap[Load<Object>(Stock("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset"))] = Load<Object>(MountPath(mount) + ".asset");
-            }
+            AuthorIcon();
+            var remap = RoundRemap();
             EditAsset(Prefix + "_definition.asset", remap, so =>
             {
                 Set(so, "jsonKey", "baanish_karambit");
@@ -171,6 +166,42 @@ namespace BaanishArmory.Editor
                 }
                 root.GetComponent<Rigidbody>().mass = Mass;
             });
+            AuthorMounts();
+        }
+
+        // The stock Scythe and IRM-S2 rounds and their records, mapped to the authored Karambit round.
+        private static Dictionary<Object, Object> RoundRemap()
+        {
+            var remap = new Dictionary<Object, Object>
+            {
+                [Load<Sprite>(Stock("Sprite/weaponIcon_AAM2_PLACEHOLDER.asset"))] = Load<Sprite>(Prefix + "_icon.png"),
+            };
+            foreach (var round in new[] { "AAM2", "AAM3" })
+            {
+                remap[Load<GameObject>(Stock("GameObject/" + round + "_PLACEHOLDER.prefab"))] = Load<GameObject>(Prefix + ".prefab");
+                remap[Load<Object>(Stock("MonoBehaviour/" + round + "_PLACEHOLDER.asset"))] = Load<Object>(Prefix + "_definition.asset");
+                remap[Load<Object>(Stock("MonoBehaviour/" + round + "_info_PLACEHOLDER.asset"))] = Load<Object>(Prefix + "_info.asset");
+                remap[Load<Mesh>(Stock("Mesh/" + round + "_PLACEHOLDER.asset"))] = Load<Mesh>(Prefix + "_mesh.asset");
+            }
+            return remap;
+        }
+
+        // Re-runnable on the authored round, so the mounts change without rebuilding the round's art.
+        [MenuItem("Baanish Armory/Author SAAM-18 Karambit mounts")]
+        public static void AuthorMounts()
+        {
+            GameAssetSetup.InitializeGameTasks();
+            foreach (var mount in Mounts)
+            {
+                RefreshCopy("GameObject/" + mount.stock + "_PLACEHOLDER.prefab", MountPath(mount) + ".prefab");
+                RefreshCopy("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset", MountPath(mount) + ".asset");
+            }
+            var remap = RoundRemap();
+            foreach (var mount in Mounts)
+            {
+                remap[Load<GameObject>(Stock("GameObject/" + mount.stock + "_PLACEHOLDER.prefab"))] = Load<GameObject>(MountPath(mount) + ".prefab");
+                remap[Load<Object>(Stock("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset"))] = Load<Object>(MountPath(mount) + ".asset");
+            }
             foreach (var mount in Mounts)
             {
                 var emptyMass = new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset")))
@@ -178,7 +209,7 @@ namespace BaanishArmory.Editor
                 EditAsset(MountPath(mount) + ".asset", remap, so =>
                 {
                     Set(so, "jsonKey", "baanish_karambit_" + mount.key);
-                    Set(so, "mountName", WeaponName + " x" + mount.rounds);
+                    Set(so, "mountName", mount.rounds == 1 ? WeaponName : WeaponName + " x" + mount.rounds);
                     Set(so, "ammo", mount.rounds);
                     Set(so, "mass", emptyMass + mount.rounds * Mass);
                     Set(so, "drag", mount.drag);
@@ -186,11 +217,12 @@ namespace BaanishArmory.Editor
                     Set(so, "RCS", mount.rcs);
                     Set(so, "emptyRCS", mount.emptyRcs);
                 });
-                EditPrefab(MountPath(mount) + ".prefab", remap, root => AuthorSeats(root, mount, stockMesh));
-                AuthorHardpointOp(mount);
+                EditPrefab(MountPath(mount) + ".prefab", remap, root => AuthorSeats(root, mount));
+                AuthorHardpointOp("baanish_karambit_" + mount.key, mount.hardpoints);
             }
+            AuthorDrone(remap);
             AssetDatabase.SaveAssets();
-            if (!PrefabHashWriter.Write(new[] { Prefix + ".prefab" }.Concat(Mounts.Select(m => MountPath(m) + ".prefab")).ToArray()))
+            if (!PrefabHashWriter.Write(new[] { Prefix + ".prefab", DronePath + ".prefab" }.Concat(Mounts.Select(m => MountPath(m) + ".prefab")).ToArray()))
                 throw new InvalidDataException("Blueprinter could not write the Karambit prefab hashes.");
             Validate();
             Debug.Log("[BaanishArmory] Authored SAAM-18 Karambit prototype assets.");
@@ -268,11 +300,45 @@ namespace BaanishArmory.Editor
             return mesh;
         }
 
-        private static void AuthorSeats(GameObject root, MountSpec mount, Mesh stockMesh)
+        // The stock Q-4D (A2A) drone mount with the Karambit mounts in its loadout, which the mount remap already maps from the
+        // stock Scythe and IRM-S2 bay mounts. Its MountedUnit still deploys the stock Q-4D.
+        private static void AuthorDrone(Dictionary<Object, Object> remap)
+        {
+            var stockMount = Load<Object>(Stock("MonoBehaviour/UCAV1_internal_A2A_PLACEHOLDER.asset"));
+            var stockInfo = new SerializedObject(stockMount).FindProperty("info").objectReferenceValue;
+            var stockIcon = new SerializedObject(stockInfo).FindProperty("weaponIcon").objectReferenceValue;
+            RefreshCopy("GameObject/UCAV1_internal_A2A_PLACEHOLDER.prefab", DronePath + ".prefab");
+            RefreshCopy("MonoBehaviour/UCAV1_internal_A2A_PLACEHOLDER.asset", DronePath + ".asset");
+            File.Copy(AssetDatabase.GetAssetPath(stockInfo), DronePath + "_info.asset", true);
+            AssetDatabase.ImportAsset(DronePath + "_info.asset", ImportAssetOptions.ForceSynchronousImport);
+            remap = new Dictionary<Object, Object>(remap)
+            {
+                [Load<GameObject>(Stock("GameObject/UCAV1_internal_A2A_PLACEHOLDER.prefab"))] = Load<GameObject>(DronePath + ".prefab"),
+                [stockMount] = Load<Object>(DronePath + ".asset"),
+                [stockInfo] = Load<Object>(DronePath + "_info.asset"),
+                [stockIcon] = Load<Sprite>(Prefix + "_icon.png"),
+            };
+            EditAsset(DronePath + "_info.asset", remap, so =>
+            {
+                Set(so, "weaponName", DroneName);
+                Set(so, "shortName", DroneName);
+                Set(so, "description", DroneDescription);
+            });
+            EditAsset(DronePath + ".asset", remap, so =>
+            {
+                Set(so, "jsonKey", DroneKey);
+                Set(so, "mountName", DroneName);
+            });
+            EditPrefab(DronePath + ".prefab", remap, root => { });
+            AuthorHardpointOp(DroneKey, DroneHardpoints);
+        }
+
+        private static void AuthorSeats(GameObject root, MountSpec mount)
         {
             var seats = Components(root).Where(c => c.GetType().FullName == "MountedMissile").ToArray();
-            if (seats.Length * 2 != mount.rounds)
+            if (seats.Length * (Tandem(mount) ? 2 : 1) != mount.rounds)
                 throw new InvalidDataException("Unexpected stock seat count for " + mount.stock);
+            var stockMesh = Load<Mesh>(Stock("Mesh/AAM2_PLACEHOLDER.asset"));
             for (var i = 0; i < seats.Length; i++)
             {
                 var front = seats[i];
@@ -281,6 +347,15 @@ namespace BaanishArmory.Editor
                     Load<Material>(Prefix + "_paint.mat"),
                 };
                 var transform = front.transform;
+                if (!Tandem(mount))
+                {
+                    var center = SingleSeatCenter(root.transform, transform, mount);
+                    ShortenColliders(front.gameObject);
+                    front.name = "karambit_lane" + (i + 1);
+                    transform.position = center;
+                    SetPriority(front, SeatPriority(mount, true));
+                    continue;
+                }
                 var mountedRotation = mount.internalMount ? transform.rotation : root.transform.rotation * LaunchRotation;
                 var frontCenter = SeatCenter(root.transform, transform, mount, stockMesh, true);
                 var rearCenter = SeatCenter(root.transform, transform, mount, stockMesh, false);
@@ -325,6 +400,13 @@ namespace BaanishArmory.Editor
                 anchor.z = 0;
             }
             return root.TransformPoint(anchor + vector);
+        }
+
+        // A lone Karambit sits centred where the stock round it replaces was centred, on the stock seat's axis.
+        private static Vector3 SingleSeatCenter(Transform root, Transform source, MountSpec mount)
+        {
+            var offset = Load<Mesh>(Stock("Mesh/" + StockRound(mount) + "_PLACEHOLDER.asset")).bounds.center.z - Load<Mesh>(Prefix + "_mesh.asset").bounds.center.z;
+            return root.TransformPoint(root.InverseTransformPoint(source.position) + root.InverseTransformVector(source.TransformVector(new Vector3(0, 0, offset))));
         }
 
         private static Vector3 GetMissileCenterOfMass()
@@ -482,17 +564,17 @@ namespace BaanishArmory.Editor
             }
         }
 
-        private static void AuthorHardpointOp(MountSpec mount)
+        private static void AuthorHardpointOp(string key, (string aircraft, int[] sets)[] hardpoints)
         {
-            var path = ModFolder + "/OpAddWeaponToHardpoint_" + mount.key + ".asset";
+            var path = ModFolder + "/OpAddWeaponToHardpoint_" + key.Replace("baanish_karambit_", "") + ".asset";
             var op = AssetDatabase.LoadAssetAtPath<OpAddWeaponToHardpoint>(path);
             if (op == null)
             {
                 op = ScriptableObject.CreateInstance<OpAddWeaponToHardpoint>();
                 AssetDatabase.CreateAsset(op, path);
             }
-            op.weaponJsonKey = "baanish_karambit_" + mount.key;
-            op.aircraft = mount.hardpoints.Concat(ModdedAircraftMounts.For(op.weaponJsonKey)).Select(h => new OpAddWeaponToHardpoint.AircraftTarget
+            op.weaponJsonKey = key;
+            op.aircraft = hardpoints.Concat(ModdedAircraftMounts.For(op.weaponJsonKey)).Select(h => new OpAddWeaponToHardpoint.AircraftTarget
             {
                 aircraftJsonKey = h.aircraft,
                 hardpointIndices = h.sets.ToList(),
@@ -585,18 +667,20 @@ namespace BaanishArmory.Editor
                 }
                 var stockSeats = Components(Load<GameObject>(Stock("GameObject/" + mount.stock + "_PLACEHOLDER.prefab")))
                     .Where(c => c.GetType().FullName == "MountedMissile").ToArray();
-                if (stockSeats.Length * 2 != mount.rounds)
+                if (stockSeats.Length * (Tandem(mount) ? 2 : 1) != mount.rounds)
                     throw new InvalidDataException("Unexpected stock Scythe lane count: " + mount.stock);
                 var capsule = missile.GetComponent<CapsuleCollider>();
                 ValidateSeatPackaging(prefab, capsule, mount.key + " neutral");
                 for (var lane = 0; lane < stockSeats.Length; lane++)
-                foreach (var suffix in new[] { "front", "rear" })
+                foreach (var suffix in Tandem(mount) ? new[] { "_front", "_rear" } : new[] { "" })
                 {
-                    var component = seats.Single(c => c.name == "karambit_lane" + (lane + 1) + "_" + suffix);
+                    var component = seats.Single(c => c.name == "karambit_lane" + (lane + 1) + suffix);
                     var seat = new SerializedObject(component);
                     var original = new SerializedObject(stockSeats[lane]);
                     var originalTransform = stockSeats[lane].transform;
-                    var expectedCenter = SeatCenter(originalTransform.root, originalTransform, mount, stockMesh, suffix == "front");
+                    var expectedCenter = Tandem(mount)
+                        ? SeatCenter(originalTransform.root, originalTransform, mount, stockMesh, suffix == "_front")
+                        : SingleSeatCenter(originalTransform.root, originalTransform, mount);
                     expectedCenter = originalTransform.root.InverseTransformPoint(expectedCenter);
                     if (Vector3.Distance(prefab.transform.InverseTransformPoint(component.transform.position), expectedCenter) > .00001f)
                         throw new InvalidDataException("Unexpected " + (mount.internalMount ? "compact" : "sloped") + " tandem center: " + mount.key + "/" + component.name);
@@ -616,7 +700,7 @@ namespace BaanishArmory.Editor
                         RequireFloat(seat, field, original.FindProperty(field).floatValue);
                     if (seat.FindProperty("railDirection").intValue != original.FindProperty("railDirection").intValue)
                         throw new InvalidDataException("Stock launch direction changed: " + mount.key);
-                    if (seat.FindProperty("priority").intValue != SeatPriority(mount, suffix == "front"))
+                    if (seat.FindProperty("priority").intValue != SeatPriority(mount, suffix != "_rear"))
                         throw new InvalidDataException("Rack seats must fire before bay seats, front before rear: " + mount.key + "/" + component.name);
                 }
                 if (!mount.internalMount)
@@ -651,13 +735,52 @@ namespace BaanishArmory.Editor
                 }
             }
             var totals = capacities.GroupBy(entry => entry.Key.aircraft).ToDictionary(group => group.Key, group => group.Sum(entry => entry.Value));
-            if (totals["Fighter1"] != 20 || totals["SmallFighter1"] != 20 || totals["Multirole1"] != 28)
-                throw new InvalidDataException("Expected Revoker 20, Vortex 20 and Ifrit 28 rounds.");
+            if (totals["Fighter1"] != 20 || totals["SmallFighter1"] != 20 || totals["Multirole1"] != 28 || totals["UCAV1"] != 6)
+                throw new InvalidDataException("Expected Revoker 20, Vortex 20, Ifrit 28 and Q-4D 6 rounds.");
             var revoker = Mounts.SelectMany(mount => mount.hardpoints.Where(target => target.aircraft == "Fighter1")
                 .SelectMany(target => target.sets.Select(set => (mount.key, set)))).ToArray();
             if (revoker.Length != 2 || !revoker.Contains(("4_internal", 1)) || !revoker.Contains(("6_external", 2)) ||
                 capacities[("Fighter1", 1)] != 8 || capacities[("Fighter1", 2)] != 12)
                 throw new InvalidDataException("Revoker must carry 8 internal and 12 wing Karambits, with no wingtip option.");
+            ValidateDrone();
+        }
+
+        // The drone mount deploys the stock Q-4D with a Karambit mount in each of its two bays, from the Mercator's drop bays.
+        private static void ValidateDrone()
+        {
+            var stockMount = Load<Object>(Stock("MonoBehaviour/UCAV1_internal_A2A_PLACEHOLDER.asset"));
+            var stockUnit = Components(Load<GameObject>(Stock("GameObject/UCAV1_internal_A2A_PLACEHOLDER.prefab"))).Single(c => c.GetType().FullName == "MountedUnit");
+            var unit = Components(Load<GameObject>(DronePath + ".prefab")).Single(c => c.GetType().FullName == "MountedUnit");
+            var so = new SerializedObject(unit);
+            var loadout = so.FindProperty("loadout._mounts");
+            var expected = new[] { "2_internal", "1_internal" }.Select(key => Load<Object>(Prefix + "_" + key + ".asset")).ToArray();
+            if (so.FindProperty("definition").objectReferenceValue != new SerializedObject(stockUnit).FindProperty("definition").objectReferenceValue ||
+                loadout.arraySize != expected.Length ||
+                Enumerable.Range(0, expected.Length).Any(i => loadout.GetArrayElementAtIndex(i).FindPropertyRelative("WeaponMount").objectReferenceValue != expected[i]))
+                throw new InvalidDataException("The drone must deploy the stock Q-4D with Karambits in its main and IRM-S2 bays.");
+            var mount = new SerializedObject(Load<Object>(DronePath + ".asset"));
+            var info = new SerializedObject(Load<Object>(DronePath + "_info.asset"));
+            if (mount.FindProperty("jsonKey").stringValue != DroneKey || mount.FindProperty("info").objectReferenceValue != info.targetObject ||
+                info.FindProperty("weaponName").stringValue != DroneName || !info.FindProperty("mountedUnit").boolValue ||
+                info.FindProperty("weaponIcon").objectReferenceValue != Load<Sprite>(Prefix + "_icon.png"))
+                throw new InvalidDataException("Unexpected drone mount identity.");
+            RequireFloat(info, "costPerRound", new SerializedObject(new SerializedObject(stockMount).FindProperty("info").objectReferenceValue).FindProperty("costPerRound").floatValue);
+            var operation = Load<OpAddWeaponToHardpoint>(ModFolder + "/OpAddWeaponToHardpoint_" + DroneKey.Replace("baanish_karambit_", "") + ".asset");
+            var registered = DroneHardpoints.Concat(ModdedAircraftMounts.For(DroneKey)).ToArray();
+            if (operation.weaponJsonKey != DroneKey || operation.aircraft.Count != registered.Length ||
+                registered.Any(target => !operation.aircraft.Any(actual => actual.aircraftJsonKey == target.aircraft && actual.hardpointIndices.SequenceEqual(target.sets))))
+                throw new InvalidDataException("Unexpected drone hardpoint registration.");
+            foreach (var (aircraft, sets) in DroneHardpoints)
+            {
+                var hardpointSets = new SerializedObject(Components(Load<GameObject>(Stock("GameObject/" + aircraft + "_PLACEHOLDER.prefab")))
+                    .Single(c => c.GetType().FullName == "WeaponManager")).FindProperty("hardpointSets");
+                foreach (var index in sets)
+                {
+                    var options = hardpointSets.GetArrayElementAtIndex(index).FindPropertyRelative("weaponOptions");
+                    if (!Enumerable.Range(0, options.arraySize).Any(i => options.GetArrayElementAtIndex(i).objectReferenceValue == stockMount))
+                        throw new InvalidDataException("Hardpoint does not carry the stock Q-4D drone: " + aircraft + "/" + index);
+                }
+            }
         }
 
         private static void ValidateExternalLanes(GameObject prefab, Component[] originals, Mesh missileMesh, MountSpec mount)
@@ -950,9 +1073,9 @@ namespace BaanishArmory.Editor
             var entries = manifest.Ops.Where(op => op.opId == "OpAddToEncyclopedia")
                 .SelectMany(op => JsonUtility.FromJson<EncyclopediaPayload>(op.payloadJson).entries).Select(e => e.locator)
                 .Where(locator => locator.StartsWith(ModFolder + "/", StringComparison.Ordinal)).ToArray();
-            var expected = new[] { Prefix + "_definition.asset" }.Concat(Mounts.Select(m => MountPath(m) + ".asset"));
-            if (entries.Length != Mounts.Length + 1 || !new HashSet<string>(entries).SetEquals(expected))
-                throw new InvalidDataException("Expected the Karambit definition and all six mounts in the encyclopedia.");
+            var expected = new[] { Prefix + "_definition.asset", DronePath + ".asset" }.Concat(Mounts.Select(m => MountPath(m) + ".asset"));
+            if (entries.Length != Mounts.Length + 2 || !new HashSet<string>(entries).SetEquals(expected))
+                throw new InvalidDataException("Expected the Karambit definition, all seven mounts and the drone mount in the encyclopedia.");
         }
 
         private static T Load<T>(string path) where T : Object

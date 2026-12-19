@@ -11,8 +11,8 @@ namespace BaanishArmory.Editor
 {
     // Authors the LRMC-2 Interloper gameplay prototype as its own mod: the stock ALM-C450 flight round scaled up,
     // carrying a submunition dispenser that releases two stock AAM-29 Scythes at 8,047 m, on a copy of the
-    // single AShM-300 pylon mount. The LRMC-2B is the same carrier with one Scythe and one stock MMR-S3, and the LRMC-4G
-    // the same carrier with four stock AGM-48s for ground targets.
+    // single AShM-300 pylon mount. The LRMC-2B is the same carrier with one Scythe and one stock MMR-S3, the LRMC-4G
+    // the same carrier with four stock AGM-48s for ground targets, and the LRMC-4S the same carrier with four Karambits.
     // Re-runnable: each run refreshes the copies from stock and keeps their GUIDs.
     public static class Lrmc2AssetBuild
     {
@@ -63,7 +63,22 @@ namespace BaanishArmory.Editor
                     ("AGM1_single", "ScytheSeatL", 1.85f), ("AGM1_single", "ScytheSeatR", 1.85f),
                 },
             },
+            new Variant
+            {
+                Key = "baanish_lrmc4s", Name = "LRMC-4S Saboteur", ShortName = "LRMC-4S", AntiAir = true, Skin = "Interloper4S.png",
+                Description = "Long range missile carrier for suppression. Rides the launching jet's radar to its target and at 8 km releases four SAAM-18 Karambits, one at the target and one each at the nearest other hostile aircraft.",
+                // Two Karambits fill each Scythe seat nose to tail: a Karambit is half a Scythe long.
+                Seats = new[]
+                {
+                    (KarambitSeat, "ScytheSeatL", 0f), (KarambitSeat, "ScytheSeatR", 0f),
+                    (KarambitSeat, "ScytheSeatL", KarambitLength), (KarambitSeat, "ScytheSeatR", KarambitLength),
+                },
+            },
         };
+
+        // A seat named after one of the mod's own Karambit mounts launches a Karambit.
+        private const string KarambitSeat = "baanish_karambit_2_internal";
+        private const float KarambitLength = 1.814801f;
 
         // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it. A bay
         // mount carries one folded carrier per hardpoint, shifted up and forward from the top of the stock stack's rounds,
@@ -366,9 +381,12 @@ namespace BaanishArmory.Editor
         private static float StockCost(string info) =>
             new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + info + ".asset"))).FindProperty("costPerRound").floatValue;
 
-        // A seat's round is priced from the stock mount it is named after, through that mount's weapon info.
+        // A seat's round is priced from the mount it is named after, the mod's own Karambit mount or a stock one, through that
+        // mount's weapon info.
         private static float SeatRoundCost(string mountKey) =>
-            new SerializedObject(new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + mountKey + "_PLACEHOLDER.asset"))).FindProperty("info").objectReferenceValue)
+            new SerializedObject(new SerializedObject(Load<Object>(mountKey.StartsWith("baanish_karambit_", StringComparison.Ordinal)
+                    ? "Assets/Blueprinter/Mods/baanish-armory/karambit/" + mountKey + ".asset"
+                    : Stock("MonoBehaviour/" + mountKey + "_PLACEHOLDER.asset"))).FindProperty("info").objectReferenceValue)
                 .FindProperty("costPerRound").floatValue;
 
         private static float StockBurnTime(string prefab)

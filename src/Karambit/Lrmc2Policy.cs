@@ -21,17 +21,23 @@ internal static class Lrmc2Policy
     // The LRMC-4G flies the same carrier with four AGM-48s in its bays, each released at a different ground target.
     public const string GroundMissileKey = "baanish_lrmc4g";
 
+    // The LRMC-4S flies the same carrier with four Karambits in its bays, each released at a different aircraft to make it defend.
+    public const string SuppressionMissileKey = "baanish_lrmc4s";
+
     // How far a ground target may be from where its side last saw it and still count as tracked: the stock dispenser's
     // detection range, the same test it applies before opening on a target.
     public const float GroundTrackTolerance = 400f;
 
-    // The LRMC-4G's rounds leave this far apart. Released in one physics step they collide once they turn solid at 0.25 s and
-    // start steering: a tandem pair sits 0.2 m nose to tail, and rounds from opposite bays cross on their way to different
+    // The four-round carriers' rounds leave this far apart. Released in one physics step they collide once they turn solid at
+    // 0.25 s and start steering: a tandem pair sits nose to tail, and rounds from opposite bays cross on their way to different
     // targets. 0.3 s apart, each round has accelerated tens of metres clear before the next one turns.
-    public const float GroundRoundInterval = 0.3f;
+    public const float TandemRoundInterval = 0.3f;
 
     public static bool IsCarrier(string? jsonKey) =>
-        jsonKey == MissileKey || jsonKey == AssassinMissileKey || jsonKey == GroundMissileKey;
+        jsonKey == MissileKey || jsonKey == AssassinMissileKey || jsonKey == GroundMissileKey || jsonKey == SuppressionMissileKey;
+
+    // The carriers that hold their rounds in tandem pairs, which release them TandemRoundInterval apart.
+    public static bool ReleasesInTandem(string? jsonKey) => jsonKey == GroundMissileKey || jsonKey == SuppressionMissileKey;
 
     // An ambush weapon: the target's missile warning stays silent until the carrier is inside 15 statute miles.
     public const float WarningRange = 24140.16f;
@@ -136,7 +142,7 @@ internal static class Lrmc2Policy
     }
 
     // Which carriers spread their rounds over several targets (AssignTargets); any other keeps every round on its own target.
-    public static bool SpreadsRounds(string? jsonKey) => jsonKey == MissileKey || jsonKey == GroundMissileKey;
+    public static bool SpreadsRounds(string? jsonKey) => jsonKey == MissileKey || jsonKey == GroundMissileKey || jsonKey == SuppressionMissileKey;
 
     // One target per round: the carrier's own target first, since the shooter picked it, then the other candidates nearest
     // the carrier first. With fewer targets than rounds the rounds go round robin over them, and a unit listed twice counts once.
