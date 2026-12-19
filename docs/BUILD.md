@@ -7,7 +7,7 @@
 - `unity/Assets/Blueprinter/Mods/baanish-armory/`: the one Blueprinter mod (`0.5.3`). Eyeball-XL and AGK-4 Lance sit at its root, SAAM-18 Karambit in `karambit/` and the LRMC carriers in `lrmc/`. All of them build into one bundle.
 - `unity/Assets/BaanishArmory/Editor/`: Unity Editor scripts for reference seeding, weapon authoring, dependency bundling, and asset validation.
 - `src/Karambit/`: `netstandard2.1` BepInEx 5 + Harmony plugin (`Baanish.Karambit.dll`, version `0.5.3`, GUID `dev.baanish.karambit`).
-- `art/source/`: the generators for every weapon model, its baked maps and its icon. `bake.py` bakes a Blender model's paint, grime and wear into game maps, `stencils.py` draws the stencil lettering, and `icon.py` draws a silhouette icon. `eyeball/`, `lance/` and `karambit/` hold each weapon's Blender model scripts; `lrmc2/` holds the carriers'.
+- `art/source/`: the generators for every weapon model, its baked maps and its icon. `bake.py` bakes a Blender model's paint, grime and wear into game maps, and `stencils.py` draws the stencil lettering. `eyeball/`, `lance/` and `karambit/` hold each weapon's Blender model scripts; `lrmc2/` holds the carriers'.
 - `config/`: stock GUID map (`game-asset-references.json`), Armory asset hash baseline (`prototype-baseline-0.5.3.json`), and tracked public file manifest (`release-source-files.txt`).
 - `scripts/`: PowerShell 7 build, test, packaging, mission generation, and release scripts.
 - `tests/`: offline policy tests (`tests/Karambit`) and release packaging tests (`tests/Release`).

@@ -26,17 +26,16 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "lance"))
+sys.path.insert(0, HERE)
 import bake  # noqa: E402
+from eyeball_shape import FIN_ROOT, JOINTS, OUTLINE, R, STRAKE, TAIL, TAIL_FIN, nose_radius  # noqa: E402
 
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT, STENCILS = args[0], args[1]
 
-TAIL, NOSE, TIP = -2.205, 1.40, 2.12
 # (roll angle, Z where the facet starts, its depth from the axis at the tip, window (centre Z, half length, half width))
 WINDOW_SCALE = 1.25        # along each window's length; across too, except the underside one, which meets both chines
 WINDOW_SHIFT = 0.06        # metres the windows sit further back than on the earlier, blunter nose
-R = 0.13
-JOINTS = (-1.70, -0.10, 0.95)
 WARHEAD_BAND = 1.28
 SEGMENTS = 40
 # (roll angle, Z where the facet starts, its depth from the axis at the tip, window (centre Z, half length, half width))
@@ -109,12 +108,6 @@ def box(name, lo, hi, angle=math.pi / 2):
         bm.faces.new([verts[k] for k in f])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return to_object(name, bm)
-
-
-def nose_radius(z):
-    """The nose curve: tangent to the body at NOSE, closing to a point on the axis at TIP."""
-    t = min(max((z - NOSE) / (TIP - NOSE), 0.0), 1.0)
-    return R * max(1 - t ** 2.4, 0.0)
 
 
 def solid(name, rings):
@@ -209,9 +202,7 @@ def mark_facet_edges(obj, normals):
     bm.free()
 
 
-body = lathe("body", [(TAIL + 0.08, 0.0), (TAIL + 0.08, 0.109), (TAIL, 0.109), (TAIL, 0.112), (TAIL + 0.012, 0.12), (TAIL + 0.03, 0.127), (TAIL + 0.05, R)] +
-             [(NOSE + (TIP - NOSE) * t, nose_radius(NOSE + (TIP - NOSE) * t)) for t in [1 - (1 - i / 20) ** 1.5 for i in range(20)]] +
-             [(TIP, 0.0)])
+body = lathe("body", [(TAIL + 0.08, 0.0), (TAIL + 0.08, 0.109)] + OUTLINE)
 sensors = windows()
 glass = []
 for k, (normal, centre, outline) in enumerate(sensors):
@@ -227,13 +218,11 @@ for z in JOINTS:
     bands.append(band)
 warhead = lathe("warhead", [(WARHEAD_BAND - 0.03, R - 0.002), (WARHEAD_BAND - 0.03, R + 0.0006), (WARHEAD_BAND + 0.03, R + 0.0006),
                             (WARHEAD_BAND + 0.03, R - 0.002)], cap=False)
-strake = [(0.62, 0.0), (0.50, 0.026), (-0.64, 0.026), (-0.80, 0.072), (-1.56, 0.072), (-1.66, 0.0)]
-tail_fin = [(TAIL + 0.03, 0.0), (TAIL + 0.50, 0.0), (TAIL + 0.205, 0.235), (TAIL + 0.04, 0.235)]
 fins = []
 for k in range(4):
     angle = math.pi / 4 + k * math.pi / 2
-    fins.append(prism(f"strake{k}", strake, angle, 0.008, R - 0.003))
-    fins.append(prism(f"fin{k}", tail_fin, angle, 0.012, R - 0.003))
+    fins.append(prism(f"strake{k}", STRAKE, angle, 0.008, FIN_ROOT))
+    fins.append(prism(f"fin{k}", TAIL_FIN, angle, 0.012, FIN_ROOT))
     fins.append(box(f"fairing{k}", (-0.018, R - 0.01, TAIL + 0.02), (0.018, R + 0.016, TAIL + 0.56), angle))
 hooks = [box(f"hook{z}", (-0.012, R - 0.004, z - 0.035), (0.012, R + 0.024, z + 0.035)) for z in (-1.2, 0.2)]
 hooks += [box(f"hooktop{z}", (-0.022, R + 0.018, z - 0.03), (0.022, R + 0.026, z + 0.03)) for z in (-1.2, 0.2)]
