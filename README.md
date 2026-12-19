@@ -56,6 +56,7 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - FS-12 Revoker: 20 rounds max (8 internal across mirrored 4-round bay mounts, 12 external across two 6-round wing racks; no wingtip mount).
   - FS-20 Vortex: 20 rounds max (8 internal across 2-round bay mounts, up to 12 external on inner 2- or 4-round racks and wingtip 2-round racks).
   - KR-67 Ifrit: 28 rounds max (12 internal across 6-round bay mounts, up to 16 external on 2- or 4-round racks across four wing pylons).
+  - Q-4D Hammerhead: 6 rounds max (4 in the main bay across 2-round mounts, 2 in the IRM-S2 bay across 1-round mounts).
 - **Carriage on aircraft from other mods**, offered when that mod is installed:
   - F-22E Strike Raptor: 6-round mounts in the left and right bays, 4-round mounts in the outer bays, 2-round mounts in the inner bays.
   - FS-3 Ternion: 6-round mounts in the forward and rear bays; 2- or 4-round racks on the inner and middle wing pylons, 2-round racks on the outer wing pylons.
@@ -71,13 +72,14 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
 
 ### LRMC carriers
 
-Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body with folding wings and two internal bays. A carrier rides the launching jet's radar (or its side's datalink track) low over the terrain at 300 m/s, then opens its bays 5 miles from the target and releases the missiles it carries.
+Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body with folding wings and two internal bays. A carrier rides the launching jet's radar (or its side's datalink track) low over the terrain at 300 m/s, then opens its bays 5 miles from the target and releases the missiles it carries.
 
 | Carrier | Payload | Targets | Cost |
 | --- | --- | --- | --- |
 | LRMC-2 Interloper | 2 AAM-29 Scythe | aircraft, spread over two | $4.78m |
 | LRMC-2B Assassin | 1 AAM-29 Scythe, 1 MMR-S3 | aircraft, one radar and one infrared round | $4.25m |
 | LRMC-4G Trojan | 4 AGM-48 | ground vehicles and ships, spread over four | $3.36m |
+| LRMC-4S Saboteur | 4 SAAM-18 Karambit | aircraft, spread over four | $5.00m |
 
 - **Carriage:** one carrier per pylon or bay hardpoint:
   - KR-67 Ifrit: inner wing pylons
@@ -91,6 +93,14 @@ Three long range missile carriers on one 5 m airframe, the stock ALM-C450 body w
 - **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
 - **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.
 - **Damage:** the carrier body is inert. All its damage comes from the missiles it releases.
+
+### Q-4D (Suppression)
+
+The game's own airdropped Q-4D Hammerhead drone with six SAAM-18 Karambits: four in its main bay and two in its IRM-S2 bay. A player flying the Q-4D can pick the same Karambit mounts in those two bays.
+
+- **Carriage:** C-75 Mercator forward and rear drop bays, one drone per hardpoint. With the MC-260 Chimera mod installed, also its vertical bay.
+- **Cost:** $18m per drone, the price of the game's own Q-4D (A2A) drone, which also leaves its missiles out.
+- **Deployment:** an AI Mercator deploys it as it deploys the game's own Q-4D drones.
 
 ## AI loadouts
 
