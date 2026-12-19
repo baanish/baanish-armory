@@ -89,7 +89,7 @@ The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `l
 
 The build and packaging checks pin version `0.6.0`. For a new version, update the release metadata, runtime version, asset baseline, game reference map and matching validation checks together.
 
-`Publish-Release.ps1` automates clean-tree validation, both builds, and `Prepare-Release.ps1` locally; passing `-Publish -NotesFile <path>` tags the commit, uploads a draft GitHub prerelease, verifies uploaded SHA-256 digests, and publishes it. Before building, it runs the three offline checks under [Tests and checks](#tests-and-checks) and stops at the first failure. After the Karambit build, it stops unless the product version of `Baanish.Karambit.dll` names the commit being released.
+`Publish-Release.ps1` automates clean-tree validation, both builds, and `Prepare-Release.ps1` locally; passing `-Publish -NotesFile <path>` tags the commit, uploads a draft GitHub prerelease, verifies uploaded SHA-256 digests, and publishes it. The prerelease has three assets: the NOMM archive, the manual-install ZIP, and `SHA256SUMS.txt` listing those two ZIPs. The other files stay local. Before building, it runs the three offline checks under [Tests and checks](#tests-and-checks) and stops at the first failure. After the Karambit build, it stops unless the product version of `Baanish.Karambit.dll` names the commit being released.
 
 ## Tests and checks
 
