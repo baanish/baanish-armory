@@ -65,12 +65,12 @@ function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
     } finally { $archive.Dispose() }
 }
 
-New-TestBuild $mainBuild 'baanish-armory' '0.5.2'
+New-TestBuild $mainBuild 'baanish-armory' '0.5.3'
 $runtimeProject = Join-Path $fixturePath '.local/runtime-project'
 $offlineSource = Join-Path $runtimeProject 'offline-source'
 New-Item -ItemType Directory -Path $offlineSource | Out-Null
 $projectPath = Join-Path $runtimeProject 'Fixture.csproj'
-[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Karambit</AssemblyName><Version>0.5.2</Version></PropertyGroup></Project>')
+[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Karambit</AssemblyName><Version>0.5.3</Version></PropertyGroup></Project>')
 dotnet build $projectPath -c Release --nologo "-p:RestoreSources=$offlineSource" -o (Join-Path $karambitBuild 'runtime') | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Fixture DLL compilation failed; packaging checks did not run.' }
 $runtimePath = Join-Path $karambitBuild 'runtime/Baanish.Karambit.dll'
@@ -81,7 +81,7 @@ function Write-TestChecksums([string]$Directory, [string[]]$Names) {
     [IO.File]::WriteAllLines((Join-Path $Directory 'SHA256SUMS.txt'), [string[]]$lines, [Text.UTF8Encoding]::new($false))
 }
 
-$mainNames = @('baanish-armory_0.5.2.nobp', 'baanish-armory_0.5.2.source.zip')
+$mainNames = @('baanish-armory_0.5.3.nobp', 'baanish-armory_0.5.3.source.zip')
 $mainBundle = Join-Path $mainBuild $mainNames[0]
 & (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $mainBundle |
     Set-Content -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
@@ -96,9 +96,9 @@ $prepareScript = Join-Path $fixturePath 'scripts/Prepare-Release.ps1'
 $releasePath = & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -GameDir $gameDir -PassThru
 Assert-ReleaseTest ($releasePath -is [string] -and (Test-Path -LiteralPath $releasePath -PathType Container)) 'Packaging did not return one release directory.'
 $expectedFiles = @(
-    'baanish-armory-v0.5.2-nomm.zip', 'baanish-armory-v0.5.2-nomnom.json', 'baanish-armory-v0.5.2-plugin-only.zip',
-    'baanish-armory_0.5.2-manual-install.zip', 'baanish-armory_0.5.2-repository-source.zip',
-    'baanish-armory_0.5.2.nobp', 'baanish-armory_0.5.2.source.zip',
+    'baanish-armory-v0.5.3-nomm.zip', 'baanish-armory-v0.5.3-nomnom.json', 'baanish-armory-v0.5.3-plugin-only.zip',
+    'baanish-armory_0.5.3-manual-install.zip', 'baanish-armory_0.5.3-repository-source.zip',
+    'baanish-armory_0.5.3.nobp', 'baanish-armory_0.5.3.source.zip',
     'Baanish.Karambit.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
@@ -106,28 +106,28 @@ Assert-ReleaseTest ($actualFiles.Count -eq 11 -and -not (Compare-Object $expecte
 # The catalog updater imports a release's first asset by case-insensitive name, so the NOMM archive must sort first.
 $assetOrder = [string[]]$actualFiles
 [Array]::Sort($assetOrder, [StringComparer]::OrdinalIgnoreCase)
-Assert-ReleaseTest ($assetOrder[0] -ceq 'baanish-armory-v0.5.2-nomm.zip') 'The NOMM archive must be the first release asset.'
-$listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.5.2-nomnom.json') -Raw | ConvertFrom-Json
+Assert-ReleaseTest ($assetOrder[0] -ceq 'baanish-armory-v0.5.3-nomm.zip') 'The NOMM archive must be the first release asset.'
+$listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.5.3-nomnom.json') -Raw | ConvertFrom-Json
 $listed = $listing.artifacts[0]
 Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateArtifacts -ceq 'True' -and $listing.isAiAssisted -ceq 'True' -and @($listing.artifacts).Count -eq 1 -and
-    $listed.fileName -ceq 'baanish-armory-v0.5.2-nomm.zip' -and $listed.version -ceq '0.5.2' -and
-    $listed.gameVersion -ceq $gameVersion -and $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.5.2/baanish-armory-v0.5.2-nomm.zip' -and
-    $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.5.2-nomm.zip'))) -and
+    $listed.fileName -ceq 'baanish-armory-v0.5.3-nomm.zip' -and $listed.version -ceq '0.5.3' -and
+    $listed.gameVersion -ceq $gameVersion -and $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.5.3/baanish-armory-v0.5.3-nomm.zip' -and
+    $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.5.3-nomm.zip'))) -and
     $listed.dependencies.Count -eq 1 -and $listed.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and
     $listed.dependencies[0].version -ceq '2.2.0') 'The catalog listing does not describe the NOMM archive.'
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
-    $artifact.version -ceq '0.5.2' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
+    $artifact.version -ceq '0.5.3' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
     $artifact.gameVersion -ceq $gameVersion -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.2.0') 'NOMM metadata must depend on Blueprinter without extending it.'
-$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.5.2.nobp', 'meta.json',
+$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.5.3.nobp', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{
-    'baanish-armory-v0.5.2-nomm.zip' = ''
-    'baanish-armory-v0.5.2-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
-    'baanish-armory_0.5.2-manual-install.zip' = 'baanish-armory/'
+    'baanish-armory-v0.5.3-nomm.zip' = ''
+    'baanish-armory-v0.5.3-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
+    'baanish-armory_0.5.3-manual-install.zip' = 'baanish-armory/'
 }
 foreach ($archiveName in $installArchives.Keys) {
     $installArchive = [IO.Compression.ZipFile]::OpenRead((Join-Path $releasePath $archiveName))
