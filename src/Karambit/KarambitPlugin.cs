@@ -88,7 +88,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         private static void Prefix(GameObject missile, Unit owner, ref Quaternion rotation)
         {
             // Native rail traversal finishes before spawning the free missile.
-            if (owner is Aircraft aircraft && missile.GetComponent<Missile>()?.definition?.jsonKey == KarambitPolicy.MissileKey)
+            if (owner is Aircraft aircraft && !Lrmc2Dispenser.ReleasingRound && missile.GetComponent<Missile>()?.definition?.jsonKey == KarambitPolicy.MissileKey)
                 rotation = aircraft.transform.rotation * Quaternion.Euler(KarambitPolicy.LaunchAngleDegrees, 0f, 0f);
         }
     }

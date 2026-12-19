@@ -16,9 +16,14 @@ namespace Baanish.Karambit;
 // it inside the Scythe's own reach at release (Lrmc2Policy.AssignTargets), so a pair of Scythes takes two aircraft. The
 // LRMC-2B releases a Scythe and an MMR-S3 the same way; its MMR-S3 goes to the hostile its IR seeker can lock (InfraredTarget).
 // The LRMC-4G does the same against hostile ground vehicles and ships with its four AGM-48s, inside the AGM-48's reach.
+// The LRMC-4S spreads its four Karambits over hostile aircraft the same way, inside the Karambit's reach.
 [HarmonyPatch(typeof(SubmunitionDispenser), nameof(SubmunitionDispenser.AssignSubmunitionTargets))]
 internal static class Lrmc2Dispenser
 {
+    // True while a carrier spawns a round. The round is owned by the launching aircraft, far from it, so the Karambit launch
+    // pitch, which aims a round along its owner's nose, must leave it as the carrier released it.
+    public static bool ReleasingRound { get; private set; }
+
     private static bool Prefix(ref UniTask __result, SubmunitionDispenser __instance, Missile ___missile, GameObject[] ___submunitions,
         WeaponInfo ___submunitionType, float ___ejectSpeed, float ___dispenseDistance)
     {
@@ -97,9 +102,9 @@ internal static class Lrmc2Dispenser
             return;
         for (int i = 0; i < seats.Length; i++)
         {
-            if (i > 0 && carrier.definition.jsonKey == Lrmc2Policy.GroundMissileKey)
+            if (i > 0 && Lrmc2Policy.ReleasesInTandem(carrier.definition.jsonKey))
             {
-                await UniTask.WaitForSeconds(Lrmc2Policy.GroundRoundInterval, delayTiming: PlayerLoopTiming.FixedUpdate);
+                await UniTask.WaitForSeconds(Lrmc2Policy.TandemRoundInterval, delayTiming: PlayerLoopTiming.FixedUpdate);
                 if (cancel.IsCancellationRequested || carrier.disabled)
                     return;
             }
@@ -108,7 +113,10 @@ internal static class Lrmc2Dispenser
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
                 Vector3 velocity = carrier.rb.linearVelocity + side * ejectSpeed;
                 Unit roundTarget = prefabs[i].GetComponent<IRSeeker>() != null ? InfraredTarget(carrier, stowed[i].position, targets[i]) : targets[i];
-                Missile round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, roundTarget, owner);
+                ReleasingRound = true;
+                Missile round;
+                try { round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, roundTarget, owner); }
+                finally { ReleasingRound = false; }
                 // A stock missile keeps crediting its launcher after the pilot ejects or the launcher is lost; so do the rounds.
                 if (!carrier.ownerID.NotValid)
                     round.NetworkownerID = carrier.ownerID;

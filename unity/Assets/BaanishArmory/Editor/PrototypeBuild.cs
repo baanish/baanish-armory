@@ -80,8 +80,8 @@ namespace BaanishArmory.Editor
             GameAssetSetup.VerifyImportedReferences();
             // Blueprinter collects the karambit and lrmc subfolders into this one mod and bundle.
             var assets = BlueprinterAssets.GetModAssetPaths(ModName);
-            if (assets.Length != 122)
-                throw new InvalidDataException("Expected 33 Eyeball-XL and Lance, 39 Karambit and 50 carrier assets.");
+            if (assets.Length != 146)
+                throw new InvalidDataException("Expected 33 Eyeball-XL and Lance, 46 Karambit and drone, and 67 carrier assets.");
             foreach (var path in assets)
             {
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
@@ -164,7 +164,9 @@ namespace BaanishArmory.Editor
             foreach (var patch in manifest.Patches)
             foreach (var location in patch.PatchLocations)
             {
-                if (location.memberPath == "weaponIcon")
+                // The Q-4D (Suppression) drone shows the stock Q-4D icon, as the stock drone mounts do; every other icon is our own.
+                if (location.memberPath == "weaponIcon" &&
+                    (location.asset.locator != "Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_ucav1_karambit6_info.asset" || patch.GameAsset.asset.locator != "UCAV1_weaponIcon"))
                     throw new InvalidDataException("The authored icon must remain a bundle reference, not a stock sprite patch.");
                 var key = string.Join("|", location.asset.locator, location.hierarchyPath,
                     location.componentType, location.componentIndex, location.memberPath);
@@ -173,8 +175,8 @@ namespace BaanishArmory.Editor
             }
             var registrations = manifest.Ops.Where(op => op.opId == "OpAddWeaponToHardpoint")
                 .Select(op => JsonUtility.FromJson<HardpointPayload>(op.payloadJson)).ToList();
-            if (registrations.Count != 20)
-                throw new InvalidDataException("Expected one hardpoint registration per mount: 2 here, 6 Karambit and 12 carrier.");
+            if (registrations.Count != 26)
+                throw new InvalidDataException("Expected one hardpoint registration per mount: 2 here, 7 Karambit, 1 drone and 16 carrier.");
             RequireRegistration(registrations, "baanish_eyeball_xl_single", new[] { ("EW1", new[] { 4 }) });
             RequireRegistration(registrations, "baanish_agk4_lance_4pod", LanceAssetBuild.Hardpoints);
             var entries = manifest.Ops.Where(op => op.opId == "OpAddToEncyclopedia")

@@ -77,14 +77,16 @@ if ($modInfo.version -cne $baseline.modVersion -or $editorVersion.Count -ne 1 -o
 # Missions, saved loadouts and other mods that offer these weapons as optional extras refer to them by these keys, so a
 # published key never changes. A new weapon or mount adds its key here. Each key also names its asset (a weapon's asset adds
 # _definition), so a key cannot move to another weapon or mount.
-$publishedWeaponKeys = @('baanish_agk4_lance', 'baanish_eyeball_xl', 'baanish_karambit', 'baanish_lrmc2', 'baanish_lrmc2b', 'baanish_lrmc4g')
+$publishedWeaponKeys = @('baanish_agk4_lance', 'baanish_eyeball_xl', 'baanish_karambit', 'baanish_lrmc2', 'baanish_lrmc2b', 'baanish_lrmc4g', 'baanish_lrmc4s')
 $publishedMountKeys = @(
     'baanish_agk4_lance_4pod', 'baanish_eyeball_xl_single',
-    'baanish_karambit_2_external', 'baanish_karambit_2_internal', 'baanish_karambit_4_external',
+    'baanish_karambit_1_internal', 'baanish_karambit_2_external', 'baanish_karambit_2_internal', 'baanish_karambit_4_external',
     'baanish_karambit_4_internal', 'baanish_karambit_6_external', 'baanish_karambit_6_internal',
     'baanish_lrmc2_bay', 'baanish_lrmc2_bayaft', 'baanish_lrmc2_bayouter', 'baanish_lrmc2_single',
     'baanish_lrmc2b_bay', 'baanish_lrmc2b_bayaft', 'baanish_lrmc2b_bayouter', 'baanish_lrmc2b_single',
-    'baanish_lrmc4g_bay', 'baanish_lrmc4g_bayaft', 'baanish_lrmc4g_bayouter', 'baanish_lrmc4g_single')
+    'baanish_lrmc4g_bay', 'baanish_lrmc4g_bayaft', 'baanish_lrmc4g_bayouter', 'baanish_lrmc4g_single',
+    'baanish_lrmc4s_bay', 'baanish_lrmc4s_bayaft', 'baanish_lrmc4s_bayouter', 'baanish_lrmc4s_single',
+    'baanish_ucav1_karambit6')
 $weaponKeys = [Collections.Generic.List[string]]::new()
 $mountKeys = [Collections.Generic.List[string]]::new()
 $offeredKeys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
