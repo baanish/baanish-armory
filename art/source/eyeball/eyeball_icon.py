@@ -38,7 +38,6 @@ draw = ImageDraw.Draw(image)
 for z in (*JOINTS, WARHEAD_BAND - 0.03, WARHEAD_BAND + 0.03):
     draw.line([point(z, R), point(z, -R)], fill=INK, width=width)
 
-# The narrow forward step lies inside the body outline in plan view. Draw the upper pair over the hull.
 for plate in (STRAKE, TAIL_FIN):
     for sign in (-1, 1):
         outline = [point(z, sign * (FIN_ROOT + h) * math.cos(math.pi / 4)) for z, h in plate]
