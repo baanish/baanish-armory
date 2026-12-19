@@ -18,6 +18,7 @@ import json
 import math
 import os
 import sys
+from dataclasses import replace
 
 import bmesh
 import bpy
@@ -244,10 +245,12 @@ glass_paint = bake.Paint((92, 22, 26), roughness=0.06, grime=0.1, wear=0.0)
 yellow = bake.Paint((196, 156, 28), roughness=0.5, grime=0.5, wear=0.3, wear_colour=(80, 80, 80))
 materials = {name: bake.material(name, paint) for name, paint in
              (("black", black), ("fin", fin_paint), ("metal", metal), ("glass", glass_paint), ("yellow", yellow))}
-for part in [body] + bands + [raceway, umbilical]:
+body.data.materials.append(bake.material("body", replace(black, wear=0.0)))
+strake_paint = bake.material("strake", replace(fin_paint, wear=0.0))
+for part in bands + [raceway, umbilical]:
     part.data.materials.append(materials["black"])
 for part in fins:
-    part.data.materials.append(materials["fin"])
+    part.data.materials.append(strake_paint if part.name.startswith("strake") else materials["fin"])
 for part in hooks + [nozzle]:
     part.data.materials.append(materials["metal"])
 warhead.data.materials.append(materials["yellow"])
