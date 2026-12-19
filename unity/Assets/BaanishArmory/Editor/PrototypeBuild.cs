@@ -164,7 +164,9 @@ namespace BaanishArmory.Editor
             foreach (var patch in manifest.Patches)
             foreach (var location in patch.PatchLocations)
             {
-                if (location.memberPath == "weaponIcon")
+                // The Q-4D (Suppression) drone shows the stock Q-4D icon, as the stock drone mounts do; every other icon is our own.
+                if (location.memberPath == "weaponIcon" &&
+                    (location.asset.locator != "Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_ucav1_karambit6_info.asset" || patch.GameAsset.asset.locator != "UCAV1_weaponIcon"))
                     throw new InvalidDataException("The authored icon must remain a bundle reference, not a stock sprite patch.");
                 var key = string.Join("|", location.asset.locator, location.hierarchyPath,
                     location.componentType, location.componentIndex, location.memberPath);
