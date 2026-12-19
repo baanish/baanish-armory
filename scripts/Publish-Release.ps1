@@ -71,10 +71,12 @@ try {
 
     $remoteCommit = Invoke-ReleaseGh -Arguments @('api', "repos/$repoName/commits/$branch", '--jq', '.sha')
     if ($remoteCommit -ne $commit) { throw 'The GitHub default branch changed while building. Nothing uploaded.' }
-    $nommName = "baanish-armory-v$($modInfo.version)-nomm.zip"
-    $assets = @((Get-Item -LiteralPath (Join-Path $releaseDirectory $nommName))) +
-        @(Get-ChildItem -LiteralPath $releaseDirectory -File | Where-Object Name -NE $nommName | Sort-Object Name)
-    if ($assets.Count -ne 11) { throw 'Expected exactly eleven verified release files.' }
+    $assetNames = @(
+        "baanish-armory-v$($modInfo.version)-nomm.zip"
+        "baanish-armory_$($modInfo.version)-manual-install.zip"
+        'SHA256SUMS.txt'
+    )
+    $assets = foreach ($name in $assetNames) { Get-Item -LiteralPath (Join-Path $releaseDirectory $name) }
     # Creating the ref fails atomically if another release claimed this version during the build.
     $createdTag = Invoke-ReleaseGh -Arguments @('api', '--method', 'POST', "repos/$repoName/git/refs",
         '-f', "ref=refs/tags/$tag", '-f', "sha=$commit") | ConvertFrom-Json
@@ -88,13 +90,14 @@ try {
         Where-Object { $_.tag_name -eq $tag -and $_.draft })
     if ($drafts.Count -ne 1) { throw "Expected one uploaded draft for $tag. Inspect the releases before retrying." }
     $uploaded = $drafts[0]
-    if ($uploaded.target_commitish -ne $commit -or $uploaded.assets.Count -ne $assets.Count) {
+    if ($uploaded.target_commitish -ne $commit -or $uploaded.assets.Count -ne $assetNames.Count) {
         throw 'Uploaded draft does not match the local release. Inspect it before retrying.'
     }
-    foreach ($file in $assets) {
-        $matches = @($uploaded.assets | Where-Object { $_.name -eq $file.Name })
+    for ($i = 0; $i -lt $assets.Count; $i++) {
+        $file = $assets[$i]
+        if ($uploaded.assets[$i].name -cne $assetNames[$i]) { throw "Expected $($assetNames[$i]) at position $($i + 1). The release remains a draft." }
         $digest = 'sha256:' + (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($matches.Count -ne 1 -or $matches[0].digest -ne $digest) { throw "Uploaded hash mismatch for $($file.Name). The release remains a draft." }
+        if ($uploaded.assets[$i].digest -ne $digest) { throw "Uploaded hash mismatch for $($file.Name). The release remains a draft." }
     }
     $tagCommit = Invoke-ReleaseGh -Arguments @('api', "repos/$repoName/git/ref/tags/$tag", '--jq', '.object.sha')
     if ($tagCommit -ne $commit) { throw 'The release tag changed. The release remains a draft.' }

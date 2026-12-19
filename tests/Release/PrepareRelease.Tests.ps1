@@ -103,8 +103,12 @@ $expectedFiles = @(
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
 Assert-ReleaseTest ($actualFiles.Count -eq 11 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the eleven-file contract.'
+$publicZips = @('baanish-armory-v0.6.0-nomm.zip', 'baanish-armory_0.6.0-manual-install.zip')
+$expectedSums = $publicZips | ForEach-Object { (Get-TestHash (Join-Path $releasePath $_)) + '  ' + $_ }
+$sums = Get-Content -LiteralPath (Join-Path $releasePath 'SHA256SUMS.txt')
+Assert-ReleaseTest (($sums -join "`n") -ceq ($expectedSums -join "`n")) 'Checksums must cover only the NOMM and manual-install ZIPs.'
 # The catalog updater imports a release's first asset by case-insensitive name, so the NOMM archive must sort first.
-$assetOrder = [string[]]$actualFiles
+$assetOrder = [string[]]($publicZips + 'SHA256SUMS.txt')
 [Array]::Sort($assetOrder, [StringComparer]::OrdinalIgnoreCase)
 Assert-ReleaseTest ($assetOrder[0] -ceq 'baanish-armory-v0.6.0-nomm.zip') 'The NOMM archive must be the first release asset.'
 $listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.6.0-nomnom.json') -Raw | ConvertFrom-Json
