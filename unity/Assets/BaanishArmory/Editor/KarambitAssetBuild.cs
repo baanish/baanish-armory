@@ -306,7 +306,6 @@ namespace BaanishArmory.Editor
         {
             var stockMount = Load<Object>(Stock("MonoBehaviour/UCAV1_internal_A2A_PLACEHOLDER.asset"));
             var stockInfo = new SerializedObject(stockMount).FindProperty("info").objectReferenceValue;
-            var stockIcon = new SerializedObject(stockInfo).FindProperty("weaponIcon").objectReferenceValue;
             RefreshCopy("GameObject/UCAV1_internal_A2A_PLACEHOLDER.prefab", DronePath + ".prefab");
             RefreshCopy("MonoBehaviour/UCAV1_internal_A2A_PLACEHOLDER.asset", DronePath + ".asset");
             File.Copy(AssetDatabase.GetAssetPath(stockInfo), DronePath + "_info.asset", true);
@@ -316,7 +315,6 @@ namespace BaanishArmory.Editor
                 [Load<GameObject>(Stock("GameObject/UCAV1_internal_A2A_PLACEHOLDER.prefab"))] = Load<GameObject>(DronePath + ".prefab"),
                 [stockMount] = Load<Object>(DronePath + ".asset"),
                 [stockInfo] = Load<Object>(DronePath + "_info.asset"),
-                [stockIcon] = Load<Sprite>(Prefix + "_icon.png"),
             };
             EditAsset(DronePath + "_info.asset", remap, so =>
             {
@@ -762,7 +760,7 @@ namespace BaanishArmory.Editor
             var info = new SerializedObject(Load<Object>(DronePath + "_info.asset"));
             if (mount.FindProperty("jsonKey").stringValue != DroneKey || mount.FindProperty("info").objectReferenceValue != info.targetObject ||
                 info.FindProperty("weaponName").stringValue != DroneName || !info.FindProperty("mountedUnit").boolValue ||
-                info.FindProperty("weaponIcon").objectReferenceValue != Load<Sprite>(Prefix + "_icon.png"))
+                info.FindProperty("weaponIcon").objectReferenceValue != Load<Sprite>(Stock("Sprite/UCAV1_weaponIcon_PLACEHOLDER.asset")))
                 throw new InvalidDataException("Unexpected drone mount identity.");
             RequireFloat(info, "costPerRound", new SerializedObject(new SerializedObject(stockMount).FindProperty("info").objectReferenceValue).FindProperty("costPerRound").floatValue);
             var operation = Load<OpAddWeaponToHardpoint>(ModFolder + "/OpAddWeaponToHardpoint_" + DroneKey.Replace("baanish_karambit_", "") + ".asset");

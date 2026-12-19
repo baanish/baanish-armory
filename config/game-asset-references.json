@@ -325,6 +325,12 @@
       "objects": [{ "fileId": 11400000, "type": "AircraftDefinition, Assembly-CSharp" }]
     },
     {
+      "exportPath": "Sprite/UCAV1_weaponIcon.asset",
+      "path": "Sprite/UCAV1_weaponIcon_PLACEHOLDER.asset",
+      "guid": "80bdb333dd530354badbbfb1809f54b6",
+      "objects": [{ "fileId": 21300000, "type": "UnityEngine.Sprite, UnityEngine.CoreModule" }]
+    },
+    {
       "exportPath": "Sprite/weaponIcon_AAM2.asset",
       "path": "Sprite/weaponIcon_AAM2_PLACEHOLDER.asset",
       "guid": "2ad3aee3e32ff3242b5aa623cb7476b4",
