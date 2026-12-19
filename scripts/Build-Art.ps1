@@ -42,7 +42,7 @@ Invoke-Blender 'Lance bake' 'lance/bake_lance.py' @($lanceExport, (Join-Path $la
 Invoke-Blender 'Lance pod' 'lance/model_pod.py' @($lanceExport, $stencils)
 
 Invoke-Blender 'Eyeball-XL' 'eyeball/model_eyeball.py' @($eyeballArt, $stencils)
-Invoke-Step 'Eyeball-XL icon' $PythonPath @((Join-Path $source 'eyeball/eyeball_icon.py'), (Join-Path $eyeballArt 'eyeball_xl_icon.png'))
+Invoke-Step 'Eyeball-XL icon' $PythonPath @((Join-Path $source 'eyeball/eyeball_icon.py'), (Join-Path $eyeballArt 'eyeball_xl.json'), (Join-Path $eyeballArt 'eyeball_xl_icon.png'))
 
 $karambitMesh = Join-Path $work 'karambit-mesh'
 Invoke-Step 'Karambit mesh' $PythonPath @((Join-Path $source 'karambit/build_karambit.py'), '--output', $karambitMesh,
