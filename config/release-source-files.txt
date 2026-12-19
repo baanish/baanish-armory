@@ -9,9 +9,10 @@ art/references/eyeball-xl-lineart-clean-reference.png
 art/references/karambit-angled-rack-sketch.png
 art/references/karambit-upward-radar-sketch.png
 art/source/bake.py
+art/source/eyeball/eyeball_icon.py
 art/source/eyeball/eyeball_sensor.json
+art/source/eyeball/eyeball_shape.py
 art/source/eyeball/model_eyeball.py
-art/source/icon.py
 art/source/karambit/build_karambit.py
 art/source/karambit/model_karambit.py
 art/source/karambit/model_rail.py
