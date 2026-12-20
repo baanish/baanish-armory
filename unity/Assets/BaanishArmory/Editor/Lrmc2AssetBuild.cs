@@ -289,15 +289,20 @@ namespace BaanishArmory.Editor
         {
             rack.localPosition = Vector3.zero;
             var seats = rack.Cast<Transform>().Where(t => t.name.StartsWith("ASHM1", StringComparison.Ordinal)).ToArray();
-            foreach (var extra in seats.Skip(2))
+            var longRails = seats.Where(t => new SerializedObject(t.GetComponent("MountedMissile")).FindProperty("railLength").floatValue == 3f).ToArray();
+            if (longRails.Length != 2)
+                throw new InvalidDataException("The Chimera needs two 3 m rails to clear its open doors.");
+            foreach (var extra in seats.Except(longRails))
                 Object.DestroyImmediate(extra.gameObject);
-            for (var i = 0; i < 2; i++)
+            foreach (var seat in longRails)
             {
-                var model = ReplaceVisuals(seats[i], skin);
+                var forward = seat == longRails[0];
+                var model = ReplaceVisuals(seat, skin);
                 model.localPosition = Vector3.back * model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds.center.z;
+                model.localRotation = Quaternion.Euler(0f, 0f, 22f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(model);
-                seats[i].localRotation = Quaternion.Euler(i == 0 ? -3f : 0f, 0f, 22f);
-                seats[i].localPosition = i == 0 ? new Vector3(0.082f, -0.21f, 2.67f) : new Vector3(0.082f, -0.31f, -2.43f);
+                seat.localRotation = Quaternion.Euler(forward ? -3f : 0f, 0f, 0f);
+                seat.localPosition = forward ? new Vector3(0.082f, -0.21f, 2.67f) : new Vector3(0.082f, -0.31f, -2.43f);
             }
         }
 
