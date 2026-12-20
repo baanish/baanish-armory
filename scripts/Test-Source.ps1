@@ -82,10 +82,10 @@ $publishedMountKeys = @(
     'baanish_agk4_lance_4pod', 'baanish_eyeball_xl_single',
     'baanish_karambit_1_internal', 'baanish_karambit_2_external', 'baanish_karambit_2_internal', 'baanish_karambit_4_external',
     'baanish_karambit_4_internal', 'baanish_karambit_6_external', 'baanish_karambit_6_internal',
-    'baanish_lrmc2_bay', 'baanish_lrmc2_bayaft', 'baanish_lrmc2_bayouter', 'baanish_lrmc2_single',
-    'baanish_lrmc2b_bay', 'baanish_lrmc2b_bayaft', 'baanish_lrmc2b_bayouter', 'baanish_lrmc2b_single',
-    'baanish_lrmc4g_bay', 'baanish_lrmc4g_bayaft', 'baanish_lrmc4g_bayouter', 'baanish_lrmc4g_single',
-    'baanish_lrmc4s_bay', 'baanish_lrmc4s_bayaft', 'baanish_lrmc4s_bayouter', 'baanish_lrmc4s_single',
+    'baanish_lrmc2_bay', 'baanish_lrmc2_bayaft', 'baanish_lrmc2_bayouter', 'baanish_lrmc2_chimera', 'baanish_lrmc2_single',
+    'baanish_lrmc2b_bay', 'baanish_lrmc2b_bayaft', 'baanish_lrmc2b_bayouter', 'baanish_lrmc2b_chimera', 'baanish_lrmc2b_single',
+    'baanish_lrmc4g_bay', 'baanish_lrmc4g_bayaft', 'baanish_lrmc4g_bayouter', 'baanish_lrmc4g_chimera', 'baanish_lrmc4g_single',
+    'baanish_lrmc4s_bay', 'baanish_lrmc4s_bayaft', 'baanish_lrmc4s_bayouter', 'baanish_lrmc4s_chimera', 'baanish_lrmc4s_single',
     'baanish_ucav1_karambit6')
 $weaponKeys = [Collections.Generic.List[string]]::new()
 $mountKeys = [Collections.Generic.List[string]]::new()

@@ -81,14 +81,14 @@ Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body wi
 | LRMC-4G Trojan | 4 AGM-48 | ground vehicles and ships, spread over four | $3.36m |
 | LRMC-4S Saboteur | 4 SAAM-18 Karambit | aircraft, spread over four | $5.00m |
 
-- **Carriage:** one carrier per pylon or bay hardpoint:
+- **Carriage on stock aircraft:** one carrier per pylon or bay hardpoint:
   - KR-67 Ifrit: inner wing pylons
   - FS-12 Revoker: wing pylons
   - FS-20 Vortex: inner wing pylons
   - EW-25 Medusa: inner wing pylons
   - Alkyon AB-4: wing pylons
   - SFB-81 Darkreach: inner front, inner rear and outer weapon bays (six carriers)
-- **Carriage on aircraft from other mods**, offered when that mod is installed: F-22E Strike Raptor inner and outer wing pylons, F-16M King Viper mid wing pylons, MC-260 Chimera wing pylons. No modded aircraft carries one in a bay.
+- **Carriage on aircraft from other mods**, offered when that mod is installed: F-22E Strike Raptor inner and outer wing pylons, F-16M King Viper mid wing pylons, MC-260 Chimera wing pylons and bomb bays. Each Chimera bomb bay carries two in tandem, four across both bays.
 - **Mass and reach:** 1,300 kg per carrier. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
 - **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
 - **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.

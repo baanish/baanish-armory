@@ -285,6 +285,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2_b
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2_bayaft.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2_bayouter.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2_chimera.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_bay.asset
@@ -293,6 +295,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_bayaft.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_bayouter.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc2b_chimera.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_bay.asset
@@ -301,6 +305,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_bayaft.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_bayouter.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4g_chimera.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_bay.asset
@@ -309,6 +315,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_bayaft.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_bayouter.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/OpAddWeaponToHardpoint_lrmc4s_chimera.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2.prefab
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_bay.asset
@@ -323,6 +331,10 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_bayouter.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_bayouter.prefab
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_bayouter.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_chimera.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_chimera.prefab
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_chimera.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_definition.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_definition.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2_icon.png
@@ -347,6 +359,10 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_bayouter.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_bayouter.prefab
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_bayouter.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_chimera.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_chimera.prefab
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_chimera.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_definition.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_definition.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc2b_info.asset
@@ -373,6 +389,10 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_bayouter.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_bayouter.prefab
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_bayouter.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_chimera.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_chimera.prefab
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_chimera.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_definition.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_definition.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4g_info.asset
@@ -399,6 +419,10 @@ unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_bayouter.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_bayouter.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_bayouter.prefab
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_bayouter.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_chimera.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_chimera.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_chimera.prefab
+unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_chimera.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_definition.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_definition.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/lrmc/baanish_lrmc4s_info.asset
