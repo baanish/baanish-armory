@@ -80,11 +80,12 @@ namespace BaanishArmory.Editor
         private const string KarambitSeat = "baanish_karambit_2_internal";
         private const float KarambitLength = 1.814801f;
 
-        // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it. A bay
+        // Each LRMC-2 mount copies a stock AShM-300 mount, and lists the stock hardpoint sets (by index) that carry it. A Darkreach bay
         // mount carries one folded carrier per hardpoint, shifted up and forward from the top of the stock stack's rounds,
         // within minor clipping of the Darkreach's airframe. Lrmc2FitCheck's bay sweep finds no shifted, staggered, nested or
         // rolled layout that fits a second carrier on any of these hardpoints. The AB-4 has no bay mount: its forward and rear
         // bays take one carrier each, too few to give up a bay for.
+        private const string ChimeraBay = "_chimera";
         internal static readonly (string stock, string suffix, (string aircraft, int[] sets)[] hardpoints, (float up, float forward)? bay)[] Mounts =
         {
             ("AShM1_single", "_single", new[]
@@ -107,6 +108,7 @@ namespace BaanishArmory.Editor
             {
                 ("Darkreach", new[] { 3 }),         // SFB-81 Darkreach: Outer weapon bays
             }, (-0.5f, 0f)),
+            ("AShM1_internalx4_stack", ChimeraBay, new[] { ("Aryx_CargoPlane1", new[] { 2 }) }, null),
         };
 
         private static string Stock(string relative) => BlueprinterSettings.GameAssetRootFolder + "/" + relative;
@@ -205,10 +207,10 @@ namespace BaanishArmory.Editor
             foreach (var mount in Mounts)
                 EditAsset(prefix + mount.suffix + ".asset", remap, so =>
                 {
-                    if (mount.bay != null)
+                    if (mount.bay != null || mount.suffix == ChimeraBay)
                     {
                         so.FindProperty("prefab").objectReferenceValue = Load<GameObject>(prefix + mount.suffix + ".prefab");
-                        Set(so, "ammo", 1);
+                        Set(so, "ammo", mount.suffix == ChimeraBay ? 2 : 1);
                     }
                     var ammo = so.FindProperty("ammo").intValue;
                     var emptyMass = mount.suffix == "_single" ? MountMass : 0f;
@@ -251,6 +253,11 @@ namespace BaanishArmory.Editor
                 EditPrefab(prefix + mount.suffix + ".prefab", remap, root =>
                 {
                     root.name = Path.GetFileNameWithoutExtension(prefix + mount.suffix);
+                    if (mount.suffix == ChimeraBay)
+                    {
+                        FitChimeraBay(root.transform, skin);
+                        return;
+                    }
                     if (mount.bay is (float up, float forward))
                     {
                         var seats = root.transform.Cast<Transform>().Where(t => t.name.StartsWith("ASHM1", StringComparison.Ordinal)).ToList();
@@ -275,6 +282,27 @@ namespace BaanishArmory.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(model);
                 });
                 AuthorHardpointOp(variant.Key, mount.suffix, mount.hardpoints);
+            }
+        }
+
+        private static void FitChimeraBay(Transform rack, Material skin)
+        {
+            rack.localPosition = Vector3.zero;
+            var seats = rack.Cast<Transform>().Where(t => t.name.StartsWith("ASHM1", StringComparison.Ordinal)).ToArray();
+            var longRails = seats.Where(t => new SerializedObject(t.GetComponent("MountedMissile")).FindProperty("railLength").floatValue == 3f).ToArray();
+            if (longRails.Length != 2)
+                throw new InvalidDataException("The Chimera needs two 3 m rails to clear its open doors.");
+            foreach (var extra in seats.Except(longRails))
+                Object.DestroyImmediate(extra.gameObject);
+            foreach (var seat in longRails)
+            {
+                var forward = seat == longRails[0];
+                var model = ReplaceVisuals(seat, skin);
+                model.localPosition = Vector3.back * model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds.center.z;
+                model.localRotation = Quaternion.Euler(0f, 0f, 22f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(model);
+                seat.localRotation = Quaternion.Euler(forward ? -3f : 0f, 0f, 0f);
+                seat.localPosition = forward ? new Vector3(0.082f, -0.21f, 2.67f) : new Vector3(0.082f, -0.31f, -2.43f);
             }
         }
 
