@@ -81,7 +81,7 @@ namespace BaanishArmory.Editor
             ["baanish_lrmc4s_single"] = LrmcSingle,
             ["baanish_ucav1_karambit6"] = new[]
             {
-                (Chimera, new[] { 3 }),         // Vertical Bay, which carries the game's own Q-4D drones
+                (Chimera, new[] { 3, 8 }),      // Vertical Bay and Extended Wing Pylons
             },
             ["baanish_eyeball_xl_single"] = new[]
             {

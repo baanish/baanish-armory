@@ -98,7 +98,7 @@ Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body wi
 
 The game's own airdropped Q-4D Hammerhead drone with six SAAM-18 Karambits: four in its main bay and two in its IRM-S2 bay. A player flying the Q-4D can pick the same Karambit mounts in those two bays.
 
-- **Carriage:** C-75 Mercator forward and rear drop bays, one drone per hardpoint. With the MC-260 Chimera mod installed, also its vertical bay.
+- **Carriage:** C-75 Mercator forward and rear drop bays, one drone per hardpoint. With the MC-260 Chimera mod installed, also its Vertical Bay and Extended Wing Pylons.
 - **Cost:** $18m per drone, the price of the game's own Q-4D (A2A) drone, which also leaves its missiles out.
 - **Deployment:** an AI Mercator deploys it as it deploys the game's own Q-4D drones.
 
