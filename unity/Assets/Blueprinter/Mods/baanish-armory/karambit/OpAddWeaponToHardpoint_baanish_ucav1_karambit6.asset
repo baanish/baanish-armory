@@ -17,4 +17,4 @@ MonoBehaviour:
   - aircraftJsonKey: CargoJet1
     hardpointIndices: 0100000002000000
   - aircraftJsonKey: Aryx_CargoPlane1
-    hardpointIndices: 03000000
+    hardpointIndices: 0300000008000000
