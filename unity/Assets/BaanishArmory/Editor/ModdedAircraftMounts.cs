@@ -24,7 +24,7 @@ namespace BaanishArmory.Editor
         {
             (StrikeRaptor, new[] { 8, 9 }),     // Inner and Outer Wing Pylons
             (KingViper, new[] { 3 }),           // Mid Wing Pylons
-            (Chimera, new[] { 0 }),             // Wing Pylons
+            (Chimera, new[] { 1 }),             // Wing Pylons
         };
 
         private static readonly Dictionary<string, (string aircraft, int[] sets)[]> ByMount = new Dictionary<string, (string, int[])[]>
@@ -85,7 +85,7 @@ namespace BaanishArmory.Editor
             },
             ["baanish_eyeball_xl_single"] = new[]
             {
-                (Chimera, new[] { 0 }),         // Wing Pylons
+                (Chimera, new[] { 1 }),         // Wing Pylons
             },
         };
 
