@@ -28,7 +28,7 @@ The Unity project pins `com.nikkorap.blueprinter` to commit `9a4a8e509480cbcde90
 
 1. Open `unity/` in Unity `2022.3.62f2` and let Unity restore packages.
 2. Open **Blueprinter > Project Setup**, enter game version `0.35.0` (Blueprinter Editor takes three numbers), click **Import Game Assemblies**, and select `NuclearOption.exe`. Wait for compilation and domain reload to finish.
-3. Run **Baanish Armory > Import game assets with stable references** and choose the AssetRipper `ExportedProject/Assets` directory. `GameAssetSetup.Import` seeds 66 GUIDs before the Blueprinter import and verifies 67 object references afterward. A plain Blueprinter import can assign GUIDs that do not match the checked-in assets.
+3. Run **Baanish Armory > Import game assets with stable references** and choose the AssetRipper `ExportedProject/Assets` directory. `GameAssetSetup.Import` seeds 67 GUIDs before the Blueprinter import and verifies 68 object references afterward. A plain Blueprinter import can assign GUIDs that do not match the checked-in assets.
 4. Import TMP Essentials when prompted, then run **Refresh Op References**.
 
 If a fresh project cannot load the missile definition, repeat **Import Game Assemblies** and let Unity reload. That step registers the game types with Unity. Copying a generated `Packages/nuclearoption` folder into the project or reimporting the missile asset does not.

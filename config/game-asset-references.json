@@ -397,6 +397,12 @@
       "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
     },
     {
+      "exportPath": "GameObject/fizzle_medium.prefab",
+      "path": "GameObject/fizzle_medium_PLACEHOLDER.prefab",
+      "guid": "4023f071428465943ba9e96399c4f937",
+      "objects": [{ "fileId": 1709254077376921, "type": "UnityEngine.GameObject, UnityEngine.CoreModule" }]
+    },
+    {
       "exportPath": "Sprite/weaponIcon_cruiseMissile.asset",
       "path": "Sprite/weaponIcon_cruiseMissile_PLACEHOLDER.asset",
       "guid": "cdf427a76c2df784088b2e14228dac22",
