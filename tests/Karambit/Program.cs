@@ -110,12 +110,12 @@ Equal(0.94f, KarambitPolicy.DecayJam(1f, 0.1f), "stock-shaped jammer decay with 
 Equal(0f, KarambitPolicy.DecayJam(0f, 0.1f), "jam floor");
 
 static float Degrees(float pitch) => MathF.Round(pitch * 180f / MathF.PI, 3);
-Equal(-45f, Degrees(KarambitPolicy.CruisePitch(609.6f, 0f, 455f, 0f, 10f, 15f)), "high launch commands immediate descent");
-Equal(-24.143f, Degrees(KarambitPolicy.CruisePitch(400f, 0f, 830f, -120f, 10f, 15f)), "descent does not lift waypoint hundreds of metres");
-Equal(3.665f, Degrees(KarambitPolicy.CruisePitch(70f, 0f, 850f, -200f, 10f, 15f)), "turn-radius envelope starts pull-up before floor");
-Equal(6.465f, Degrees(KarambitPolicy.CruisePitch(15f, 0f, 800f, -100f, 10f, 15f)), "descending velocity starts pull-up before 10 ft floor");
+Equal(-45f, Degrees(KarambitPolicy.CruisePitch(609.6f, 0f, 455f, 0f, 10f, 12.5f)), "high launch commands immediate descent");
+Equal(-21.533f, Degrees(KarambitPolicy.CruisePitch(400f, 0f, 830f, -120f, 10f, 12.5f)), "descent does not lift waypoint hundreds of metres");
+Equal(4.532f, Degrees(KarambitPolicy.CruisePitch(70f, 0f, 850f, -200f, 10f, 12.5f)), "turn-radius envelope starts pull-up before floor");
+Equal(6.465f, Degrees(KarambitPolicy.CruisePitch(15f, 0f, 800f, -100f, 10f, 12.5f)), "descending velocity starts pull-up before 10 ft floor");
 Equal(-16.285f, Degrees(KarambitPolicy.CruisePitch(600f, 0f, 1200f, 0f, 10f, 5f)), "g-limit reduces descent envelope");
-Equal(0f, Degrees(KarambitPolicy.CruisePitch(3.048f, 0f, 800f, 0f, 10f, 15f)), "10 ft cruise floor commands level flight");
+Equal(0f, Degrees(KarambitPolicy.CruisePitch(3.048f, 0f, 800f, 0f, 10f, 12.5f)), "10 ft cruise floor commands level flight");
 
 static (float MinimumAltitude, float MaximumAltitude, float CaptureTime) SimulateCruiseCapture(float startingAltitude, float targetAltitude = 0f)
 {
@@ -124,11 +124,11 @@ static (float MinimumAltitude, float MaximumAltitude, float CaptureTime) Simulat
     for (int frame = 0; frame < 750; frame++)
     {
         float time = frame * dt;
-        float speed = Math.Min(1000f, 261f + 180f * time);
+        float speed = Math.Min(961f, 261f + 99f * time);
         if (time >= 0.5f)
         {
-            float command = KarambitPolicy.CruisePitch(altitude, 0f, speed, speed * MathF.Sin(pitch), 10f, 15f, targetAltitude);
-            float turnRate = Math.Min(10f * MathF.PI / 180f, 9.81f * 15f / speed);
+            float command = KarambitPolicy.CruisePitch(altitude, 0f, speed, speed * MathF.Sin(pitch), 10f, 12.5f, targetAltitude);
+            float turnRate = Math.Min(10f * MathF.PI / 180f, 9.81f * 12.5f / speed);
             pitch += Math.Clamp(command - pitch, -turnRate * dt, turnRate * dt);
         }
         altitude += speed * MathF.Sin(pitch) * dt;
@@ -140,7 +140,7 @@ static (float MinimumAltitude, float MaximumAltitude, float CaptureTime) Simulat
     return (minimum, maximum, captureTime);
 }
 
-// The 10 deg/s, 15 g model checks guidance with a synthetic speed ramp rather than Unity aerodynamics or motors.
+// The 10 deg/s, 12.5 g model checks guidance with a synthetic speed ramp rather than Unity aerodynamics or motors.
 // Platform math libraries move the simulated minimum by up to 1.5 cm. The floor check allows 30 cm.
 const float floorMargin = 0.30f;
 var lowLaunch = SimulateCruiseCapture(609.6f);
@@ -208,8 +208,8 @@ Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 100f), "LRMC-2
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
 float fullExtension = pusherExtension.Max(key => key.X);
 Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExtension - key.X < 1e-4f).Time, "rounds leave at the first Interloper clip key with the pushers fully extended");
-const float StockC450Cost = 1.5f, StockScytheCost = 0.89f, StockAgm48Cost = 0.09f, StockMmrS3Cost = 0.36f, KarambitCost = 0.5f;
-Equal(5f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, KarambitCost, KarambitCost, KarambitCost, KarambitCost), 2), "the Saboteur costs two C450s and four Karambits ($5.00m)");
+const float StockC450Cost = 1.5f, StockScytheCost = 0.89f, StockAgm48Cost = 0.09f, StockMmrS3Cost = 0.36f, KarambitCost = 0.65f;
+Equal(5.6f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, KarambitCost, KarambitCost, KarambitCost, KarambitCost), 2), "the Saboteur costs two C450s and four Karambits ($5.60m)");
 Equal(4.78f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockScytheCost), 2), "the Interloper costs two C450s and two Scythes ($4.78m)");
 Equal(3.36f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockAgm48Cost, StockAgm48Cost, StockAgm48Cost, StockAgm48Cost), 2), "the Trojan costs two C450s and four AGM-48s ($3.36m)");
 Equal(4.25f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockMmrS3Cost), 2), "the Assassin costs two C450s, a Scythe and an MMR-S3 ($4.25m)");

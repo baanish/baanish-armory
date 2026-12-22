@@ -68,9 +68,9 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - F-99 Shrike: a 4-round mount in the weapon bay; 2-round racks on the inner and outer wing pylons, a 4-round rack on the centreline pylon.
   - A-55B Evictor: a 6-round mount in the forward bay or across the combined bays, 2-round racks on the inner, middle and outer wing pylons.
   - KR-33 Agni: 2- or 4-round racks on the inner wing pylons, 2-round racks on the middle wing pylons and wingtips.
-- **Cost:** $500,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
-- **Mass and signature:** 62.98 kg launch mass (43.75 kg dry). Internal mounts add 0 drag and 0 RCS. External racks add drag 0.175/0.06 (x2), 0.35/0.12 (x4), or 0.525/0.18 (x6) loaded/empty, and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
-- **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 3.25 kN for 6 s. A low-altitude shot from a subsonic launcher peaks near Mach 2.5. Faster or higher launches go faster. The 12 nautical mile launch envelope is nominal, not a guaranteed interception range.
+- **Cost:** $650,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
+- **Mass and signature:** 90 kg launch mass (62.31 kg dry). Internal mounts add 0 drag, 0 RCS and no rack mass. External racks weigh 255/75 kg (x2), 510/150 kg (x4), or 765/225 kg (x6) loaded/empty, and add drag 0.225/0.1 (x2), 0.45/0.2 (x4), or 0.675/0.3 (x6) and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
+- **Propulsion and limits:** The booster produces 8.77 kN for 2 s. The sustainer produces 3.25 kN for 10.86 s. A low-altitude shot from a subsonic launcher peaks near Mach 2.1. Faster or higher launches go faster. Once the motor burns out, the round slows quickly, so a target that turns away early can outrun it. The listed range of 8 nautical miles is nominal, not a guaranteed interception range. Against an approaching cruise missile the round reaches much farther.
 - **Seeker and guidance:** The radar prefers the designated track and can fall back to another aircraft or missile near the last cue. Shots do not share target assignments and can lock onto the same fallback target. Karambit flies low against sea-skimming cruise missiles when terrain allows. It leads aircraft, anti-air and ballistic missiles, and climbing or higher targets. The prefab has a proximity fuse, blast yield 8, and pierce damage 400.
 
 ### LRMC carriers
@@ -82,7 +82,7 @@ Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body wi
 | LRMC-2 Interloper | 2 AAM-29 Scythe | aircraft, spread over two | $4.78m |
 | LRMC-2B Assassin | 1 AAM-29 Scythe, 1 MMR-S3 | aircraft, one radar and one infrared round | $4.25m |
 | LRMC-4G Trojan | 4 AGM-48 | ground vehicles and ships, spread over four | $3.36m |
-| LRMC-4S Saboteur | 4 SAAM-18 Karambit | aircraft, spread over four | $5.00m |
+| LRMC-4S Saboteur | 4 SAAM-18 Karambit | aircraft, spread over four | $5.60m |
 
 - **Carriage on stock aircraft:** one carrier per pylon or bay hardpoint:
   - KR-67 Ifrit: inner wing pylons

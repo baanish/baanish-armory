@@ -31,10 +31,10 @@ MonoBehaviour:
   GroundSafety: 1
   GunAmmo: 0
   emptyCost: 0.03
-  emptyMass: 75
-  mass: 452.86493
-  drag: 0.525
-  emptyDrag: 0.18
+  emptyMass: 225
+  mass: 765
+  drag: 0.675
+  emptyDrag: 0.3
   RCS: 0.09
   emptyRCS: 0.045
   disabled: 0

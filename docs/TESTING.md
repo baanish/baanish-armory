@@ -5,13 +5,15 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 - **Status** is Observed when the latest run showed the behaviour, and Not yet tested when no run has.
 - **Build** is the commit on `main` whose change the run tested, with the SHA-256 prefix of the plugin DLL where it was recorded (`Baanish.Karambit.dll` through 0.6.1, with the bundle beside it).
 - **By hand** says whether a person has flown the check. A check marked no was run in game but not flown by a person.
-- The game version was not recorded for the Karambit, Lance and Eyeball-XL results. The LRMC carrier runs used game build 26327221 and are single player except the multiplayer check. Their builds are commits from the carrier pull request, before its squash onto `main`.
+- The game version was not recorded for the Karambit, Lance and Eyeball-XL results, except the peak speed, 20-round salvo, reach, and Saboteur and Q-4D release checks. The LRMC carrier runs used game build 26327221 and are single player except the multiplayer check. Their builds are commits from the carrier pull request, before its squash onto `main`.
 
 | Weapon | Check | Status | Build | By hand |
 | --- | --- | --- | --- | --- |
 | SAAM-18 Karambit | [Rack rounds fire before bay rounds](#rack-rounds-fire-before-bay-rounds) | Observed | 7da402e | no |
-| SAAM-18 Karambit | [Peak speed by launch condition](#peak-speed-by-launch-condition) | Observed | 999750a | no |
-| SAAM-18 Karambit | [20-round salvo](#20-round-salvo) | Observed | ed2224f, DLL 514a340a | no |
+| SAAM-18 Karambit | [Peak speed by launch condition](#peak-speed-by-launch-condition) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
+| SAAM-18 Karambit | [20-round salvo](#20-round-salvo) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
+| SAAM-18 Karambit | [Reach against sea-skimming cruise missiles](#reach-against-sea-skimming-cruise-missiles) | Observed | #53, `Baanish.Armory.dll` 0aaae638; earlier test build, DLL 6cd9246b | no |
+| SAAM-18 Karambit | [Rounds released by the Saboteur and the Q-4D](#rounds-released-by-the-saboteur-and-the-q-4d) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
 | SAAM-18 Karambit | [Stock guidance after a seeker fault](#stock-guidance-after-a-seeker-fault) | Observed | ac378a3 | no |
 | SAAM-18 Karambit | [Stock guidance when a game field is missing](#stock-guidance-when-a-game-field-is-missing) | Observed | ed2224f | no |
 | AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed | 99cd872 | yes |
@@ -52,15 +54,15 @@ Repeat it by hand:
 
 ### Peak speed by launch condition
 
-Proves how fast a Karambit gets with no motor speed cap. A low, subsonic launch peaks near Mach 2.5, and faster or higher launches go faster.
+Proves how fast a Karambit gets with no motor speed cap. A low, subsonic launch peaks near Mach 2.1, and faster or higher launches go faster.
 
-Latest result, Observed. An Ifrit fired one Karambit at an enemy CI-22 Cricket flying at 150 m/s, 12 km ahead.
+Latest result, Observed on game build 27560655. An Ifrit fired one Karambit at an enemy CI-22 Cricket 12 km ahead.
 
-| Launch | Peak | Speed at 2, 8 and 12 s |
+| Launch | Peak | Speed at 2, 8, 12 and 16 s |
 | --- | --- | --- |
-| 226 m/s (Mach 0.67) at 609 m | 850.5 m/s, Mach 2.52, at 8.07 s | 516, 847 and 786 m/s |
-| 305 m/s (Mach 0.90) at 295 m | 912.9 m/s, Mach 2.70, at 8.07 s | 590, 909 and 839 m/s |
-| 262 m/s (Mach 0.91) at 9,991 m | 926.1 m/s, Mach 3.19, at 8.07 s | 560, 922 and 892 m/s |
+| 230 m/s (Mach 0.68) at 609 m | 702 m/s, Mach 2.08, at 12.9 s | 417, 581, 681 and 620 m/s |
+| 307 m/s (Mach 0.91) at 295 m | 737 m/s, Mach 2.18, at 12.9 s | 484, 631, 719 and 646 m/s |
+| 267 m/s (Mach 0.92) at 9,991 m | 829 m/s, Mach 2.86, at 12.9 s | 458, 657, 797 and 779 m/s |
 
 The listed top speed the game uses for range and top speed readouts was 700 m/s on every shot.
 
@@ -68,23 +70,61 @@ Repeat it by hand:
 
 1. Start a mission with an Ifrit carrying Karambits and an enemy CI-22 Cricket about 12 km ahead.
 2. Fly one of the launch conditions above, lock the Cricket and fire one round.
-3. Look for: the peak about 8 s after launch, at the end of the sustainer burn. The game has no missile speed readout, so reading the speed needs a plugin that logs the missile's speed each physics tick, starting from its second tick.
+3. Look for: the peak about 13 s after launch, at the end of the sustainer burn. The game has no missile speed readout, so reading the speed needs a plugin that logs the missile's speed each physics tick, starting from its second tick.
 
 ### 20-round salvo
 
 Proves that a full salvo guides each round to its own inbound cruise missile.
 
-Latest result, Observed. An Ifrit at 609.6 m fired 20 Karambits at 20 inbound AShM1 cruise missiles, one shot per selected track:
+Latest result, Observed on game build 27560655. An Ifrit at 609.6 m fired 20 Karambits at 20 inbound AShM1 cruise missiles 19.4 to 21.8 km away, one shot per selected track:
 
-- 20 launched and 20 hit: 5 by impact and 15 by proximity fuse, with closest approach 3.1 to 20.6 m.
-- No missile self-destructed, none was still in flight 47 s into the mission, and `BepInEx/LogOutput.log` held no Karambit warning or guidance error.
+- 20 launched and 20 cruise missiles destroyed: 8 by impact and 12 by proximity fuse, with closest approach 3.9 to 16.2 m.
+- The rounds arrived at 397 to 472 m/s.
+- No missile self-destructed or hit the ground, none was still in flight 16 s after the last hit, and `BepInEx/LogOutput.log` held no Karambit warning or error.
 
 Repeat it by hand:
 
 1. Build the `SAAM-18 Karambit - Ignus Interception` mission with `scripts/New-KarambitMission.ps1` ([BUILD.md](BUILD.md#local-development-mission-scripts)) and start it. The Ifrit starts at 609.6 m heading north with 20 Karambits.
 2. Hold altitude and heading. The 20 inbound missiles spawn 2 s after the start and show as tracks at 3 s.
-3. Select all 20 tracks. Once all 20 are inside 12 nautical miles, select SAAM-18 and use burst fire to send all 20.
+3. Select all 20 tracks, select SAAM-18 and use burst fire at once to send all 20, while the missiles are 20 to 22 km away.
 4. Look for: 20 launches, 20 inbound missiles destroyed, no Karambit flying on after the salvo, and no Karambit warning or error in `BepInEx/LogOutput.log`.
+
+### Reach against sea-skimming cruise missiles
+
+Proves how far out a Karambit still kills a cruise missile that flies toward the launcher.
+
+Latest result, Observed on game build 27560655. An Ifrit at 609.6 m fired single Karambits at AShM1 cruise missiles flying toward it at sea-skimming height, 54 shots in three runs. 36 were flown on `Baanish.Armory.dll` 0aaae638. The other 18 were flown on an earlier test build, DLL 6cd9246b, with the same Karambit numbers except the listed range, which was still 12 nautical miles and does not limit guidance:
+
+| Range at launch | All 54 shots destroyed | The 36 on 0aaae638 |
+| --- | --- | --- |
+| 24.0 to 44.1 km | 26 of 26 | 12 of 12 |
+| 44.2 to 46.0 km | 6 of 11 | 4 of 9 |
+| 46.1 to 49.6 km | 0 of 17 | 0 of 15 |
+
+All 22 misses ran out of speed and self-destructed at 196 to 200 m/s, 54.5 to 60.5 s after launch.
+
+Repeat it by hand:
+
+1. Start a mission with an Ifrit carrying Karambits at 609.6 m and enemy AShM1 cruise missiles inbound from 24 to 50 km ahead.
+2. Select one track at a time and fire one round at each.
+3. Look for: every missile fired on inside about 44 km destroyed, and rounds fired from beyond about 46 km self-destructing short of the target.
+
+### Rounds released by the Saboteur and the Q-4D
+
+Proves that the Karambits an LRMC-4S Saboteur and a Q-4D (Suppression) release find and destroy real targets.
+
+Latest result, Observed on game build 27560655:
+
+- A Saboteur fired at one of five UH-90 Ibis helicopters sent one round at each of the four nearest and destroyed all four.
+- A Saboteur fired at the first of four jets destroyed the three that were close together. Its fourth round went to its own target. The fourth jet, 10 km behind the first, was left alone, since the Saboteur looks for extra targets inside the Karambit's 8 nautical mile listed range.
+- A Q-4D with six Karambits fired one at each of six aircraft 8.7 to 12.3 km away and destroyed all six.
+- A Mercator dropped a Q-4D (Suppression). The drone picked three aircraft itself and destroyed all three.
+
+Repeat it by hand:
+
+1. Start a mission with four enemy aircraft close together at medium altitude. Lock one from an Ifrit and fire an LRMC-4S Saboteur.
+2. Start a mission with a Mercator carrying the Q-4D (Suppression), drop the drone near three enemy aircraft and let it fight.
+3. Look for: one Karambit on each aircraft within 8 nautical miles of the Saboteur's target, and the drone firing without orders.
 
 ### Stock guidance after a seeker fault
 
