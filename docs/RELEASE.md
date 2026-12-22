@@ -16,7 +16,7 @@ After the pull request merges, on a clean checkout of `main` with the game insta
 ./scripts/Publish-Release.ps1 -GameDir '<Nuclear Option folder>'
 ```
 
-This runs the offline checks, builds the bundle and `Baanish.Karambit.dll`, and packages the 11 release files described in [BUILD.md](BUILD.md#creating-release-packages) under `.local/releases/`. It uploads nothing. Install `baanish-armory_<version>-manual-install.zip` into a clean game profile and check that the weapons load before publishing.
+This runs the offline checks, builds the bundle, embeds it in `Baanish.Armory.dll`, and packages the 11 release files described in [BUILD.md](BUILD.md#creating-release-packages) under `.local/releases/`. It uploads nothing. Install `baanish-armory_<version>-manual-install.zip` into a clean game profile and check that the weapons load before publishing.
 
 Then publish:
 
@@ -40,7 +40,7 @@ The listing sets `autoUpdateArtifacts` to the string `"True"`. NOMNOM's hourly u
 
 - [NOMNOM's schema](https://github.com/KopterBuzz/NOMNOM/blob/main/SCHEMA.md#dependencies) treats dependency versions as minimum versions, and [ValidationSchema.json](https://github.com/KopterBuzz/NOMNOM/blob/main/ValidationSchema.json) requires an `id` and `version` for each.
 - NOMNOM's schema requires `isAiAssisted`, and its [acceptance policy](https://github.com/KopterBuzz/NOMNOM#1-source-code-availability-and-ai-assistance-declaration-mandate) counts a mod as AI assisted when AI generated its art or a significant part of its code. The listing declares `"True"`, matching THIRD-PARTY-NOTICES.md.
-- [Blueprinter's catalog entry](https://github.com/KopterBuzz/NOMNOM/blob/main/modManifests/com.nikkorap.blueprinter.json) uses the id `com.nikkorap.blueprinter`. The mod is `type: plugin` without `extends`, because its DLL and bundles belong together in their own folder.
+- [Blueprinter's catalog entry](https://github.com/KopterBuzz/NOMNOM/blob/main/modManifests/com.nikkorap.blueprinter.json) uses the id `com.nikkorap.blueprinter`. The mod is `type: plugin` without `extends`, because its bundle is embedded in its own DLL.
 - NOMM installs missing dependencies at their latest catalog version and does not enforce the minimum version. Players need Blueprinter enabled and at least 2.2.0.
 - [NOMNOM's acceptance policy](https://github.com/KopterBuzz/NOMNOM#mod-submission-acceptance-policy) requires public source matching the release, BepInEx 5 compatibility, parseable version tags and the intended package as the first asset.
 

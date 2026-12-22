@@ -33,7 +33,8 @@ MonoBehaviour:
   pK: 0.1
   weaponName: Eyeball-XL
   shortName: Eyeball-XL
-  description: 'Single-missile reconnaissance prototype for the EW-25 Medusa outer pylons. Two-stage motor with Eyeball optical guidance. Passive search setting 12 km with magnification 1.'
+  description: Scouting missile with an optical sensor instead of a warhead. Spots
+    enemies along its flight path and shares their positions with your whole team.
   fireInterval: 0.2
   muzzleVelocity: 0
   maxSpeed: -1

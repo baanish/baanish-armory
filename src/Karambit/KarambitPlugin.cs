@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
 using NuclearOption.SavedMission;
@@ -17,9 +18,26 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     private static ManualLogSource log = null!;
     private static StockFields? stockFields;
     private static bool returningToStock;
-    private Harmony harmony = null!;
+    private readonly Harmony harmony = new(PluginGuid);
 
+    // Blueprinter loads the bundle inside this DLL while BepInEx lists the plugin, even when Awake failed. Without their
+    // code the carriers self-destruct beside the aircraft that launched them, so a failed start takes Armory off the list.
     private void Awake()
+    {
+        try
+        {
+            StartArmory();
+        }
+        catch (Exception e)
+        {
+            Chainloader.PluginInfos.Remove(PluginGuid);
+            Logger.LogError($"Armory is switched off and none of its weapons will load, because it failed to start: {e}");
+            harmony.UnpatchSelf();
+        }
+    }
+
+    // Kept out of Awake so that a game type missing after an update fails this call, inside the try.
+    private void StartArmory()
     {
         log = Logger;
         stockFields = StockFields.Resolve(out string missing);
@@ -27,7 +45,6 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             Logger.LogWarning($"SAAM-18 Karambit flies on the stock radar seeker; game fields not found: {missing}");
         Lrmc2Seeker.Log = Logger;
         ArmoryAiPresets.Log = Logger;
-        harmony = new Harmony(PluginGuid);
         harmony.PatchAll(typeof(KarambitPlugin).Assembly);
         Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
     }

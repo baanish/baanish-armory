@@ -70,10 +70,10 @@ $runtimeProject = Join-Path $fixturePath '.local/runtime-project'
 $offlineSource = Join-Path $runtimeProject 'offline-source'
 New-Item -ItemType Directory -Path $offlineSource | Out-Null
 $projectPath = Join-Path $runtimeProject 'Fixture.csproj'
-[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Karambit</AssemblyName><Version>0.6.1</Version></PropertyGroup></Project>')
-dotnet build $projectPath -c Release --nologo "-p:RestoreSources=$offlineSource" -o (Join-Path $karambitBuild 'runtime') | Out-Host
+[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Armory</AssemblyName><Version>0.6.1</Version></PropertyGroup><ItemGroup><EmbeddedResource Include="$(ArmoryBundle)" LogicalName="%(Filename)%(Extension)" /></ItemGroup></Project>')
+dotnet build $projectPath -c Release --nologo "-p:RestoreSources=$offlineSource" "-p:ArmoryBundle=$(Join-Path $mainBuild 'baanish-armory_0.6.1.nobp')" -o (Join-Path $karambitBuild 'runtime') | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Fixture DLL compilation failed; packaging checks did not run.' }
-$runtimePath = Join-Path $karambitBuild 'runtime/Baanish.Karambit.dll'
+$runtimePath = Join-Path $karambitBuild 'runtime/Baanish.Armory.dll'
 Assert-ReleaseTest (Test-Path -LiteralPath $runtimePath -PathType Leaf) 'Fixture DLL compilation produced no runtime.'
 
 function Write-TestChecksums([string]$Directory, [string[]]$Names) {
@@ -85,7 +85,7 @@ $mainNames = @('baanish-armory_0.6.1.nobp', 'baanish-armory_0.6.1.source.zip')
 $mainBundle = Join-Path $mainBuild $mainNames[0]
 & (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $mainBundle |
     Set-Content -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
-$karambitNames = @('runtime/Baanish.Karambit.dll')
+$karambitNames = @('runtime/Baanish.Armory.dll')
 Write-TestChecksums $mainBuild $mainNames
 Write-TestChecksums $karambitBuild $karambitNames
 # Extra build outputs must never become install payloads.
@@ -99,7 +99,7 @@ $expectedFiles = @(
     'baanish-armory-v0.6.1-nomm.zip', 'baanish-armory-v0.6.1-nomnom.json', 'baanish-armory-v0.6.1-plugin-only.zip',
     'baanish-armory_0.6.1-manual-install.zip', 'baanish-armory_0.6.1-repository-source.zip',
     'baanish-armory_0.6.1.nobp', 'baanish-armory_0.6.1.source.zip',
-    'Baanish.Karambit.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
+    'Baanish.Armory.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
 Assert-ReleaseTest ($actualFiles.Count -eq 11 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the eleven-file contract.'
@@ -121,12 +121,12 @@ Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateAr
     $listed.dependencies[0].version -ceq '2.2.0') 'The catalog listing does not describe the NOMM archive.'
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
-Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Karambit.dll' -and
+Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Armory.dll' -and
     $artifact.version -ceq '0.6.1' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
     $artifact.gameVersion -ceq $gameVersion -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ('extends' -cnotin $artifact.PSObject.Properties.Name -and $artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.2.0') 'NOMM metadata must depend on Blueprinter without extending it.'
-$payloadEntries = @('Baanish.Karambit.dll', 'baanish-armory_0.6.1.nobp', 'meta.json',
+$payloadEntries = @('Baanish.Armory.dll', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{
     'baanish-armory-v0.6.1-nomm.zip' = ''
@@ -138,8 +138,8 @@ foreach ($archiveName in $installArchives.Keys) {
     try {
         $expectedEntries = @($payloadEntries | ForEach-Object { $installArchives[$archiveName] + $_ })
         $actualEntries = @($installArchive.Entries | Select-Object -ExpandProperty FullName)
-        Assert-ReleaseTest ($actualEntries.Count -eq 7 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
-        foreach ($entry in $installArchive.Entries | Where-Object FullName -Match '\.(dll|nobp)$') {
+        Assert-ReleaseTest ($actualEntries.Count -eq 6 -and -not (Compare-Object $expectedEntries $actualEntries -CaseSensitive)) "$archiveName must contain exactly the coupled payload and notices."
+        foreach ($entry in $installArchive.Entries | Where-Object FullName -Match '\.dll$') {
             $stream = $entry.Open()
             try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
             finally { $stream.Dispose() }
@@ -179,7 +179,14 @@ Assert-RejectedInput 'Missing file:'
 $savedBundle = [IO.File]::ReadAllBytes($mainBundle)
 [IO.File]::AppendAllText($mainBundle, 'tampered')
 Assert-RejectedInput 'Build checksum mismatch:'
+[IO.File]::WriteAllText($mainBundle, 'another bundle')
+& (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $mainBundle |
+    Set-Content -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
+Write-TestChecksums $mainBuild $mainNames
+Assert-RejectedInput 'Baanish.Armory.dll embeds a different build of baanish-armory_0.6.1.nobp.'
 [IO.File]::WriteAllBytes($mainBundle, $savedBundle)
+[IO.File]::WriteAllBytes((Join-Path $mainBuild 'interloper-inputs.txt'), $savedRecord)
+Write-TestChecksums $mainBuild $mainNames
 $mainSource = Join-Path $mainBuild $mainNames[1]
 $savedSource = [IO.File]::ReadAllBytes($mainSource)
 $archive = [IO.Compression.ZipFile]::Open($mainSource, [IO.Compression.ZipArchiveMode]::Update)

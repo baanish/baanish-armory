@@ -14,7 +14,7 @@ namespace BaanishArmory.Editor
         private const string ModFolder = "Assets/Blueprinter/Mods/baanish-armory/karambit";
         private const string Prefix = ModFolder + "/baanish_karambit";
         private const string WeaponName = "SAAM-18 Karambit";
-        private const string Description = "Small active-radar interceptor for airborne targets. Prototype nominal envelope: 12 nautical miles. Requires the Karambit guidance plugin.";
+        private const string Description = "Small missile for shooting down cruise missiles and other airborne targets. Flies toward the tracked target, then guides itself with its own active radar.";
         private const float Mass = 62.97749f, Cost = 0.5f, MaxRange = 22224f;
         private const float BoosterThrust = 8772.262f, SustainerThrust = 3252.737f;
         private const float BoosterFuelMass = 8.772262f, SustainerFuelMass = 10.455226f;

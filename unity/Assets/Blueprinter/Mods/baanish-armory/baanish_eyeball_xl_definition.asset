@@ -26,7 +26,8 @@ MonoBehaviour:
   jsonKey: baanish_eyeball_xl
   unitName: Eyeball-XL
   bogeyName:
-  description: 'Single-missile reconnaissance prototype for the EW-25 Medusa outer pylons. ARAD-116 body and flight dynamics with Eyeball optical guidance. Passive search setting 12 km with magnification 1.'
+  description: Scouting missile with an optical sensor instead of a warhead. Spots
+    enemies along its flight path and shares their positions with your whole team.
   code: MSL
   visibleRange: 2000
   iconRange: 0

@@ -41,7 +41,7 @@ $listingTemplate = (Get-Content -LiteralPath (Join-Path $workspacePath 'packagin
 $listing = $listingTemplate -replace '@VERSION@', $version | ConvertFrom-Json
 $listingArtifact = $listing.artifacts[0]
 if ($listingArtifact.fileName -cne $nommName) { throw 'The catalog listing must name the NOMM archive.' }
-$runtimeName = 'Baanish.Karambit.dll'
+$runtimeName = 'Baanish.Armory.dll'
 $runtimeRelativePath = 'runtime/' + $runtimeName
 
 function Get-ReleaseHash([string]$Path) {
@@ -132,10 +132,15 @@ if (Compare-Object $inputs (Get-Content -LiteralPath $inputRecord) -CaseSensitiv
 }
 Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 316
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
-$assembly = [Reflection.AssemblyName]::GetAssemblyName($runtimePath)
-if ($assembly.Name -cne 'Baanish.Karambit' -or $assembly.Version -ne [Version]'0.6.1.0') {
-    throw 'Karambit runtime identity or compiled version differs from the release.'
+$assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($runtimePath))
+$identity = $assembly.GetName()
+if ($identity.Name -cne 'Baanish.Armory' -or $identity.Version -ne [Version]'0.6.1.0') {
+    throw 'Armory runtime identity or compiled version differs from the release.'
 }
+if (($assembly.GetManifestResourceNames() -join ',') -cne $bundleName) { throw "$runtimeName must embed exactly $bundleName." }
+$stream = $assembly.GetManifestResourceStream($bundleName)
+try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() } finally { $stream.Dispose() }
+if ($hash -cne $checksums[$bundleName]) { throw "$runtimeName embeds a different build of $bundleName. Rebuild it with Build-Karambit.ps1." }
 
 # A release source archive follows the reviewed public tree, never the whole workspace.
 & (Join-Path $PSScriptRoot 'Test-Source.ps1') | Out-Host
@@ -188,7 +193,6 @@ function Write-ReleaseArchive([string]$Name, [System.Collections.IDictionary]$Fi
 }
 
 $payloadFiles = [ordered]@{
-    $bundleName = Join-Path $buildPath $bundleName
     $runtimeName = $runtimePath
     'meta.json' = $metadataPath
     'README.md' = Join-Path $workspacePath 'docs/INSTALL.md'
