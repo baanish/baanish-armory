@@ -23,7 +23,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | LRMC carriers | [A jammed carrier releases untracked](#a-jammed-carrier-releases-untracked) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Multiplayer](#multiplayer) | Observed | f407db2, DLL b585df7e | no |
 | AI loadouts | [Preset airframes carry and fire Armory weapons](#preset-airframes-carry-and-fire-armory-weapons) | Observed | #33, DLL 7597ec32 | no |
-| All weapons | [Mounts on other mods' aircraft](#mounts-on-other-mods-aircraft) | Observed | DLL 3289daed | no |
+| All weapons | [Mounts on other mods' aircraft](#mounts-on-other-mods-aircraft) | Observed | DLL 3289daed; with #53 and #54, DLL 941f654f | no |
 | Install | [Old Karambit prototype left installed](#old-karambit-prototype-left-installed) | Observed | 7cc1b24, DLL 4bf006c8 | no |
 | All weapons | [Original models in game](#original-models-in-game) | Observed | #37, DLL 7194cc77 | no |
 | All weapons | [Nuclear Option 0.35](#nuclear-option-035) | Observed | #39, DLL 5b1d001f | no |
@@ -266,8 +266,17 @@ Latest result, Observed, game build 26327221 (0.34.6) with Blueprinter 2.1.1, `B
 - Each aircraft's hardpoint catalog lists every Armory mount registered for it, and its aircraft menu showed and kept the Armory picks.
 - Each aircraft spawned in the air with an Armory loadout and the expected round counts, for example 32 Karambits on the FS-41 (6-round mounts in both bays, a 6-round and a 4-round rack on the pylons) and 16 Lances on the OA-27 and RAH-72.
 - One launch per family: LRMC-2 and Karambit from the F-22E at an aircraft, Lance from the F-16M and Eyeball-XL from the MC-260 at a truck.
-- With no aircraft mods installed, a stock Ifrit flew with Armory loaded, no Armory or Blueprinter errors, and one Blueprinter warning per modded aircraft entry (`Aircraft <key> not found`, 35 in all).
+- With no aircraft mods installed, a stock Ifrit flew with Armory loaded, no Armory or Blueprinter errors, and one Blueprinter warning per modded aircraft entry (`Aircraft <key> not found`, 35 in all, 55 with today's mount list).
 - Bay fit was checked offline against each bay's door outline. The FR-80's forward bays put a Karambit rack about 0.26 m past the door, so they carry none.
+
+Latest result for the SB-3 Super Buccaneer 1.3.5 and A-55B Evictor 0.1.0, Observed, game build 27560655 (0.35) with Blueprinter 2.2.2. The build also held #53 (Karambit rebalance) and #54 (one-file plugin): `Baanish.Armory.dll` SHA-256 941f654f14d0cbfb27f8aedca2cc02ef4a500889a74f1f0a8b986b5b8a9af813.
+
+- The game loaded with each mod alone, both and neither, with no Armory or Blueprinter errors. The mounts showed only on the listed hardpoints, and the 13 stock aircraft checked kept the same options as without this change.
+- Pylon mounts touch only their own pylon, checked mesh by mesh with the gear, bay doors and control surfaces moving.
+- The A-55B's stores point straight ahead at every wing sweep and never touch each other or the airframe. Its own sweep limit counts Armory stores: it stops the wings at 61 of 69 degrees with a carrier on the inner pylons and Lances on the glove and middle pylons.
+- In the A-55B's forward bay, the noses of the two front outer Karambits reach about 9 cm into the front wall. This does not show from outside, and all six launched without damaging the aircraft.
+- Every weapon was fired from each aircraft that offers it and destroyed a target. All four carriers also flew on for 20 s after a launch with no target. The A-55B fired Karambits, Lances and LRMC-2 carriers with its wings swept. No launch damaged the aircraft.
+- The carriers are 1.94 m wide with their fins folded, too wide for the SB-3's bay (1.46 m) and the A-55B's (1.44 m), so neither bay offers them.
 
 Repeat it by hand:
 
