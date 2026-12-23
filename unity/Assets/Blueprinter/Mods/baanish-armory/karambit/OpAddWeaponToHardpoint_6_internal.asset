@@ -24,3 +24,5 @@ MonoBehaviour:
     hardpointIndices: 03000000
   - aircraftJsonKey: Aryx_Interceptor1
     hardpointIndices: 0200000003000000
+  - aircraftJsonKey: A55BEvictor_Local
+    hardpointIndices: 0000000002000000

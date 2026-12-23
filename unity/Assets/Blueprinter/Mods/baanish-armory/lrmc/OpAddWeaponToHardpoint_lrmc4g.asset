@@ -30,3 +30,7 @@ MonoBehaviour:
     hardpointIndices: 03000000
   - aircraftJsonKey: Aryx_CargoPlane1
     hardpointIndices: 01000000
+  - aircraftJsonKey: SuperBuccaneerS1A_Local
+    hardpointIndices: 01000000
+  - aircraftJsonKey: A55BEvictor_Local
+    hardpointIndices: 04000000

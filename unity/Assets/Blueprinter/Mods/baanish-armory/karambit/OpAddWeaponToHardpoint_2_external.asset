@@ -28,3 +28,5 @@ MonoBehaviour:
     hardpointIndices: 0200000003000000
   - aircraftJsonKey: 1509_palafighter1
     hardpointIndices: 020000000300000005000000
+  - aircraftJsonKey: A55BEvictor_Local
+    hardpointIndices: 04000000050000000600000007000000

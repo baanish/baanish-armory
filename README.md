@@ -43,6 +43,8 @@ A 90 mm, 3.92 m laser-guided rocket, carried in a four-round pod.
   - F-99 Shrike: inner and outer wing pylons
   - KR-33 Agni: inner and middle wing pylons
   - RAH-72 Knockout: inner and outer pylons
+  - SB-3 Super Buccaneer: inner, middle and outer wing pylons
+  - A-55B Evictor: glove, inner and middle wing pylons
 - **Cost:** $150,000 per round plus $30,000 empty pod ($630,000 per loaded pod).
 - **Mass and signature:** 116 kg rocket, 559 kg loaded pod (95 kg empty), drag 0.08 loaded and empty, RCS 0.005 loaded and empty.
 - **Propulsion and handling:** The motor produces 35.7 kN for 5.15 s and uses 72 kg of fuel. WeaponInfo sets a 4-degree launch alignment requirement and an AI firing range of 1,000 to 12,000 m. The laser seeker's angle setting is 5 degrees.
@@ -64,6 +66,7 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - FR-80 Huntsman: a 6-round mount in the rear bays, 2-round mounts in the long heater bays. The forward bays are too short for a Karambit rack.
   - FS-41 Eclipse: 6-round mounts in the forward and rear bays; 2-, 4- or 6-round racks on the wing glove and wing pylons.
   - F-99 Shrike: a 4-round mount in the weapon bay; 2-round racks on the inner and outer wing pylons, a 4-round rack on the centreline pylon.
+  - A-55B Evictor: a 6-round mount in the forward bay or across the combined bays, 2-round racks on the inner, middle and outer wing pylons.
   - KR-33 Agni: 2- or 4-round racks on the inner wing pylons, 2-round racks on the middle wing pylons and wingtips.
 - **Cost:** $500,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
 - **Mass and signature:** 62.98 kg launch mass (43.75 kg dry). Internal mounts add 0 drag and 0 RCS. External racks add drag 0.175/0.06 (x2), 0.35/0.12 (x4), or 0.525/0.18 (x6) loaded/empty, and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
@@ -88,7 +91,7 @@ Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body wi
   - EW-25 Medusa: inner wing pylons
   - Alkyon AB-4: wing pylons
   - SFB-81 Darkreach: inner front, inner rear and outer weapon bays (six carriers)
-- **Carriage on aircraft from other mods**, offered when that mod is installed: F-22E Strike Raptor inner and outer wing pylons, F-16M King Viper mid wing pylons, MC-260 Chimera wing pylons and bomb bays. Each Chimera bomb bay carries two in tandem, four across both bays.
+- **Carriage on aircraft from other mods**, offered when that mod is installed: F-22E Strike Raptor inner and outer wing pylons, F-16M King Viper mid wing pylons, SB-3 Super Buccaneer and A-55B Evictor inner wing pylons, MC-260 Chimera wing pylons and bomb bays. Each Chimera bomb bay carries two in tandem, four across both bays.
 - **Mass and reach:** 1,300 kg per carrier. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
 - **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
 - **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.

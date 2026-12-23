@@ -19,12 +19,16 @@ namespace BaanishArmory.Editor
         private const string Agni = "1509_palafighter1";                // KR-33 Agni
         private const string Chimera = "Aryx_CargoPlane1";              // MC-260 Chimera
         private const string Knockout = "Aryx_LightHelicopter1";        // RAH-72 Knockout
+        private const string SuperBuccaneer = "SuperBuccaneerS1A_Local"; // SB-3 Super Buccaneer, sets matched to 1.3.5
+        private const string Evictor = "A55BEvictor_Local";             // A-55B Evictor, sets matched to 0.1.0
 
         private static readonly (string aircraft, int[] sets)[] LrmcSingle =
         {
             (StrikeRaptor, new[] { 8, 9 }),     // Inner and Outer Wing Pylons
             (KingViper, new[] { 3 }),           // Mid Wing Pylons
             (Chimera, new[] { 1 }),             // Wing Pylons
+            (SuperBuccaneer, new[] { 1 }),      // Inner Wing Pylons
+            (Evictor, new[] { 4 }),             // Inner Wing Pylons
         };
 
         private static readonly Dictionary<string, (string aircraft, int[] sets)[]> ByMount = new Dictionary<string, (string, int[])[]>
@@ -35,6 +39,7 @@ namespace BaanishArmory.Editor
                 (Ternion, new[] { 2, 3 }),      // Forward and Rear Weapon Bay
                 (Huntsman, new[] { 3 }),        // Rear Bays
                 (Eclipse, new[] { 2, 3 }),      // Forward and Rear Weapon Bay
+                (Evictor, new[] { 0, 2 }),      // Forward and Combined Weapon Bays
             },
             ["baanish_karambit_4_internal"] = new[]
             {
@@ -65,6 +70,7 @@ namespace BaanishArmory.Editor
                 (Eclipse, new[] { 5, 6 }),      // Wing Glove Pylons, Wing Pylons
                 (Shrike, new[] { 2, 3 }),       // Inner and Outer Wing Pylons
                 (Agni, new[] { 2, 3, 5 }),      // Inner and Middle Wing Pylons, Wingtip
+                (Evictor, new[] { 4, 5, 6, 7 }), // Inner, Middle, Outer Left and Outer Right Wing Pylons
             },
             ["baanish_agk4_lance_4pod"] = new[]
             {
@@ -74,6 +80,8 @@ namespace BaanishArmory.Editor
                 (Shrike, new[] { 2, 3 }),       // Inner and Outer Wing Pylons
                 (Agni, new[] { 2, 3 }),         // Inner and Middle Wing Pylons
                 (Knockout, new[] { 0, 1, 2, 3 }), // Inner and Outer Left and Right Pylons
+                (SuperBuccaneer, new[] { 1, 2, 3, 4 }), // Inner, Middle, Outer Left and Outer Right Wing Pylons
+                (Evictor, new[] { 3, 4, 5 }),   // Glove, Inner and Middle Wing Pylons
             },
             ["baanish_lrmc2_single"] = LrmcSingle,
             ["baanish_lrmc2b_single"] = LrmcSingle,
