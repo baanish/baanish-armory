@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Baanish.Karambit;
 
-[BepInPlugin(PluginGuid, "SAAM-18 Karambit", "0.7.0")]
+[BepInPlugin(PluginGuid, "SAAM-18 Karambit", "0.7.1")]
 public sealed class KarambitPlugin : BaseUnityPlugin
 {
     public const string PluginGuid = "dev.baanish.karambit";

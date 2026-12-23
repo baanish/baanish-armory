@@ -4,11 +4,11 @@
 
 ## Repository layout
 
-- `unity/Assets/Blueprinter/Mods/baanish-armory/`: the one Blueprinter mod (`0.7.0`). Eyeball-XL and AGK-4 Lance sit at its root, SAAM-18 Karambit in `karambit/` and the LRMC carriers in `lrmc/`. All of them build into one bundle.
+- `unity/Assets/Blueprinter/Mods/baanish-armory/`: the one Blueprinter mod (`0.7.1`). Eyeball-XL and AGK-4 Lance sit at its root, SAAM-18 Karambit in `karambit/` and the LRMC carriers in `lrmc/`. All of them build into one bundle.
 - `unity/Assets/BaanishArmory/Editor/`: Unity Editor scripts for reference seeding, weapon authoring, dependency bundling, and asset validation.
-- `src/Karambit/`: `netstandard2.1` BepInEx 5 + Harmony plugin (`Baanish.Armory.dll`, version `0.7.0`, GUID `dev.baanish.karambit`). The released DLL also carries the bundle.
+- `src/Karambit/`: `netstandard2.1` BepInEx 5 + Harmony plugin (`Baanish.Armory.dll`, version `0.7.1`, GUID `dev.baanish.karambit`). The released DLL also carries the bundle.
 - `art/source/`: the generators for every weapon model, its baked maps and its icon. `bake.py` bakes a Blender model's paint, grime and wear into game maps, and `stencils.py` draws the stencil lettering. `eyeball/`, `lance/` and `karambit/` hold each weapon's Blender model scripts; `lrmc2/` holds the carriers'.
-- `config/`: stock GUID map (`game-asset-references.json`), Armory asset hash baseline (`prototype-baseline-0.7.0.json`), and tracked public file manifest (`release-source-files.txt`).
+- `config/`: stock GUID map (`game-asset-references.json`), Armory asset hash baseline (`prototype-baseline-0.7.1.json`), and tracked public file manifest (`release-source-files.txt`).
 - `scripts/`: PowerShell 7 build, test, packaging, mission generation, and release scripts.
 - `tests/`: offline policy tests (`tests/Karambit`) and release packaging tests (`tests/Release`).
 
@@ -48,11 +48,11 @@ Close the Unity Editor before running batch builds. From the repository root in 
 
 Pass `-UnityPath '<path to Unity.exe>'` if automatic editor discovery (Windows registry, Unity Hub folder, then `PATH`) does not find `2022.3.62f2`.
 
-- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 71 baseline hashes, verifies stock references, and validates the Eyeball-XL, Lance, Karambit and carrier assets. It writes `baanish-armory_0.7.0.nobp`, `baanish-armory_0.7.0.source.zip`, `patch_manifest.json` and `asset-validation.txt` under `.local/builds/prototype-<timestamp>/`.
+- `Build-Prototype.ps1` runs `BaanishArmory.Editor.PrototypeBuild.Build`. It checks the 71 baseline hashes, verifies stock references, and validates the Eyeball-XL, Lance, Karambit and carrier assets. It writes `baanish-armory_0.7.1.nobp`, `baanish-armory_0.7.1.source.zip`, `patch_manifest.json` and `asset-validation.txt` under `.local/builds/prototype-<timestamp>/`.
   - It also records the bundle and carrier asset hashes in `interloper-inputs.txt`. Packaging rejects the bundle if a carrier prefab or model asset has changed since the build.
 - `Build-Karambit.ps1` builds `src/Karambit/Karambit.csproj` with the bundle from `-BuildDirectory` embedded, and writes `runtime/Baanish.Armory.dll` and `SHA256SUMS.txt` under `.local/karambit-build/`.
   - Pass `-AuthorAssets` to rerun `KarambitAssetBuild.Author` on the art in `.local/karambit-art/` first, then rebuild the bundle with `Build-Prototype.ps1` and the DLL with that bundle.
-  - Blueprinter 2.2.0 and later load every embedded resource whose name ends in `.nobp` from each plugin that BepInEx created, including one whose `Awake` threw. `KarambitPlugin.Awake` therefore takes Armory off BepInEx's plugin list when it cannot start, so its weapons never load without their code. The resource keeps the bundle's file name, so the log reads `Loaded baanish-armory 0.7.0 from resource:Baanish.Armory:baanish-armory_0.7.0.nobp`.
+  - Blueprinter 2.2.0 and later load every embedded resource whose name ends in `.nobp` from each plugin that BepInEx created, including one whose `Awake` threw. `KarambitPlugin.Awake` therefore takes Armory off BepInEx's plugin list when it cannot start, so its weapons never load without their code. The resource keeps the bundle's file name, so the log reads `Loaded baanish-armory 0.7.1 from resource:Baanish.Armory:baanish-armory_0.7.1.nobp`.
 
 ### Rebuilding weapon art
 
@@ -67,7 +67,7 @@ foreach ($step in 'EyeballVisualImport', 'LanceAssetBuild', 'KarambitAssetBuild'
 
 `Build-Art.ps1` writes the Lance rounds and pod to `.local/lance-export/`, the Eyeball-XL and its icon to `.local/eyeball-art/`, and the Karambit and its lane rail to `.local/karambit-art/`: a mesh JSON per model with its colour, normal and occlusion maps. The Unity step gives each material the stock stores' URP Lit layout (`_METALLICSPECGLOSSMAP`, normal and occlusion maps), with a `_metallic.png` it writes from the colour map's alpha: Blueprinter binds the materials to the game's own Lit shader, which has no variant that reads smoothness from the colour map. `python art/source/lance/lance_icon.py` redraws the Lance icon.
 
-The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `model_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.7.0.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
+The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `lance_shape.py`, `model_pod.py`, `LanceAssetBuild.cs`, and the rail length check in `PrototypeBuild.cs`. `PrototypeBuild.ValidateLanceSettings` also checks the authored stats, so update it with any stat change. After any change to authored Lance assets, update the affected SHA-256 entries in `config/prototype-baseline-0.7.1.json`. Hash PNGs as raw bytes. For other files, hash UTF-8 text with LF line endings and no BOM.
 
 ### Creating release packages
 
@@ -78,17 +78,17 @@ The Lance is 3.92 m long and 0.09 m wide. If you change its dimensions, check `l
   -GameDir '<path to Nuclear Option>'
 ```
 
-`Prepare-Release.ps1` reads the installed game version from `NuclearOption_Data/globalgamemanagers` and stops if the README or `docs/INSTALL.md` names another `Nuclear Option x.y.z`. It verifies both build checksums, compares the exported `.source.zip` archive against the working tree, verifies that `Baanish.Armory.dll` has assembly version `0.7.0.0` and embeds that exact bundle, runs `Test-Source.ps1`, and writes 11 files under `.local/releases/0.7.0-<timestamp>/`:
+`Prepare-Release.ps1` reads the installed game version from `NuclearOption_Data/globalgamemanagers` and stops if the README or `docs/INSTALL.md` names another `Nuclear Option x.y.z`. It verifies both build checksums, compares the exported `.source.zip` archive against the working tree, verifies that `Baanish.Armory.dll` has assembly version `0.7.1.0` and embeds that exact bundle, runs `Test-Source.ps1`, and writes 11 files under `.local/releases/0.7.1-<timestamp>/`:
 
-- `baanish-armory-v0.7.0-nomm.zip` contains the 6 install entries at the archive root, since NOMM supplies the install folder: `Baanish.Armory.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files. Its name sorts first among the release assets, since the NOMM catalog imports the first asset.
-- `baanish-armory-v0.7.0-nomnom.json`, the NOMNOM catalog listing generated from `packaging/NOMNOM-MANIFEST.template.json`, with the installed game version and the NOMM archive's SHA-256 and download URL. See [RELEASE.md](RELEASE.md).
-- `baanish-armory-v0.7.0-plugin-only.zip` contains the same entries under `BepInEx/plugins/baanish-armory/`, to extract into the game folder.
-- `baanish-armory_0.7.0-manual-install.zip` contains the same entries under `baanish-armory/`.
-- `baanish-armory_0.7.0-repository-source.zip`
-- Loose copies of `baanish-armory_0.7.0.nobp`, `baanish-armory_0.7.0.source.zip` and `Baanish.Armory.dll`
+- `baanish-armory-v0.7.1-nomm.zip` contains the 6 install entries at the archive root, since NOMM supplies the install folder: `Baanish.Armory.dll`, `meta.json`, `docs/INSTALL.md` as `README.md`, and the three license and notice files. Its name sorts first among the release assets, since the NOMM catalog imports the first asset.
+- `baanish-armory-v0.7.1-nomnom.json`, the NOMNOM catalog listing generated from `packaging/NOMNOM-MANIFEST.template.json`, with the installed game version and the NOMM archive's SHA-256 and download URL. See [RELEASE.md](RELEASE.md).
+- `baanish-armory-v0.7.1-plugin-only.zip` contains the same entries under `BepInEx/plugins/baanish-armory/`, to extract into the game folder.
+- `baanish-armory_0.7.1-manual-install.zip` contains the same entries under `baanish-armory/`.
+- `baanish-armory_0.7.1-repository-source.zip`
+- Loose copies of `baanish-armory_0.7.1.nobp`, `baanish-armory_0.7.1.source.zip` and `Baanish.Armory.dll`
 - `meta.json`, `release-manifest.json`, and `SHA256SUMS.txt`
 
-The build and packaging checks pin version `0.7.0`. For a new version, update the release metadata, runtime version, asset baseline, game reference map and matching validation checks together.
+The build and packaging checks pin version `0.7.1`. For a new version, update the release metadata, runtime version, asset baseline, game reference map and matching validation checks together.
 
 `Publish-Release.ps1` automates clean-tree validation, both builds, and `Prepare-Release.ps1` locally; passing `-Publish -NotesFile <path>` tags the commit, uploads a draft GitHub prerelease, verifies uploaded SHA-256 digests, and publishes it. The prerelease has three assets: the NOMM archive, the manual-install ZIP, and `SHA256SUMS.txt` listing those two ZIPs. The other files stay local. Before building, it runs the three offline checks under [Tests and checks](#tests-and-checks) and stops at the first failure. After the Karambit build, it stops unless the product version of `Baanish.Armory.dll` names the commit being released.
 
@@ -102,7 +102,7 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ./tests/Release/PrepareRelease.Tests.ps1
 ```
 
-- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 71 baseline hashes in `config/prototype-baseline-0.7.0.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
+- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 71 baseline hashes in `config/prototype-baseline-0.7.1.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
 - `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
 - `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Armory.dll`, runs `Prepare-Release.ps1`, and checks the 11-file release output, NOMM metadata, the catalog listing, the 6 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
 
@@ -158,7 +158,7 @@ Authored by `KarambitAssetBuild.Author` into `unity/Assets/Blueprinter/Mods/baan
 
 ### SAAM-18 Karambit runtime plugin (`src/Karambit/`)
 
-`KarambitPlugin` (`BepInPlugin` GUID `dev.baanish.karambit`, version `0.7.0`) patches four game methods via Harmony:
+`KarambitPlugin` (`BepInPlugin` GUID `dev.baanish.karambit`, version `0.7.1`) patches four game methods via Harmony:
 
 | Harmony patch | Target method | Behavior |
 | --- | --- | --- |
