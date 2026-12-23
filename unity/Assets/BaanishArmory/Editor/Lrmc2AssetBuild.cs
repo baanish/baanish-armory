@@ -20,9 +20,9 @@ namespace BaanishArmory.Editor
         private const string ArmoryHardpointOp = "Assets/Blueprinter/Mods/baanish-armory/OpAddWeaponToHardpoint.asset";
 
         private const float StockLength = 4.4f, Length = 5f, Section = 0.9f, Mass = 1300, StockMass = 900, RadarSize = 0.02f;
-        // The jet sustainer holds a subsonic cruise for its whole 600 s burn. The C450 airframe stalls past about 3 g at
-        // altitude, so the carrier turns no harder than CruiseGLimit and keeps its speed through the turn.
-        private const float CruiseSpeed = 300, CruiseGLimit = 2.5f, CruiseTurnRate = 10;
+        // The jet sustainer holds a subsonic cruise for its whole 600 s burn. CruiseGLimit lets the carrier pull out of
+        // its launch dive over hills. With no limit the C450 airframe tumbles in a hard turn at high altitude.
+        private const float CruiseSpeed = 300, CruiseGLimit = 5, CruiseTurnRate = 10;
         private const float DispenseDistance = 8047, EjectSpeed = 3, MountMass = 30;
 
         // A seat is named after the stock mount whose missile it launches, and sits at a model marker for a round's aft end,

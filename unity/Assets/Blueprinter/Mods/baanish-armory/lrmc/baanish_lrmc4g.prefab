@@ -459,7 +459,7 @@ MonoBehaviour:
   PIDFactors:
     PID: {x: 1, y: 0, z: 0.4}
   torque: 1
-  gLimit: 2.5
+  gLimit: 5
   maxTurnRate: 10
   effectsTransform: {fileID: 0}
   flightSound: {fileID: 0}
