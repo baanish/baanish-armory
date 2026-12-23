@@ -19,6 +19,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed | 99cd872 | yes |
 | Eyeball-XL | None | Not yet tested | none | no |
 | LRMC carriers | [Pylon carriage and release](#pylon-carriage-and-release) | Observed | 34fb1f4, DLL 344008e8; 707f14d, DLL 46f5faf6 | no |
+| LRMC carriers | [Low flight over hills](#low-flight-over-hills) | Observed | `Baanish.Armory.dll` 0f72eaaa | no |
 | LRMC carriers | [Bay carriage and a full bay load](#bay-carriage-and-a-full-bay-load) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Radar warning pings](#radar-warning-pings) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [AI pilots carry and launch them](#ai-pilots-carry-and-launch-them) | Observed | a0b4c5e, DLL 1b895aca | no |
@@ -208,6 +209,38 @@ Repeat it by hand:
 2. Fit a carrier on the pylons you are checking.
 3. Lock the target and fire one carrier.
 4. Look for: the carrier hanging on the pylon without floating or sinking into the wing, the bay doors opening about 8 km from the target, and the target destroyed.
+
+### Low flight over hills
+
+Proves the carriers pull out of the launch dive and follow the ground without flying into it, and keep control in hard turns.
+
+Latest result, Observed on game build 27560655 with Blueprinter 2.2.2, `Baanish.Armory.dll` SHA-256 0f72eaaa514940e5bca93056b91d73654940c6277eb0318f4bd606cf0939b6c5. A test plugin launched each carrier in the air at 230 m/s, toward a truck its side tracked. Reached means it got to its release point, 5 miles from the truck. The 0.6.1 column is the LRMC-2 alone, from the same launch points, with its 2.5 g limit:
+
+| Launch | Each carrier, 5 g | All four, 5 g | LRMC-2, 0.6.1 |
+| --- | --- | --- | --- |
+| 1,500 to 4,000 m above the ground, 28 km to the truck, 40 random points on each of Heartland, Ignus and Inverno | 120 | 479 of 480 reached | 113 of 120 |
+| 9,000 m, 25 of the same points on Heartland and on Inverno | 50 | 200 of 200 | 44 of 50 |
+| 3,000 and 9,000 m, truck 45, 90, 135 and 180 degrees off the nose, Inverno | 8 | 32 of 32 | 6 of 8 |
+
+- The one loss was an LRMC-4G that flew into a high-rise on Ignus. No carrier hit the ground.
+- None lost control. The nose stayed within 13.9 degrees of the flight path, and the slowest cruise speed was 266 m/s.
+- The four carriers flew alike. On each map, the height each one stayed under for 95% of the cruise was within 10 m of the others.
+
+An Ifrit at 3,000 m then fired two of each carrier from its inner wing pylons. All eight cruised low and released 7.6 to 7.9 km from their targets. The LRMC-2, 2B and 4S destroyed every CI-22 they were fired at (two, two and four, 30 km ahead at launch), and the LRMC-4G destroyed all four trucks, 24 km ahead.
+
+Fast launch: pairs of LRMC-2s fired at about Mach 1.6 from 6,000 m at two CI-22s 16 km ahead, three runs each.
+
+| Launcher | g limit | Release height above the ground | Result |
+| --- | --- | --- | --- |
+| KR-67 Ifrit | 5 | 274 to 382 m | 6 of 6 CI-22s destroyed |
+| A-55B Evictor | 5 | 346 to 513 m | 6 of 6 destroyed |
+| KR-67 Ifrit | 2.5, set at launch | 79 to 248 m, still sinking at 92 to 120 m/s | 0 of 6, all 12 Scythes flew into the ground |
+
+Repeat it by hand:
+
+1. On Heartland or Inverno, fit an Ifrit with a carrier on each inner wing pylon and put a hostile truck, revealed to your side, about 30 km away across hills.
+2. Fire one carrier from about 3,000 m above the ground and follow it with the camera.
+3. Look for: the carrier levelling out above the hills at the bottom of its dive, dropping back down after each crest, and opening its bay about 5 miles from the truck.
 
 ### Bay carriage and a full bay load
 

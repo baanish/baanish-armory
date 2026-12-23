@@ -203,8 +203,8 @@ Equal(true, Lrmc2Policy.IsCarrier("baanish_lrmc4g") && Lrmc2Policy.IsCarrier("ba
 Equal(true, Lrmc2Policy.SpreadsRounds("baanish_lrmc4g"), "the LRMC-4G spreads its four AGM-48s");
 Equal(true, Lrmc2Policy.IsCarrier("baanish_lrmc4s") && Lrmc2Policy.SpreadsRounds("baanish_lrmc4s"), "the LRMC-4S flies the carrier rules and spreads its four Karambits");
 Equal(true, Lrmc2Policy.ReleasesInTandem("baanish_lrmc4s") && Lrmc2Policy.ReleasesInTandem("baanish_lrmc4g") && !Lrmc2Policy.ReleasesInTandem("baanish_lrmc2"), "the tandem-loaded carriers stagger their rounds; the Interloper does not");
-Equal(9.81f * 2.5f / 300f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 300f), "LRMC-2 cruise: 2.5 g at 300 m/s holds pitch and yaw under 4.7 degrees per second");
-Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 2.5f, 100f), "LRMC-2 at 100 m/s is held by its 10 degree per second turn rate");
+Equal(9.81f * 5f / 300f, Lrmc2Policy.BodyRateLimit(10f, 5f, 300f), "LRMC-2 cruise: 5 g at 300 m/s holds pitch and yaw under 9.4 degrees per second");
+Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 5f, 100f), "LRMC-2 at 100 m/s is held by its 10 degree per second turn rate");
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
 float fullExtension = pusherExtension.Max(key => key.X);
 Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExtension - key.X < 1e-4f).Time, "rounds leave at the first Interloper clip key with the pushers fully extended");
