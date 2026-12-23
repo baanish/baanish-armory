@@ -3,7 +3,7 @@
 This file records the in-game checks that prove each weapon's behaviour, the latest result of each, and how to repeat each check by hand. Offline checks (source, unit tests, packaging) are in [BUILD.md](BUILD.md#tests-and-checks).
 
 - **Status** is Observed when the latest run showed the behaviour, and Not yet tested when no run has.
-- **Build** is the commit on `main` whose change the run tested, with the SHA-256 prefix of `Baanish.Karambit.dll` where it was recorded.
+- **Build** is the commit on `main` whose change the run tested, with the SHA-256 prefix of the plugin DLL where it was recorded (`Baanish.Karambit.dll` through 0.6.1, with the bundle beside it).
 - **By hand** says whether a person has flown the check. A check marked no was run in game but not flown by a person.
 - The game version was not recorded for the Karambit, Lance and Eyeball-XL results. The LRMC carrier runs used game build 26327221 and are single player except the multiplayer check. Their builds are commits from the carrier pull request, before its squash onto `main`.
 
@@ -28,6 +28,8 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | All weapons | [Original models in game](#original-models-in-game) | Observed | #37, DLL 7194cc77 | no |
 | All weapons | [Nuclear Option 0.35](#nuclear-option-035) | Observed | #39, DLL 5b1d001f | no |
 | Install | [No stock asset reload at startup](#no-stock-asset-reload-at-startup) | Observed | #41, DLL 6f54fe47 | no |
+| Install | [One-file install and 0.6.1 files left behind](#one-file-install-and-061-files-left-behind) | Observed | DLL 2d873128 | no |
+| Install | [No weapons when Armory cannot start](#no-weapons-when-armory-cannot-start) | Observed | DLL 66181671 | no |
 
 ## SAAM-18 Karambit
 
@@ -96,7 +98,7 @@ Latest result, Observed, in the same salvo as above with a build that throws onc
 
 Repeat it by hand:
 
-1. Build a copy of `Baanish.Karambit.dll` that throws once in `KarambitSeeker` guidance after 5 s of flight, and install it in place of the release DLL.
+1. Build a copy of `Baanish.Armory.dll` that throws once in `KarambitSeeker` guidance after 5 s of flight, and install it in place of the release DLL.
 2. Fly the salvo check above.
 3. Look for: one error line naming the round, that round still flying to its target and hitting, and no self-destruct.
 
@@ -111,7 +113,7 @@ Latest result, Observed, in the same salvo as above with a build that looks up `
 
 Repeat it by hand:
 
-1. Build a copy of `Baanish.Karambit.dll` that looks up one of the fields `KarambitPlugin` resolves in `Awake` under a name the game does not have, and install it in place of the release DLL.
+1. Build a copy of `Baanish.Armory.dll` that looks up one of the fields `KarambitPlugin` resolves in `Awake` under a name the game does not have, and install it in place of the release DLL.
 2. Fly the salvo check above.
 3. Look for: one warning at load naming the field, and every round still guiding to a target and hitting.
 
@@ -336,6 +338,41 @@ Repeat it by hand:
 1. Install Nuclear Option 0.35, Blueprinter 2.2.0 and this build, with no other Blueprinter mod.
 2. Launch the game to the main menu and open `BepInEx/LogOutput.log`.
 3. Look for: `[Plugin] Done in` with no `Loading additional assets` line and no `unresolved` warning from Blueprinter before it.
+
+### One-file install and 0.6.1 files left behind
+
+Proves `Baanish.Armory.dll` loads the whole mod with no `.nobp` beside it, and records what happens when a player copies it over 0.6.1.
+
+Latest result, Observed, game build 27560655 with Blueprinter 2.2.0, `Baanish.Armory.dll` SHA-256 2d8731280f0c657c92600899e4cc2fca2aedd11164715759f13c57ee58411630, bundle SHA-256 b4f35ee4ae78d23b1b2d6a60db7406394fcf0e4d2f5b4a6a718ddbbdab81b49e. The build also carried the 12.5 g Karambit limit:
+
+- Clean install: Blueprinter loaded the bundle from `resource:Baanish.Armory:baanish-armory_0.6.1.nobp` and registered the same 37 weapons and mounts as 0.6.1. An Ifrit's Karambit destroyed a CI-22, and its Interloper released both Scythes at a UH-90 and destroyed it.
+- With `Baanish.Karambit.dll` 0.6.1 and `baanish-armory_0.6.1.nobp` in the same folder as a copy of the new DLL marked 0.7.0, BepInEx skipped the old DLL. Blueprinter loaded the old bundle first, could not load the new one beside it, logged `Bundle loading failed` and registered no weapon from either.
+- The same folder with Blueprinter's `FastLoad` setting off (it is on by default): Blueprinter used the 0.7.0 bundle, skipped the 0.6.1 one, and registered the 37 weapons and mounts once.
+- With both copies at 0.6.1, no weapon registered with `FastLoad` on or off.
+
+Repeat it by hand:
+
+1. Install this build in an empty `BepInEx/plugins/baanish-armory` folder, launch the game, and open `BepInEx/LogOutput.log`.
+2. Look for: `Loaded baanish-armory` from `resource:Baanish.Armory`, and no Blueprinter error.
+3. Copy the two 0.6.1 files into the same folder and launch again.
+4. Look for: `Bundle loading failed`. Delete the folder and install again to recover.
+
+### No weapons when Armory cannot start
+
+Proves that when `KarambitPlugin.Awake` fails, no Armory weapon loads, the log says why, and other Blueprinter mods still load. Without this, the weapons loaded without their code, and an LRMC carrier fired with no target self-destructed beside its launcher.
+
+Latest result, Observed, game build 27560655 with Blueprinter 2.2.2, OA-27 Cavalier 1.0.4 (a loose bundle) and RAH-72 Knockout 1.1.4 (a bundle inside its DLL), bundle SHA-256 90992bc762e1d8c89213a0772fb47ce8ffb6bd84ff343053416a1e6148e68e3e. The player flew an Ifrit whose saved loadout held an LRMC-4S. Both aircraft mods loaded in every run:
+
+- Normal start (`Baanish.Armory.dll` SHA-256 661816719bdf34f1e8e66cdb7e855065a20e119bf655d1d310b4f8596fd2a96b): all 37 weapons and mounts registered, 17 game methods patched. Two LRMC-4S fired with no target flew on without self-destructing.
+- Faulty builds that threw at the start of `Awake`, in patching (a game method that does not exist), and on a game type that does not exist (once in `Awake`, once in a patch): no Armory weapon or mount registered and no game method kept an Armory patch. The log held one Armory error, `Armory is switched off`, with the cause. The Ifrit spawned with that pylon empty.
+- A build that looks up `ARHSeeker.maxLead` under a wrong name: only the warning from [Stock guidance when a game field is missing](#stock-guidance-when-a-game-field-is-missing), and all 37 weapons and mounts registered.
+
+Repeat it by hand:
+
+1. Build a copy of `Baanish.Armory.dll` that throws on the first line of `KarambitPlugin.StartArmory`, and install it in place of the release DLL beside one other Blueprinter mod.
+2. Launch the game and open `BepInEx/LogOutput.log`.
+3. Look for: one `Armory is switched off` error naming the cause, no `Loaded baanish-armory` line, and the other mod's `Loaded` line.
+4. Open the Ifrit's loadout. It offers no Armory weapon.
 
 ## Nuclear Option 0.35
 

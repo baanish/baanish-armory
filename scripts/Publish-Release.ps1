@@ -52,12 +52,12 @@ try {
 
     $buildDirectory = & (Join-Path $PSScriptRoot 'Build-Prototype.ps1') -UnityPath $UnityPath -PassThru
     if (-not $buildDirectory -or $buildDirectory -is [array]) { throw 'Build did not return exactly one output directory.' }
-    $karambitArgs = @{ GameDir = $GameDir; PassThru = $true }
+    $karambitArgs = @{ BuildDirectory = $buildDirectory; GameDir = $GameDir; PassThru = $true }
     if ($UnityPath) { $karambitArgs.UnityPath = $UnityPath }
     $karambitBuild = & (Join-Path $PSScriptRoot 'Build-Karambit.ps1') @karambitArgs
     if (-not $karambitBuild -or $karambitBuild -is [array]) { throw 'Karambit build did not return exactly one output directory.' }
-    $karambitVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $karambitBuild 'runtime/Baanish.Karambit.dll')).ProductVersion
-    if ($karambitVersion -notlike "*$commit*") { throw "Baanish.Karambit.dll version '$karambitVersion' does not identify commit $commit." }
+    $karambitVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $karambitBuild 'runtime/Baanish.Armory.dll')).ProductVersion
+    if ($karambitVersion -notlike "*$commit*") { throw "Baanish.Armory.dll version '$karambitVersion' does not identify commit $commit." }
     $releaseDirectory = & (Join-Path $PSScriptRoot 'Prepare-Release.ps1') -BuildDirectory $buildDirectory -KarambitBuildDirectory $karambitBuild -GameDir $GameDir -PassThru
     if (-not $releaseDirectory -or $releaseDirectory -is [array]) { throw 'Packaging did not return exactly one output directory.' }
     if ((Invoke-ReleaseGit -Arguments @('status', '--porcelain')) -or (Invoke-ReleaseGit -Arguments @('rev-parse', 'HEAD')) -ne $commit) {

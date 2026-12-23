@@ -1,6 +1,7 @@
 #Requires -Version 7.2
 [CmdletBinding()]
 param(
+    [string]$BuildDirectory,
     [string]$GameDir = $env:NUCLEAR_OPTION_DIR,
     [string]$UnityPath,
     [switch]$AuthorAssets,
@@ -11,6 +12,14 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 $GameDir = [IO.Path]::GetFullPath($GameDir, $PWD.Path)
+$bundle = ''
+if ($BuildDirectory) {
+    $bundles = @(Get-ChildItem -LiteralPath ([IO.Path]::GetFullPath($BuildDirectory, $PWD.Path)) -Filter '*.nobp')
+    if ($bundles.Count -ne 1) { throw "Expected one bundle in $BuildDirectory" }
+    $bundle = $bundles[0].FullName
+} elseif (-not $AuthorAssets) {
+    throw 'Pass -BuildDirectory with the Build-Prototype.ps1 output whose bundle goes into the DLL.'
+}
 $workspace = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $workspace 'unity'
 $output = Join-Path $workspace '.local/karambit-build'
@@ -46,9 +55,9 @@ if ($AuthorAssets -and (Test-Path -LiteralPath $lock)) {
 }
 $projects = @(Get-ChildItem -LiteralPath (Join-Path $workspace 'src/Karambit') -Filter '*.csproj')
 if ($projects.Count -ne 1) { throw 'Expected one Karambit runtime project.' }
-& dotnet build $projects[0].FullName -c Release "-p:GameDir=$GameDir" -o $runtime --nologo | Out-Host
+& dotnet build $projects[0].FullName -c Release "-p:GameDir=$GameDir" "-p:ArmoryBundle=$bundle" -o $runtime --nologo | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Karambit runtime compilation failed.' }
-# The Karambit's assets ship in the baanish-armory bundle: after authoring them, rebuild it with Build-Prototype.ps1.
+# The Karambit's assets ship in the baanish-armory bundle: after authoring them, rebuild it with Build-Prototype.ps1, then this DLL.
 # Its models and maps come from Build-Art.ps1, in .local/karambit-art.
 if ($AuthorAssets) {
     $log = Join-Path $output ('unity-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '.log')

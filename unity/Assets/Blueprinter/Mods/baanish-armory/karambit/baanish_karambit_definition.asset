@@ -26,8 +26,9 @@ MonoBehaviour:
   jsonKey: baanish_karambit
   unitName: SAAM-18 Karambit
   bogeyName: 
-  description: 'Small active-radar interceptor for airborne targets. Prototype nominal
-    envelope: 12 nautical miles. Requires the Karambit guidance plugin.'
+  description: Small missile for shooting down cruise missiles and other airborne
+    targets. Flies toward the tracked target, then guides itself with its own active
+    radar.
   code: MSL
   visibleRange: 2000
   iconRange: 0
