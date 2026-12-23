@@ -244,6 +244,11 @@ namespace BaanishArmory.Editor
                 // The carrier is inert: its damage comes from the rounds it releases, so the body keeps no C450 warhead.
                 Set(so, "blastYield", 0f);
                 Set(so, "pierceDamage", 0f);
+                // The C450's 1,000 kg explosion effects carry their own shockwave, which a zero blast yield leaves live. The 10 kg
+                // effects carry none.
+                foreach (var (effect, stock) in new[] { ("airEffect", "explosion_10kg"), ("armorEffect", "explosion_10kg_armor"),
+                    ("terrainEffect", "explosion_10kg_dusty"), ("underwaterEffect", "WaterSurfaceExplosion_10kg") })
+                    so.FindProperty("warhead." + effect).objectReferenceValue = Load<GameObject>(Stock("GameObject/" + stock + "_PLACEHOLDER.prefab"));
                 so.ApplyModifiedPropertiesWithoutUndo();
                 AddSarhSeeker(root, missile);
                 AddDispenser(root, missile, submunition, variant);
