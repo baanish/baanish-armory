@@ -14,6 +14,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | SAAM-18 Karambit | [20-round salvo](#20-round-salvo) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
 | SAAM-18 Karambit | [Reach against sea-skimming cruise missiles](#reach-against-sea-skimming-cruise-missiles) | Observed | #53, `Baanish.Armory.dll` 0aaae638; earlier test build, DLL 6cd9246b | no |
 | SAAM-18 Karambit | [Rounds released by the Saboteur and the Q-4D](#rounds-released-by-the-saboteur-and-the-q-4d) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
+| SAAM-18 Karambit | [Jammed off an aircraft](#jammed-off-an-aircraft) | Observed | `Baanish.Armory.dll` 48133bfc | no |
 | SAAM-18 Karambit | [Stock guidance after a seeker fault](#stock-guidance-after-a-seeker-fault) | Observed | ac378a3 | no |
 | SAAM-18 Karambit | [Stock guidance when a game field is missing](#stock-guidance-when-a-game-field-is-missing) | Observed | ed2224f | no |
 | AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed | 99cd872 | yes |
@@ -126,6 +127,25 @@ Repeat it by hand:
 1. Start a mission with four enemy aircraft close together at medium altitude. Lock one from an Ifrit and fire an LRMC-4S Saboteur.
 2. Start a mission with a Mercator carrying the Q-4D (Suppression), drop the drone near three enemy aircraft and let it fight.
 3. Look for: one Karambit on each aircraft within 8 nautical miles of the Saboteur's target, and the drone firing without orders.
+
+### Jammed off an aircraft
+
+Proves that a Karambit beaten by an aircraft's ECM never locks that aircraft or its wingman again and no longer steers at it, and that ECM works only while the aircraft also beams the missile.
+
+Latest result, Observed on game build 27560655. An Ifrit fired one Karambit from 15 km at the nearer of two Ifrits crossing at 180 m/s, about 400 m apart. The target switched its radar ECM on for 7 s, just after the first lock at 5.7 km:
+
+- 0.7.0 lost the lock 4 s later and locked the wingman at once. When the ECM stopped, it locked the first Ifrit again and hit it.
+- With this change, in 8 of 8 games, it lost the same lock, never locked either jet again and self-destructed 63 to 66 s after launch. The targeted jet flew straight in 5 of them and turned away in 3. The round passed no closer than 155 m to it and 85 m to the wingman, and damaged neither. The blast reaches at most 40 m.
+- ECM switched on at 6 km, before the first lock, gave the same result in 8 of 8 games: no lock on either jet and no damage. The round passed no closer than 157 m to the targeted jet.
+- One jet alone, ECM on from the lock at about 5.8 km. Moving at 11, 17 and 22 m/s along the line to the missile, it broke the lock every time. At 50, 60 and 75 m/s, ECM did not break the lock and the round destroyed it every time.
+- ECM for only 2.5 s, at 11 m/s along that line, did not break the lock, and the round hit.
+- A round fired with no target locked nothing, passed 4 km from both jets and self-destructed after 66 s.
+
+Repeat it by hand:
+
+1. Start a mission with two hostile jets side by side 15 km ahead, flying across your nose.
+2. Fire one Karambit at the nearer jet. Have it switch its radar ECM on when the Karambit locks it, at about 5 to 6 km, and keep crossing.
+3. Look for: `lost_lock` and then `beaten_by_jamming` in `BepInEx/LogOutput.log`, and no later `Karambit lock` line for that round.
 
 ### Stock guidance after a seeker fault
 
@@ -300,7 +320,7 @@ Latest result, Observed. Two games on one PC, then two PCs over Steam:
 
 - A client fired an Interloper at a CI-22 from 20 km. The host released both Scythes (at 8,514 m on one PC, 8,382 m across PCs) and the CI-22 went down. The client saw the carrier's wings deployed, the bay open and the stowed rounds disappear at the release.
 - A hostile Ifrit fired an Interloper at a client: the client got the missile warning and the radar warning pings.
-- Known, from the game: a client's own radar ECM does not reach the host, so a client's jamming does not break a carrier lock the host guides.
+- A client's radar ECM reaches the host, which guides the missiles. Observed on game build 27560655, `Baanish.Armory.dll` 46463821, two games on one PC: after about 2.5 minutes of flight it read 8.0 on both, and a host's Karambit never locked the client's jet. A client's jet that starts in the air has no charge on the host, so its ECM is weak there for about the first 40 s. No carrier lock was tested this way.
 
 Repeat it by hand:
 
