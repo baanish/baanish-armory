@@ -195,8 +195,8 @@ public sealed class KarambitPlugin : BaseUnityPlugin
         private GuidanceProfile profile = GuidanceProfile.UnknownAltitude;
         private float targetAltitudeAgl;
         private float cruiseTrim, previousCruiseGoal;
-        private float lastReturnTime, jam, signal, nearestApproach = float.MaxValue;
-        private bool armed, guidance, terminal, wasJammed;
+        private float lastReturnTime, jam, signal, nearestApproach = float.MaxValue, jammedSince = float.PositiveInfinity;
+        private bool armed, guidance, terminal, wasJammed, beaten;
 
         public KarambitSeeker(ARHSeeker seeker, Missile missile, Unit? target, GlobalPosition aimpoint, StockFields fields)
         {
@@ -306,14 +306,19 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             jam += Mathf.Clamp01(1f - range / radar.maxRange) * Mathf.Clamp01(1f - Mathf.Abs(Vector3.Dot(line, chaffLine))) / (1f + KarambitPolicy.JamTolerance);
         }
 
-        private float RadarReturn(Unit target)
+        // Jamming hides a target only when its echo would be seen without it. Terrain, range and clutter don't count.
+        private float RadarReturn(Unit target, out bool jammed)
         {
+            jammed = false;
             if (!EnemyAirborne(target))
                 return 0f;
             if (target is not IRadarReturn radarReturn)
                 return 0f;
             if (jam > KarambitPolicy.JamTolerance)
+            {
+                jammed = true;
                 return 0f;
+            }
             GlobalPosition source = Missile.GlobalPosition();
             GlobalPosition destination = target.GlobalPosition();
             Vector3 relative = destination - source;
@@ -335,7 +340,23 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             float clutter = target.maxRadius * target.maxRadius * 2f / (altitude * altitude);
             if (horizontalRange < horizon && destination.y < source.y * (1f - horizontalRange / horizon))
                 clutter += Mathf.Min(range, 1000f) * (source.y - destination.y) / Mathf.Max(range * altitude, 0.1f);
-            return radarReturn.GetRadarReturn(Missile.transform.position, null, Missile, Mathf.Max(range, 0.1f), clutter, radar, triggerWarning: true);
+            range = Mathf.Max(range, 0.1f);
+            float measured = radarReturn.GetRadarReturn(Missile.transform.position, null, Missile, range, clutter, radar, triggerWarning: true);
+            jammed = measured <= radar.minSignal && radar.GetSignalStrength((target.transform.position - Missile.transform.position).normalized,
+                range, target.rb, target.RCS, clutter, 0f) > radar.minSignal;
+            return measured;
+        }
+
+        // A round fired at an aircraft and jammed off it must not lock it again or jump to its wingman. It has no target and
+        // holds its heading until it self-destructs: steering for the aircraft's predicted course could still hit it.
+        private void GiveUp()
+        {
+            beaten = true;
+            Missile.SetTarget(null);
+            Missile.SetProxyFuse(null, null);
+            cue = Missile.GlobalPosition() + Missile.rb.linearVelocity.normalized * 100000f;
+            cueVelocity = Vector3.zero;
+            log.LogInfo($"Karambit beaten_by_jamming id={Missile.persistentID} designated={designated!.persistentID}");
         }
 
         private bool SeekerCovers(Vector3 direction)
@@ -352,7 +373,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             if (locked != null && designated != null && locked != designated && EnemyAirborne(designated) &&
                 (designated.GlobalPosition() - cue).sqrMagnitude <= KarambitPolicy.CueRadius * KarambitPolicy.CueRadius)
             {
-                float designatedSignal = RadarReturn(designated);
+                float designatedSignal = RadarReturn(designated, out _);
                 // Sticky fallback locks yield to the original cue when its target becomes detectable again.
                 if (designatedSignal > radar.minSignal)
                 {
@@ -362,9 +383,10 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             }
             if (locked != null)
             {
-                signal = RadarReturn(locked);
+                signal = RadarReturn(locked, out bool jammed);
                 if (signal > radar.minSignal)
                 {
+                    jammedSince = float.PositiveInfinity;
                     lastReturnTime = now;
                     knownPosition = locked.GlobalPosition();
                     knownVelocity = locked.rb.linearVelocity;
@@ -372,6 +394,8 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                     return;
                 }
                 Missile.NetworkseekerMode = Missile.SeekerMode.activeSearch;
+                if (jammed && designated is Aircraft)
+                    jammedSince = Mathf.Min(jammedSince, now);
                 if (KarambitPolicy.KeepLock(EnemyAirborne(locked), now - lastReturnTime))
                     return;
                 log.LogInfo($"Karambit lost_lock id={Missile.persistentID} target={locked.persistentID} jam={jam:F2}");
@@ -380,6 +404,11 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 terminal = false;
                 Missile.SetTarget(null);
                 Missile.SetProxyFuse(null, null);
+                if (jammedSince <= now)
+                {
+                    GiveUp();
+                    return;
+                }
             }
             if ((cue - Missile.GlobalPosition()).magnitude > activationRange)
                 return;
@@ -390,8 +419,21 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 if (!EnemyAirborne(target))
                     continue;
                 float cueDistanceSquared = (target.GlobalPosition() - cue).sqrMagnitude;
-                if (cueDistanceSquared <= KarambitPolicy.CueRadius * KarambitPolicy.CueRadius)
-                    candidates.Add(new RadarCandidate(target.persistentID.Id, true, true, cueDistanceSquared, RadarReturn(target)));
+                bool firedAt = target is Aircraft && target == designated;
+                if (!firedAt && cueDistanceSquared > KarambitPolicy.CueRadius * KarambitPolicy.CueRadius)
+                    continue;
+                float measured = RadarReturn(target, out bool jammed);
+                if (firedAt && measured > radar.minSignal)
+                    jammedSince = float.PositiveInfinity;
+                else if (firedAt && jammed)
+                    jammedSince = Mathf.Min(jammedSince, now);
+                candidates.Add(new RadarCandidate(target.persistentID.Id, true, true, cueDistanceSquared, measured));
+            }
+            if (jammedSince <= now)
+            {
+                if (now - jammedSince > KarambitPolicy.LockPersistence)
+                    GiveUp();
+                return;
             }
             uint selected = KarambitPolicy.PickCandidate(candidates, radar.minSignal, designated?.persistentID.Id ?? 0u);
             if (selected == 0 || !UnitRegistry.TryGetUnit(new PersistentID { Id = selected }, out Unit acquired))
@@ -409,6 +451,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             }
             locked = acquired;
             lastReturnTime = now;
+            jammedSince = float.PositiveInfinity;
             knownPosition = acquired.GlobalPosition();
             knownVelocity = acquired.rb.linearVelocity;
             signal = measuredSignal;
@@ -426,7 +469,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             float dt = Time.fixedDeltaTime;
             cue += cueVelocity * dt;
             knownPosition += knownVelocity * dt;
-            if (now >= nextCueUpdate)
+            if (!beaten && now >= nextCueUpdate)
                 UpdateCue();
             jam = KarambitPolicy.DecayJam(jam, dt);
             bool isJammed = jam > KarambitPolicy.JamTolerance;
@@ -451,7 +494,7 @@ public sealed class KarambitPlugin : BaseUnityPlugin
                 Missile.SetAimpoint(Missile.GlobalPosition() + Missile.transform.forward * 10000f, Vector3.zero);
                 return;
             }
-            if (now >= nextRadarCheck)
+            if (!beaten && now >= nextRadarCheck)
                 CheckRadar(now);
             if (locked == null)
             {

@@ -8,7 +8,7 @@ This page explains why each weapon works the way it does. The [README](../README
 
 Karambit kills cruise missiles by volume. It is modeled on Raytheon's Peregrine: half an AMRAAM's length and under half its mass. A Revoker or Vortex carries 20 and an Ifrit 28, so one aircraft can answer a whole salvo.
 
-It is meant for holding airspace you already own, over a base or against cheap opponents. It turns badly, jams easily, and its external racks raise a stealth jet's radar cross-section. That makes it a poor weapon against real fighters.
+It is meant for holding airspace you already own, over a base or against cheap opponents. It turns badly, a jet that beams it with its ECM on can shake it off for good, and its external racks raise a stealth jet's radar cross-section. That makes it a poor weapon against real fighters.
 
 The AI rarely fires it. An AI pilot shoots at a missile only when the target's value times the kill probability exceeds the round's cost. At $650,000 a round, an AGM-99 worth $1.25 million needs a kill probability above 52%. Fighters also have an anti-missile role weight of 0, so AI fighters seldom pick cruise missiles. Karambit is a player's weapon.
 
@@ -18,7 +18,7 @@ Stock missiles can kill a cruise missile once something tracks it. The problem i
 
 1. **A radar looking down at a sea-skimmer sees mostly clutter.** A radar above its target adds clutter of `min(S, 1000) * dH / (S * h)`, where `S` is slant range, `dH` is the radar's height above the target and `h` is the target's radar altitude. The signal is `maxRange / S * RCS^0.25` minus that clutter times the radar's clutter factor. With Karambit's radar and a cruise missile at 10 m with 0.005 RCS, a seeker 3 km above at 4 km range gets a signal of about -5 and cannot lock. From below it locks out to about 8 km. The stock seeker flies at the lead point, can only loft upward, and never drops below its target. Karambit flies 3.048 m above the surface, below the stock 6 to 12 m sea-skimmers, and looks up. Its radar math copies the stock formula. The gain comes from the flight path.
 2. **The stock seeker has no terrain avoidance.** It only keeps its aimpoint above sea level. Flying at 10 ft over land needs to look ahead, so Karambit probes terrain 6 s ahead and checks its turning path for obstacles, as the stock cruise missiles do.
-3. **Salvo shots would die with their targets.** The stock seeker detonates when its target is destroyed and drops a target whose datalink position is more than 2,000 m off. In a 20-round salvo, every shot whose target another shot already killed would self-destruct. Karambit keeps flying and takes the strongest qualifying return within 1,500 m of its cue. It switches back to its designated track if that track becomes visible again.
+3. **Salvo shots would die with their targets.** The stock seeker detonates when its target is destroyed and drops a target whose datalink position is more than 2,000 m off. In a 20-round salvo, every shot whose target another shot already killed would self-destruct. Karambit keeps flying and takes the strongest qualifying return within 1,500 m of its cue. It switches back to its designated track if that track becomes visible again. A round jammed off an aircraft does neither ([Jamming](#jamming)).
 4. **Low-level locks break often.** The stock seeker clears its target as soon as terrain or the horizon blocks the return, and it will not reacquire a weak target inside 250 m on the Scythe. At 3 m over waves and hills, short line-of-sight breaks are normal. Karambit holds an eligible target for 4 s without a return and has no reacquire limit.
 5. **The seeker field favors looking up.** The stock field is a circular cone. Karambit's field reaches 60 degrees to either side, 10 degrees down and 60 degrees up, because the missile flies under its targets.
 
@@ -34,7 +34,11 @@ Cruise missiles weave gently, so Karambit does not need to turn well. Its turn r
 
 ### Jamming
 
-Jam tolerance is 0.60, with no home-on-jam. A jamming aircraft can break its lock, and chaff adds interference during an active lock. Cruise missiles do not jam, so this only weakens it against aircraft.
+Jam tolerance is 0.60, with no home-on-jam. Chaff adds interference during an active lock, though no stock aircraft carries it. Cruise missiles do not jam, so this only weakens it against aircraft.
+
+An aircraft's own ECM takes a fixed 8 off its return, and the return grows with the aircraft's speed along the line to the missile. By the stock formula, ECM hides the aircraft only while that speed is below about 14 to 35 m/s, so the pilot has to beam the missile too.
+
+A round fired at an aircraft gets one chance against jamming. If jamming breaks its lock, or hides the target for more than 4 s before the first lock, the round never locks anything again. It stops taking its side's track and holds its heading, with no target and no proximity fuse, until it self-destructs. Steering for the aircraft's predicted course could still hit one that flies straight. Otherwise it would lock the same aircraft again when the jamming stopped, or hit a wingman instead. While the target jams, the round does not look for another one. It can still recover a target it lost behind terrain, and a round fired at a missile keeps its fallback.
 
 ### External racks cost drag, mass and RCS
 
