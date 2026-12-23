@@ -32,7 +32,7 @@ MonoBehaviour:
   GunAmmo: 0
   emptyCost: 0
   emptyMass: 0
-  mass: 125.95498
+  mass: 180
   drag: 0
   emptyDrag: 0
   RCS: 0

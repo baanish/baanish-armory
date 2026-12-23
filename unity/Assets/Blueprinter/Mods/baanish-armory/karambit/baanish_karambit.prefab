@@ -9698,7 +9698,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1709254077376921}
   serializedVersion: 4
-  m_Mass: 62.97749
+  m_Mass: 90
   m_Drag: 0
   m_AngularDrag: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -9800,8 +9800,8 @@ MonoBehaviour:
     delayTimer: 0
     thrustVectoring: 0
     thrust: 3252.737
-    burnTime: 6
-    fuelMass: 10.455226
+    burnTime: 10.86
+    fuelMass: 18.92
     topSpeed: 299792450
     IR_intensity: 1
     particleSystems:
@@ -9813,10 +9813,10 @@ MonoBehaviour:
     startupSource: {fileID: 0}
     lights: []
     destructEffects: []
-  mass: 62.97749
+  mass: 90
   finArea: 0.15
   uprightPreference: 0
-  supersonicDrag: 0
+  supersonicDrag: 0.7
   liftCurve:
     serializedVersion: 2
     m_Curve:
@@ -9855,7 +9855,7 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.01
+      value: 0.021
       inSlope: 1.5414001
       outSlope: 1.5414001
       tangentMode: 0
@@ -9864,7 +9864,7 @@ MonoBehaviour:
       outWeight: 0.20471533
     - serializedVersion: 3
       time: 0.102876656
-      value: 0.16
+      value: 0.171
       inSlope: 1.4976846
       outSlope: 1.4976846
       tangentMode: 0
@@ -9873,7 +9873,7 @@ MonoBehaviour:
       outWeight: 0.067913145
     - serializedVersion: 3
       time: 0.9973871
-      value: 5
+      value: 5.011
       inSlope: 0.2267936
       outSlope: 0.2267936
       tangentMode: 0
@@ -9895,7 +9895,7 @@ MonoBehaviour:
   PIDFactors:
     PID: {x: 1, y: 0, z: 0.2}
   torque: 1.5
-  gLimit: 15
+  gLimit: 12.5
   maxTurnRate: 10
   effectsTransform: {fileID: 4470112387431263}
   flightSound: {fileID: 82977153420339851}

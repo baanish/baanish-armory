@@ -10,7 +10,7 @@ Karambit kills cruise missiles by volume. It is modeled on Raytheon's Peregrine:
 
 It is meant for holding airspace you already own, over a base or against cheap opponents. It turns badly, jams easily, and its external racks raise a stealth jet's radar cross-section. That makes it a poor weapon against real fighters.
 
-The AI rarely fires it. An AI pilot shoots at a missile only when the target's value times the kill probability exceeds the round's cost. At $500,000 a round, an AGM-99 worth $1.25 million needs a kill probability above 40%. Fighters also have an anti-missile role weight of 0, so AI fighters seldom pick cruise missiles. Karambit is a player's weapon.
+The AI rarely fires it. An AI pilot shoots at a missile only when the target's value times the kill probability exceeds the round's cost. At $650,000 a round, an AGM-99 worth $1.25 million needs a kill probability above 52%. Fighters also have an anti-missile role weight of 0, so AI fighters seldom pick cruise missiles. Karambit is a player's weapon.
 
 ### Why it has its own seeker
 
@@ -30,19 +30,25 @@ A selected track tells the missile where to look. The stock seeker adds a random
 
 ### It turns badly on purpose
 
-Cruise missiles weave gently, so Karambit does not need to turn well. Its turn rate is capped at 10 degrees per second and 15 g. These caps keep it from being a dogfight missile.
+Cruise missiles weave gently, so Karambit does not need to turn well. Its turn rate is capped at 10 degrees per second and 12.5 g. These caps keep it from being a dogfight missile.
 
 ### Jamming
 
 Jam tolerance is 0.60, with no home-on-jam. A jamming aircraft can break its lock, and chaff adds interference during an active lock. Cruise missiles do not jam, so this only weakens it against aircraft.
 
-### External racks cost drag and RCS
+### External racks cost drag, mass and RCS
 
-Internal bays add no drag or radar cross-section, as on every stock bay. External racks carry a penalty on purpose. An empty rack keeps its empty drag and RCS while mounted, and RCS adds straight to the aircraft's. Four empty four-round racks on an Ifrit add 0.12 RCS after the salvo is gone.
+Internal bays add no drag, rack mass or radar cross-section, as on every stock bay. External racks carry a penalty on purpose: each pair of rounds adds a 75 kg rack and 0.225 drag, so a loaded four-round rack weighs 510 kg with 0.45 drag. An empty rack keeps its mass, empty drag and RCS while mounted, and RCS adds straight to the aircraft's. Four empty four-round racks on an Ifrit add 0.12 RCS after the salvo is gone.
 
-### Top speed
+### Speed and drag
 
-The sustainer is sized so a low-altitude shot from a subsonic launcher peaks near Mach 2.5 (about 850 m/s) as the motor burns out. Nothing caps the speed: a faster launch, a dive or the thinner air at altitude takes it past Mach 2.5.
+The motors add 700 m/s to a 90 kg round over 12.86 s, so a low-altitude shot from a subsonic launcher peaks near Mach 2.1 (about 700 m/s) as the sustainer burns out. Nothing caps the speed: a faster launch, a dive or the thinner air at altitude takes it past Mach 2.1.
+
+The round also carries more drag than the Scythe it is built from: 0.011 more at every angle, and a supersonic drag of 0.7. The amounts are fitted so a burnt-out Karambit loses speed like the stock AAM-36 Scimitar, both near sea level and at 10,000 m. It arrives fast at a cruise missile that flies toward it, and it has little left for a fighter that turns away.
+
+### Listed range
+
+The listed range is 8 nautical miles (14,816 m). AI pilots fire inside it, and an LRMC-4S Saboteur looks for its extra targets inside it. It is set by what the round can catch: near sea level it runs down a target flying away at 150 m/s from about that far, and a faster jet only from closer. It does not limit guidance. A cruise missile that flies toward the launcher can be hit from about 44 km.
 
 ## AGK-4 Lance
 
@@ -120,8 +126,8 @@ Folded, the carrier is 1.94 m across and 0.88 m tall. The Darkreach's bays take 
 
 ### Suppression: the Saboteur and the Q-4D
 
-The LRMC-4S Saboteur and the Q-4D (Suppression) drone put a missile warning on several aircraft at once. They carry the stock Karambit round at full strength: it already turns worse than any other air-to-air missile, at 10 degrees per second and 15 g against the Scythe's 20 and 30, so a fighter that defends escapes it. A target that ignores the warning still dies, which is why the warning works. A weaker copy would only add a second missile to keep in step.
+The LRMC-4S Saboteur and the Q-4D (Suppression) drone put a missile warning on several aircraft at once. They carry the stock Karambit round at full strength: it already turns worse than any other air-to-air missile, at 10 degrees per second and 12.5 g against the Scythe's 20 and 30, so a fighter that defends escapes it. A target that ignores the warning still dies, which is why the warning works. A weaker copy would only add a second missile to keep in step.
 
-The Saboteur holds two Karambits nose to tail in each bay, where the Interloper holds one Scythe: a Karambit is half a Scythe long. It releases its four rounds 0.3 s apart, as the Trojan does, so a tandem pair cannot collide, and spreads them over its target and the nearest other hostile aircraft. Its price follows the carrier rule, two ALM-C450 airframes plus the rounds, $5.00m. Per round delivered that is about half the Interloper's.
+The Saboteur holds two Karambits nose to tail in each bay, where the Interloper holds one Scythe: a Karambit is half a Scythe long. It releases its four rounds 0.3 s apart, as the Trojan does, so a tandem pair cannot collide, and spreads them over its target and the nearest other hostile aircraft. Its price follows the carrier rule, two ALM-C450 airframes plus the rounds, $5.60m. Per round delivered that is about three fifths of the Interloper's.
 
 The Q-4D (Suppression) is the game's own airdropped Q-4D (A2A) drone with a different loadout: two Karambits on each main-bay hardpoint and one on each IRM-S2 bay hardpoint, six in all. The IRM-S2 seat is 2.55 m long, too short for a tandem pair. The drone keeps the stock drone's $18m price, which also leaves its missiles out. Player Q-4Ds pick the same two bay mounts.

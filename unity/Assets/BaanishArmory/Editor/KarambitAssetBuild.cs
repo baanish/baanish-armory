@@ -15,10 +15,12 @@ namespace BaanishArmory.Editor
         private const string Prefix = ModFolder + "/baanish_karambit";
         private const string WeaponName = "SAAM-18 Karambit";
         private const string Description = "Small missile for shooting down cruise missiles and other airborne targets. Flies toward the tracked target, then guides itself with its own active radar.";
-        private const float Mass = 62.97749f, Cost = 0.5f, MaxRange = 22224f;
+        private const float Mass = 90f, Cost = 0.65f, MaxRange = 14816f;
         private const float BoosterThrust = 8772.262f, SustainerThrust = 3252.737f;
-        private const float BoosterFuelMass = 8.772262f, SustainerFuelMass = 10.455226f;
-        private const float TurnRate = 10f, ManeuverGLimit = 15f;
+        private const float BoosterFuelMass = 8.772262f, SustainerFuelMass = 18.92f, SustainerBurnTime = 10.86f;
+        // Added at every angle of the stock Scythe curve, so a burnt-out round loses speed like the stock AAM-36 Scimitar.
+        private const float ExtraDrag = .011f, SupersonicDrag = .7f;
+        private const float TurnRate = 10f, ManeuverGLimit = 12.5f;
         private const float LaunchPitchDegrees = 5f;
         private const float ExternalTandemGap = .02f;
         private const float ExternalBodyClearance = .01f;
@@ -30,17 +32,18 @@ namespace BaanishArmory.Editor
             public readonly string key, stock;
             public readonly int rounds;
             public readonly bool internalMount;
-            public readonly float drag, emptyDrag, rcs, emptyRcs;
+            public readonly float emptyMass, drag, emptyDrag, rcs, emptyRcs;
             public readonly (string aircraft, int[] sets)[] hardpoints;
 
             public MountSpec(string key, string stock, int rounds, bool internalMount,
-                float drag, float emptyDrag, float rcs, float emptyRcs,
+                float emptyMass, float drag, float emptyDrag, float rcs, float emptyRcs,
                 params (string aircraft, int[] sets)[] hardpoints)
             {
                 this.key = key;
                 this.stock = stock;
                 this.rounds = rounds;
                 this.internalMount = internalMount;
+                this.emptyMass = emptyMass;
                 this.drag = drag;
                 this.emptyDrag = emptyDrag;
                 this.rcs = rcs;
@@ -49,24 +52,24 @@ namespace BaanishArmory.Editor
             }
         }
 
-        // Two half-length rounds occupy each stock Scythe lane. External drag and
-        // RCS scale per lane as an explicit prototype balance policy; see docs/DESIGN.md.
+        // Two half-length rounds occupy each stock Scythe lane. External empty mass,
+        // drag and RCS scale per lane as an explicit prototype balance policy; see docs/DESIGN.md.
         private static readonly MountSpec[] Mounts =
         {
-            new MountSpec("6_external", "AAM2_triple", 6, false, .525f, .18f, .09f, .045f,
+            new MountSpec("6_external", "AAM2_triple", 6, false, 225f, .675f, .3f, .09f, .045f,
                 ("Fighter1", new[] { 2 })),
-            new MountSpec("4_external", "AAM2_double", 4, false, .35f, .12f, .06f, .03f,
+            new MountSpec("4_external", "AAM2_double", 4, false, 150f, .45f, .2f, .06f, .03f,
                 ("SmallFighter1", new[] { 3 }), ("Multirole1", new[] { 4, 5 })),
-            new MountSpec("2_external", "AAM2_single", 2, false, .175f, .06f, .03f, .015f,
+            new MountSpec("2_external", "AAM2_single", 2, false, 75f, .225f, .1f, .03f, .015f,
                 ("SmallFighter1", new[] { 3, 4 }), ("Multirole1", new[] { 4, 5 })),
-            new MountSpec("4_internal", "AAM2_double_internal", 4, true, 0, 0, 0, 0,
+            new MountSpec("4_internal", "AAM2_double_internal", 4, true, 0, 0, 0, 0, 0,
                 ("Fighter1", new[] { 1 })),
-            new MountSpec("2_internal", "AAM2_single_internal", 2, true, 0, 0, 0, 0,
+            new MountSpec("2_internal", "AAM2_single_internal", 2, true, 0, 0, 0, 0, 0,
                 ("SmallFighter1", new[] { 1, 2 }), ("UCAV1", new[] { 0 })),
-            new MountSpec("6_internal", "AAM2_triple_internal", 6, true, 0, 0, 0, 0,
+            new MountSpec("6_internal", "AAM2_triple_internal", 6, true, 0, 0, 0, 0, 0,
                 ("Multirole1", new[] { 1, 2 })),
             // The Q-4D's IRM-S2 bay seat is too short for a tandem pair, so it takes one Karambit.
-            new MountSpec("1_internal", "AAM3_single_internal", 1, true, 0, 0, 0, 0,
+            new MountSpec("1_internal", "AAM3_single_internal", 1, true, 0, 0, 0, 0, 0,
                 ("UCAV1", new[] { 1 })),
         };
 
@@ -147,10 +150,13 @@ namespace BaanishArmory.Editor
                         Set(so, "motors.Array.data[0].thrust", BoosterThrust);
                         Set(so, "motors.Array.data[0].burnTime", 2f);
                         Set(so, "motors.Array.data[1].thrust", SustainerThrust);
-                        Set(so, "motors.Array.data[1].burnTime", 6f);
+                        Set(so, "motors.Array.data[1].burnTime", SustainerBurnTime);
                         Set(so, "motors.Array.data[0].fuelMass", BoosterFuelMass);
                         Set(so, "motors.Array.data[1].fuelMass", SustainerFuelMass);
                         Set(so, "finArea", .15f);
+                        Set(so, "supersonicDrag", SupersonicDrag);
+                        var dragCurve = so.FindProperty("dragCurve");
+                        dragCurve.animationCurveValue = new AnimationCurve(RaisedDrag(dragCurve.animationCurveValue.keys));
                         Set(so, "maxTurnRate", TurnRate);
                         Set(so, "gLimit", ManeuverGLimit);
                         Set(so, "blastYield", 8f);
@@ -167,6 +173,12 @@ namespace BaanishArmory.Editor
                 root.GetComponent<Rigidbody>().mass = Mass;
             });
             AuthorMounts();
+        }
+
+        private static Keyframe[] RaisedDrag(Keyframe[] stock)
+        {
+            for (var i = 0; i < stock.Length; i++) stock[i].value += ExtraDrag;
+            return stock;
         }
 
         // The stock Scythe and IRM-S2 rounds and their records, mapped to the authored Karambit round.
@@ -204,14 +216,13 @@ namespace BaanishArmory.Editor
             }
             foreach (var mount in Mounts)
             {
-                var emptyMass = new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + mount.stock + "_PLACEHOLDER.asset")))
-                    .FindProperty("emptyMass").floatValue;
                 EditAsset(MountPath(mount) + ".asset", remap, so =>
                 {
                     Set(so, "jsonKey", "baanish_karambit_" + mount.key);
                     Set(so, "mountName", mount.rounds == 1 ? WeaponName : WeaponName + " x" + mount.rounds);
                     Set(so, "ammo", mount.rounds);
-                    Set(so, "mass", emptyMass + mount.rounds * Mass);
+                    Set(so, "emptyMass", mount.emptyMass);
+                    Set(so, "mass", mount.emptyMass + mount.rounds * Mass);
                     Set(so, "drag", mount.drag);
                     Set(so, "emptyDrag", mount.emptyDrag);
                     Set(so, "RCS", mount.rcs);
@@ -234,11 +245,11 @@ namespace BaanishArmory.Editor
             ValidateManifest(manifest);
             File.WriteAllText(Path.Combine(output, "asset-validation.txt"),
                 "SAAM-18 Karambit: reference-shaped 1.814801 m missile, 120 mm body, long strakes and compact tail fins.\n" +
-                "62.97749 kg wet, 43.75 kg dry; motors 8772.262 N/2 s and 3252.737 N/6 s.\n" +
-                "Fuel 8.772262 kg booster and 10.455226 kg sustainer; exhaust speeds 2000/1866.667 m/s.\n" +
-                "Ideal stage delta-v 300 and 400 m/s; total 700 m/s.\n" +
-                "Stock aerodynamic curves; no motor speed cutoff.\n" +
-                "Fin .15; turn 10; g 15; blast 8; price .5 million; nominal range 22224 m.\n" +
+                "90 kg wet, 62.31 kg dry; motors 8772.262 N/2 s and 3252.737 N/10.86 s.\n" +
+                "Fuel 8.772262 kg booster and 18.92 kg sustainer; exhaust speeds 2000/1867.057 m/s.\n" +
+                "Ideal stage delta-v 205 and 495 m/s; total 700 m/s.\n" +
+                "Stock lift curve; stock drag curve raised by .011; supersonic drag .7; no motor speed cutoff.\n" +
+                "Fin .15; turn 10; g 12.5; blast 8; price .65 million; nominal range 14816 m.\n" +
                 "Revoker 20; Vortex 20; Ifrit 28. Internal drag/RCS zero.\n" +
                 "Every physical seat matches ammo and uses the authored missile info.\n" +
                 "Every neutral mounted launch axis is 5 degrees nose-down.\n" +
@@ -601,27 +612,27 @@ namespace BaanishArmory.Editor
             var so = new SerializedObject(missile);
             foreach (var value in new[]
             {
-                ("mass", Mass), ("finArea", .15f), ("maxTurnRate", TurnRate), ("gLimit", ManeuverGLimit), ("blastYield", 8f),
+                ("mass", Mass), ("finArea", .15f), ("supersonicDrag", SupersonicDrag), ("maxTurnRate", TurnRate), ("gLimit", ManeuverGLimit), ("blastYield", 8f),
                 ("motors.Array.data[0].thrust", BoosterThrust), ("motors.Array.data[0].burnTime", 2f),
-                ("motors.Array.data[1].thrust", SustainerThrust), ("motors.Array.data[1].burnTime", 6f),
+                ("motors.Array.data[1].thrust", SustainerThrust), ("motors.Array.data[1].burnTime", SustainerBurnTime),
                 ("motors.Array.data[0].fuelMass", BoosterFuelMass), ("motors.Array.data[1].fuelMass", SustainerFuelMass),
             }) RequireFloat(so, value.Item1, value.Item2);
             var stockMissile = Components(Load<GameObject>(Stock("GameObject/AAM2_PLACEHOLDER.prefab"))).Single(c => c.GetType().FullName == "Missile");
-            var stockDrag = new SerializedObject(stockMissile).FindProperty("dragCurve").animationCurveValue.keys;
+            var expectedDrag = RaisedDrag(new SerializedObject(stockMissile).FindProperty("dragCurve").animationCurveValue.keys);
             var authoredDrag = so.FindProperty("dragCurve").animationCurveValue.keys;
-            if (!authoredDrag.SequenceEqual(stockDrag))
-                throw new InvalidDataException("Karambit must retain the stock aerodynamic drag curve.");
-            // Allocate 300/400 m/s while retaining 43.75 kg of dry hardware; 400 m/s peaks a low subsonic launch near Mach 2.5.
+            bool Near(float a, float b) => Mathf.Abs(a - b) < .0001f;
+            if (authoredDrag.Length != expectedDrag.Length || authoredDrag.Where((key, i) => !Near(key.time, expectedDrag[i].time) || !Near(key.value, expectedDrag[i].value) ||
+                    !Near(key.inTangent, expectedDrag[i].inTangent) || !Near(key.outTangent, expectedDrag[i].outTangent)).Any())
+                throw new InvalidDataException("Karambit's drag curve must sit " + ExtraDrag + " above the stock Scythe's.");
+            // Stage delta-v of 205/495 m/s totals 700 m/s with 62.31 kg of dry hardware.
             double DeltaV(double thrust, double seconds, double fuelMass, double wetMass) =>
                 thrust * seconds / fuelMass * Math.Log(wetMass / (wetMass - fuelMass));
             var boosterDeltaV = DeltaV(BoosterThrust, 2, BoosterFuelMass, Mass);
-            var sustainerDeltaV = DeltaV(SustainerThrust, 6, SustainerFuelMass, (double)Mass - BoosterFuelMass);
-            if (Math.Abs(boosterDeltaV - 300) > .0001 || Math.Abs(sustainerDeltaV - 400) > .0001 ||
-                Math.Abs(boosterDeltaV + sustainerDeltaV - 700) > .0001 ||
-                Math.Abs((double)Mass - BoosterFuelMass - SustainerFuelMass - 43.75) > .0001 ||
-                Math.Abs((double)BoosterThrust * 2 / BoosterFuelMass - 2000) > .0001 ||
-                Math.Abs((double)SustainerThrust * 6 / SustainerFuelMass - 1866.667) > .001)
-                throw new InvalidDataException("Motor balance must retain 43.75 kg dry mass and 2000/1866.667 m/s exhaust speeds for 300/400 m/s ideal delta-v.");
+            var sustainerDeltaV = DeltaV(SustainerThrust, SustainerBurnTime, SustainerFuelMass, (double)Mass - BoosterFuelMass);
+            if (Math.Abs(boosterDeltaV - 205) > .5 || Math.Abs(sustainerDeltaV - 495) > .5 ||
+                Math.Abs(boosterDeltaV + sustainerDeltaV - 700) > .5 ||
+                Math.Abs((double)Mass - BoosterFuelMass - SustainerFuelMass - 62.31) > .005)
+                throw new InvalidDataException("Motor balance must retain 62.31 kg dry mass and 205/495 m/s ideal delta-v.");
             var seeker = new SerializedObject(Components(missile.gameObject).Single(c => c.GetType().FullName == "ARHSeeker"));
             RequireFloat(seeker, "loftAmount", 0);
             RequireFloat(seeker, "jamTolerance", .6f);
@@ -643,7 +654,8 @@ namespace BaanishArmory.Editor
                 RequireFloat(asset, "emptyDrag", mount.emptyDrag);
                 RequireFloat(asset, "RCS", mount.rcs);
                 RequireFloat(asset, "emptyRCS", mount.emptyRcs);
-                RequireFloat(asset, "mass", asset.FindProperty("emptyMass").floatValue + mount.rounds * Mass);
+                RequireFloat(asset, "emptyMass", mount.emptyMass);
+                RequireFloat(asset, "mass", mount.emptyMass + mount.rounds * Mass);
                 var prefab = Load<GameObject>(MountPath(mount) + ".prefab");
                 var seats = Components(prefab).Where(c => c.GetType().FullName == "MountedMissile").ToArray();
                 if (seats.Length != mount.rounds || seats.Any(seat => new SerializedObject(seat).FindProperty("info").objectReferenceValue != Load<Object>(Prefix + "_info.asset")))

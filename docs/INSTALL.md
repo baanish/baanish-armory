@@ -37,7 +37,7 @@ for a newer Armory release.
 To fire Karambits at a salvo, select the incoming missile tracks, choose
 SAAM-18, and use the game's burst fire. Each shot prefers its selected track.
 If its seeker cannot see that track, it may take another return near the cue,
-so two shots can end up on the same missile. The 12 nautical mile envelope is
+so two shots can end up on the same missile. The listed 8 nautical mile range is
 nominal, not a guaranteed interception range.
 
 All the weapons are experimental. Multiplayer is tested for the LRMC carriers

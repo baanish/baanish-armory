@@ -24,7 +24,7 @@ MonoBehaviour:
     minAltitude: 2
     maxAltitude: 100000
     minRange: 2000
-    maxRange: 22224
+    maxRange: 14816
     maxSpeed: 100000
     minIR: 0
     minRadar: 0
@@ -48,8 +48,8 @@ MonoBehaviour:
   armorTierEffectiveness: 3
   airburstHeight: 0
   visibilityWhenFired: 3000
-  costPerRound: 0.5
-  massPerRound: 62.97749
+  costPerRound: 0.65
+  massPerRound: 90
   useWeaponDoors: 1
   boresight: 0
   laserGuided: 0
