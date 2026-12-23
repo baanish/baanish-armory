@@ -1,4 +1,4 @@
-# Install baanish-armory 0.6.1
+# Install baanish-armory 0.7.0
 
 **Delete the old `baanish-armory` folder first.**
 
@@ -15,9 +15,9 @@ Keep Blueprinter enabled.
    `BepInEx/plugins/baanish-karambit-prototype` and `BepInEx/plugins/baanish-lrmc`
    folders if you have them. If NOMM manages the old copy, uninstall it through
    NOMM. Keep backups outside `BepInEx`.
-3. Download `baanish-armory_0.6.1-manual-install.zip` from the
-   [0.6.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.6.1).
-   Before extracting it, run `Get-FileHash baanish-armory_0.6.1-manual-install.zip`
+3. Download `baanish-armory_0.7.0-manual-install.zip` from the
+   [0.7.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.7.0).
+   Before extracting it, run `Get-FileHash baanish-armory_0.7.0-manual-install.zip`
    in PowerShell and check that the hash matches that ZIP's line in the release's
    `SHA256SUMS.txt`.
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
