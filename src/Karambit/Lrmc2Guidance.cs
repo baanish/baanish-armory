@@ -182,12 +182,12 @@ internal static class Lrmc2Seeker
     // Missile.DeployFins never takes effect on the carrier: its folding-fin unfold runs through an RPC that does not
     // invoke on the host, so it flies on the tenth of its fin area a missile spawns with. It then needs a large angle of
     // attack to hold itself up, sinks over a long chase and goes far too fast once untargeted. Full fin area restores lift.
-    private static void Postfix(Missile ___missile, Unit? ___targetUnit)
+    private static void Postfix(Missile ___missile, Unit? ___targetUnit, GlobalPosition ___knownPos)
     {
         if (___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
             return;
         CurrentFinArea(___missile) = FinArea(___missile);
-        FlyCruiseLeg(___missile);
+        FlyCruiseLeg(___missile, ___targetUnit, ___knownPos);
         PingTarget(___missile, ___targetUnit);
     }
 
@@ -207,9 +207,9 @@ internal static class Lrmc2Seeker
 
     // The carrier is the ALM-C450 airframe and keeps the C450's cruise seeker beside the SARH seeker that rides the shooter's
     // radar. Right through release it flies the C450's own sea-skimming and terrain-following waypoint toward where SARH
-    // aims (OpticalSeekerCruiseMissile.TerrainWaypoint), refreshed every half second as the C450 refreshes it, and never
-    // climbs toward its target: low all the way, it is harder to see and to evade.
-    private static void FlyCruiseLeg(Missile missile)
+    // aims (OpticalSeekerCruiseMissile.TerrainWaypoint), refreshed every half second as the C450 refreshes it: low, it is
+    // harder to see and to evade. Only a target too high to release at from there raises the waypoint (Lrmc2Policy.ClimbHeight).
+    private static void FlyCruiseLeg(Missile missile, Unit? target, GlobalPosition known)
     {
         GlobalPosition aim = AimPoint(missile);
         if (!missile.TryGetComponent(out OpticalSeekerCruiseMissile cruise))
@@ -219,6 +219,12 @@ internal static class Lrmc2Seeker
         {
             missile.UpdateRadarAlt();
             leg.Waypoint = cruise.TerrainWaypoint(aim);
+            if (target != null && !target.disabled)
+            {
+                GlobalPosition from = missile.GlobalPosition();
+                float ground = new Vector2(known.x - from.x, known.z - from.z).magnitude;
+                leg.Waypoint.y = Mathf.Max(leg.Waypoint.y, Lrmc2Policy.ClimbHeight(known.y, ground, from.y));
+            }
             leg.Time = Time.timeSinceLevelLoad;
         }
         missile.SetAimpoint(leg.Waypoint, Vector3.zero);

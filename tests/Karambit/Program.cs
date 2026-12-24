@@ -192,6 +192,12 @@ Equal("T,A,B,C", Assigned("T", 4, ("C", 900f), ("A", 500f), ("B", 700f)), "four 
 Equal("V1,V3,V2,V5", Assigned("V1", 4, ("V2", 3100f), ("V3", 2400f), ("V4", 5200f), ("V5", 3900f)), "the Trojan's four AGM-48s go to its target and the three nearest of four other tracked trucks");
 Equal(true, Lrmc2Policy.InReleaseReach(8000f, 850f), "a target 8,045 m away across the ground is in release reach at any height");
 Equal(false, Lrmc2Policy.InReleaseReach(8000f, 900f), "8,050 m across the ground is not");
+Equal(true, new[] { 0f, 8000f, 20000f, 100000f }.All(ground => Lrmc2Policy.ClimbHeight(6000f, ground, 35f) <= 0f), "a carrier never climbs for a target up to 6,000 m, at any range");
+Equal(true, Lrmc2Policy.ClimbHeight(9000f, 28100f, 35f) < 0f, "a carrier stays low until 28 km from a target at 9,000 m");
+Equal(true, Lrmc2Policy.ClimbHeight(9000f, 27900f, 35f) > 0f, "then its climb starts");
+Equal(485f, Lrmc2Policy.ClimbHeight(9000f, 15000f, 35f), "a carrier below its climb line climbs at 14 degrees, no steeper");
+Equal(3000f, Lrmc2Policy.ClimbHeight(9000f, Lrmc2Policy.ReleaseRange, 2900f), "at release range the carrier is within 6,000 m of a target at 9,000 m");
+Equal(3000f, Lrmc2Policy.ClimbHeight(9000f, 5000f, 3000f), "inside release range it holds that height");
 Equal(true, Lrmc2Policy.SpreadsRounds("baanish_lrmc2") && !Lrmc2Policy.SpreadsRounds("baanish_lrmc2b") && !Lrmc2Policy.SpreadsRounds(null), "the Interloper spreads its rounds; the Assassin keeps both on its target");
 Equal(true, Lrmc2Policy.RoundsCross(1f, -5f, -1f, 5f), "a right-bay round bound left and a left-bay round bound right cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, 5f, -1f, -5f), "rounds bound for their own sides do not cross");

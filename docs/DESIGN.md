@@ -116,6 +116,10 @@ The target's missile warning stays silent until the carrier is inside 15 miles, 
 
 On a tracked target the carrier releases at 5 miles across the ground, whether or not it can see the target, so its missiles have room to turn and find the target after a crest. Low over hills that is also its weakness: a missile released behind a ridge can fly into it.
 
+### It climbs only for a high target
+
+A carrier that has lost its side's track of the target releases only on a hostile aircraft within 5 miles and 60 degrees of its nose. From low level nothing higher than about 7,000 m ever comes inside that zone, so a carrier sent at a jamming EW-25 at 9,000 m would pass under it with its missiles still aboard. For a target above 6,000 m the carrier therefore climbs, late and at no more than 14 degrees, to within 6,000 m of the target's height. Against one at 9,000 m it leaves the deck about 28 km out and releases near 3,000 m. Below 6,000 m, and against anything on the surface, it never climbs.
+
 ### Jamming ends the attack
 
 A carrier whose lock is lost to jamming flies on without a target for the rest of its flight, as a stock SARH missile never relocks. It falls back to the carrier's fired-without-target mode: it releases only if a hostile aircraft comes within 5 miles and 60 degrees of its nose.

@@ -50,6 +50,21 @@ internal static class Lrmc2Policy
     // A tracked target is in release reach once it is within ReleaseRange across the ground, whatever its height.
     public static bool InReleaseReach(float dx, float dz) => dx * dx + dz * dz <= ReleaseRange * ReleaseRange;
 
+    // A carrier that has lost its side's track releases only on a hostile inside ReleaseRange and ReleaseConeDegrees, which from
+    // the deck no target more than 6,969 m up ever enters. Holding the carrier within this much of its target's height leaves margin.
+    public const float MaxReleaseRise = 6000f;
+
+    // The climb starts early enough for a target closing head-on at 180 m/s, on a slope the carrier's thrust can hold at 300 m/s.
+    public const float ClimbStartSlope = 0.15f;
+
+    // The cruise waypoint sits six seconds ahead, 1,800 m at 300 m/s: this far above the carrier it asks for a 14 degree climb.
+    public const float MaxClimbLead = 450f;
+
+    // The least height the cruise waypoint may have. For a target below MaxReleaseRise it is under the sea at any range, so the
+    // terrain waypoint, never lower than the cruise height, stands and the carrier stays low.
+    public static float ClimbHeight(float targetHeight, float ground, float carrierHeight) =>
+        Math.Min(targetHeight - MaxReleaseRise - Math.Max(ground - ReleaseRange, 0f) * ClimbStartSlope, carrierHeight + MaxClimbLead);
+
     // The carrier body is inert, so the loadout panel lists its damage as the sum of the rounds it releases.
     public static (float pierce, float yield) PayloadDamage(IEnumerable<(float pierce, float yield)> rounds)
     {
