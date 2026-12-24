@@ -67,6 +67,8 @@ src/Karambit/Lrmc2Dispenser.cs
 src/Karambit/Lrmc2Guidance.cs
 src/Karambit/Lrmc2Policy.cs
 src/Karambit/Lrmc2Targeting.cs
+src/Karambit/RazorLaunch.cs
+src/Karambit/RazorPolicy.cs
 tests/Karambit/Karambit.Tests.csproj
 tests/Karambit/Program.cs
 tests/Release/PrepareRelease.Tests.ps1

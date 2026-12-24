@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="../../src/Karambit/KarambitPolicy.cs" Link="KarambitPolicy.cs" />
     <Compile Include="../../src/Karambit/Lrmc2Policy.cs" Link="Lrmc2Policy.cs" />
+    <Compile Include="../../src/Karambit/RazorPolicy.cs" Link="RazorPolicy.cs" />
     <Compile Include="../../unity/Assets/BaanishArmory/Editor/Lrmc2Stats.cs" Link="Lrmc2Stats.cs" />
   </ItemGroup>
 </Project>

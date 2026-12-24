@@ -208,6 +208,34 @@ Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 5f, 100f), "LRMC-2 a
 var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
 float fullExtension = pusherExtension.Max(key => key.X);
 Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExtension - key.X < 1e-4f).Time, "rounds leave at the first Interloper clip key with the pushers fully extended");
+
+static string Hung(string mount, string aircraft, int set) =>
+    RazorPolicy.HangsInverted(mount, aircraft, set, out var shift) ? FormattableString.Invariant($"{shift.forward} forward, {shift.outboard} outboard") : "upright";
+foreach (string mount in new[] { "baanish_lrmc2_single", "baanish_lrmc2b_single", "baanish_lrmc4g_single", "baanish_lrmc4s_single" })
+{
+    foreach ((string aircraft, int set) in new[] { ("Fighter1", 2), ("SmallFighter1", 3), ("EW1", 3), ("FastBomber1", 3), ("Aryx_F22E_StrikeRaptor", 9),
+        ("Aryx_F16M_KingViper", 3), ("Aryx_CargoPlane1", 1), ("SuperBuccaneerS1A_Local", 1), ("A55BEvictor_Local", 4) })
+        Equal("0.55 forward, 0 outboard", Hung(mount, aircraft, set), $"{mount} hangs upside down on {aircraft} set {set}");
+    Equal("0.85 forward, 0 outboard", Hung(mount, "Multirole1", 4), $"{mount} clears the Ifrit's flap brake");
+    Equal("0.55 forward, 0.02 outboard", Hung(mount, "Aryx_F22E_StrikeRaptor", 8), $"{mount} clears the F-22E's inner gear door");
+    Equal("upright", Hung(mount, "Multirole1", 5), $"{mount} stays upright on a set that is not listed");
+    Equal("upright", Hung(mount, "Darkreach", 1), $"{mount} stays upright on an aircraft that is not listed");
+}
+foreach (string mount in new[] { "baanish_praetor_lrmc2_16", "baanish_praetor_lrmc4g_16", "baanish_centurion_pack_armory_lrmc2_fwd",
+    "baanish_centurion_pack_armory_lrmc4g_aft", "baanish_lrmc2_bay", "baanish_lrmc2_bayaft", "baanish_lrmc2_bayouter", "baanish_lrmc2_chimera", "baanish_karambit_4_external" })
+    Equal("upright", Hung(mount, "Multirole1", 4), $"{mount} never hangs upside down");
+Equal(0.064f, MathF.Round(RazorPolicy.HungHeight, 4), "a hung Razor's belly sits 60 mm below where its back would be");
+Equal(-180f, RazorPolicy.PastUpright(0f), "a released Razor starts upside down");
+Equal(-90f, MathF.Round(RazorPolicy.PastUpright(0.5f), 1), "and rolls at a steady 180 degrees per second until its wings open");
+Equal(90f, MathF.Round(RazorPolicy.ModelRoll(0.5f, RazorPolicy.Side(3f)), 1), "on the right it turns back from +180 degrees, its top towards the right wingtip");
+Equal(-90f, MathF.Round(RazorPolicy.ModelRoll(0.5f, RazorPolicy.Side(-3f)), 1), "on the left it mirrors that");
+float[] roll = Enumerable.Range(0, 801).Select(i => RazorPolicy.PastUpright(i * 0.005f)).ToArray();
+int peak = Array.IndexOf(roll, roll.Max());
+Equal(1.00f, MathF.Round(Array.FindIndex(roll, a => a >= 0f) * 0.005f, 2), "Razor passes upright 1 s after the shove");
+Equal(1.215f, MathF.Round(peak * 0.005f, 3), "Razor is furthest past upright just after 1.2 s");
+Equal(21f, MathF.Round(roll[peak]), "Razor over-rotates by 21 degrees");
+Equal(-2.3f, MathF.Round(roll.Skip(peak).Min(), 1), "then swings 2.3 degrees the other way");
+Equal(true, Enumerable.Range(500, 300).All(i => MathF.Abs(roll[i]) < 0.1f), "and is level within 2.5 s");
 const float StockC450Cost = 1.5f, StockScytheCost = 0.89f, StockAgm48Cost = 0.09f, StockMmrS3Cost = 0.36f, KarambitCost = 0.65f;
 Equal(5.6f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, KarambitCost, KarambitCost, KarambitCost, KarambitCost), 2), "the Saboteur costs two C450s and four Karambits ($5.60m)");
 Equal(4.78f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockScytheCost), 2), "the Interloper costs two C450s and two Scythes ($4.78m)");
