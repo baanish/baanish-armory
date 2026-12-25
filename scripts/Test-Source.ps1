@@ -32,11 +32,11 @@ foreach ($name in $sourceFiles) {
     }
 }
 
-$baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.7.1.json') -Raw | ConvertFrom-Json
-if ($baseline.schemaVersion -ne 1 -or $baseline.modVersion -cne '0.7.1' -or
+$baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.8.0.json') -Raw | ConvertFrom-Json
+if ($baseline.schemaVersion -ne 1 -or $baseline.modVersion -cne '0.8.0' -or
     $baseline.unityVersion -cne '2022.3.62f2' -or $baseline.hashPolicy -cne 'png-bytes;other-files-utf8-lf-no-bom' -or
     @($baseline.files).Count -ne 71) {
-    throw 'Expected the reviewed 0.7.1 baseline schema, versions, hash policy and 71 authored files.'
+    throw 'Expected the reviewed 0.8.0 baseline schema, versions, hash policy and 71 authored files.'
 }
 $modFolder = 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $expected = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)

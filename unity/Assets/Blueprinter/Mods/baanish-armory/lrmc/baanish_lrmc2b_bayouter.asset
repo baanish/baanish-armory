@@ -16,6 +16,7 @@ MonoBehaviour:
   jsonKey: baanish_lrmc2b_bayouter
   info: {fileID: 11400000, guid: f4c41cc0e35d24742be0eda06a98fbb5, type: 2}
   mountName: LRMC-2B Assassin
+  description: 
   ammo: 1
   turret: 0
   missileBay: 1

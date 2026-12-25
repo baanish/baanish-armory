@@ -6,8 +6,8 @@ param(
 )
 
 # Generates every Armory model and its baked maps from art/source into .local, where the Unity authoring steps
-# (LanceAssetBuild.Author, EyeballVisualImport.Author, KarambitAssetBuild.Author) read them. Needs Blender 4.2 or
-# later with a GPU Cycles device, and Python with Pillow.
+# (LanceAssetBuild.Author, EyeballVisualImport.Author, KarambitAssetBuild.Author, Lrmc2ModelImport.Import) read them. Needs Blender 4.2 or
+# later with a GPU Cycles device, and Python with Pillow, NumPy and SciPy.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $workspace = Split-Path -Parent $PSScriptRoot
@@ -18,6 +18,7 @@ $stencils = Join-Path $work 'stencils'
 $lanceExport = Join-Path $local 'lance-export'
 $eyeballArt = Join-Path $local 'eyeball-art'
 $karambitArt = Join-Path $local 'karambit-art'
+$razorExport = Join-Path $local 'razor-export'
 
 function Invoke-Step([string]$name, [string]$file, [string[]]$arguments) {
     Write-Host "== $name"
@@ -31,7 +32,7 @@ function Invoke-Blender([string]$name, [string]$script, [string[]]$arguments, [s
     Invoke-Step $name $BlenderPath ($prefix + @('--python-exit-code', '1', '--python', (Join-Path $source $script), '--') + $arguments)
 }
 
-foreach ($folder in @($stencils, $lanceExport, $eyeballArt, $karambitArt)) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
+foreach ($folder in @($stencils, $lanceExport, $eyeballArt, $karambitArt, $razorExport)) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
 Invoke-Step 'stencils' $PythonPath @((Join-Path $source 'stencils.py'), $stencils)
 
 $lanceModel = Join-Path $work 'lance-model'
@@ -50,4 +51,8 @@ Invoke-Step 'Karambit mesh' $PythonPath @((Join-Path $source 'karambit/build_kar
 Invoke-Blender 'Karambit' 'karambit/model_karambit.py' @($karambitMesh, $karambitArt, $stencils)
 Copy-Item -LiteralPath (Join-Path $karambitMesh 'karambit-icon.png') -Destination $karambitArt -Force
 Invoke-Blender 'Karambit lane rail' 'karambit/model_rail.py' @($karambitArt, $stencils)
-Write-Host "Armory art written to $lanceExport, $eyeballArt and $karambitArt"
+
+Invoke-Blender 'Razor airframe' 'razor/export_razor.py' @($razorExport)
+Invoke-Step 'Razor paint' $PythonPath @((Join-Path $source 'razor/paint_razor.py'), $razorExport)
+Invoke-Step 'LRMC icon' $PythonPath @((Join-Path $source 'razor/razor_icon.py'))
+Write-Host "Armory art written to $lanceExport, $eyeballArt, $karambitArt and $razorExport"

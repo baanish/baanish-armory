@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Baanish.Karambit;
 
-[BepInPlugin(PluginGuid, "SAAM-18 Karambit", "0.7.1")]
+[BepInPlugin(PluginGuid, "SAAM-18 Karambit", "0.8.0")]
 public sealed class KarambitPlugin : BaseUnityPlugin
 {
     public const string PluginGuid = "dev.baanish.karambit";
@@ -117,8 +117,14 @@ public sealed class KarambitPlugin : BaseUnityPlugin
     {
         private static void Postfix(Missile __instance)
         {
-            if (Lrmc2Policy.IsCarrier(__instance.definition?.jsonKey))
-                Lrmc2Animation.Unfold(__instance.transform);
+            string? key = __instance.definition?.jsonKey;
+            if (!Lrmc2Policy.IsCarrier(key))
+                return;
+            RazorHang? hang = RazorHang.JustLeft(__instance.owner, key, __instance.startOffsetFromOwner);
+            if (hang != null)
+                RazorFlip.Begin(__instance, hang);
+            else
+                Lrmc2Animation.Unfold(__instance.transform, RazorPolicy.UprightUnfoldDelay, 1f);
         }
     }
 

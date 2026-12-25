@@ -174,11 +174,101 @@ Equal(true, Lrmc2Policy.IsCarrier("baanish_lrmc4s") && Lrmc2Policy.SpreadsRounds
 Equal(true, Lrmc2Policy.ReleasesInTandem("baanish_lrmc4s") && Lrmc2Policy.ReleasesInTandem("baanish_lrmc4g") && !Lrmc2Policy.ReleasesInTandem("baanish_lrmc2"), "the tandem-loaded carriers stagger their rounds; the Interloper does not");
 Equal(9.81f * 5f / 300f, Lrmc2Policy.BodyRateLimit(10f, 5f, 300f), "LRMC-2 cruise: 5 g at 300 m/s holds pitch and yaw under 9.4 degrees per second");
 Equal(10f * MathF.PI / 180f, Lrmc2Policy.BodyRateLimit(10f, 5f, 100f), "LRMC-2 at 100 m/s is held by its 10 degree per second turn rate");
-var pusherExtension = ShoeExtensionKeys(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
+string[] interloper = File.ReadAllLines(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
+var pusherExtension = ClipKeysX(interloper, "Position", "ShoesR");
 float fullExtension = pusherExtension.Max(key => key.X);
 Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExtension - key.X < 1e-4f).Time, "rounds leave at the first Interloper clip key with the pushers fully extended");
-const float StockC450Cost = 1.5f, StockScytheCost = 0.89f, StockMmrS3Cost = 0.36f;
-Equal(4.25f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockMmrS3Cost), 2), "the Assassin costs two C450s, a Scythe and an MMR-S3 ($4.25m)");
+foreach (string side in new[] { "R", "L" })
+{
+    var shoe = ClipKeysX(interloper, "Position", "Shoes" + side);
+    float[] times = Enumerable.Range(0, 961).Select(i => i * 0.01f).ToArray();
+    foreach (string arm in new[] { "Aft", "Fwd" })
+    {
+        float[][] stages = Enumerable.Range(0, 3).Select(k => ClipKeysX(interloper, "Scale", $"Stage{k}{arm}{side}")).Select(keys => times.Select(t => At(keys, t)).ToArray()).ToArray();
+        float[] gaps = times.Select((t, i) => stages[2][i] - MathF.Abs(At(shoe, t))).ToArray();
+        Equal(true, gaps.Max() - gaps.Min() < 1e-4f, $"the {arm} {side} pusher arm ends on its shoe through the whole push and pull-back, between keys too");
+        Equal(true, stages[2].Max() - stages[2].Min() > 0.6f && times.Select((_, i) => MathF.Abs(stages[0][i] * 3f - stages[2][i]) + MathF.Abs(stages[1][i] * 1.5f - stages[2][i])).Max() < 2e-4f,
+            $"the {arm} {side} pusher arm's three stages share the reach equally");
+        float outward = side == "R" ? 1f : -1f;
+        (float X, float Y, float Z) shoeRest = PartPosition("Shoes" + side);
+        foreach (string level in new[] { "", "_LOD1", "_LOD2" })
+            foreach (float t in new[] { 4.9f, 5.3f, Lrmc2Policy.PushersExtendedClipTime, 6.7f })
+            {
+                float shoeInner = At(shoe, t) * outward - PartEnd("Shoes" + side + level, 1f), shoeOuter = At(shoe, t) * outward + PartEnd("Shoes" + side + level, 1f);
+                for (int k = 0; k < 3; k++)
+                {
+                    string stage = $"Stage{k}{arm}{side}";
+                    (float X, float Y, float Z) root = PartPosition(stage);
+                    float length = At(ClipKeysX(interloper, "Scale", stage), t);
+                    float start = (root.X + length * PartEnd(stage + level, -outward)) * outward, end = (root.X + length * PartEnd(stage + level, outward)) * outward;
+                    Equal((0.011f, shoeRest.Y, MathF.Round(shoeRest.Z + (arm == "Aft" ? -0.925f : 0.925f), 3)), (MathF.Round(start, 3), root.Y, MathF.Round(root.Z, 3)),
+                        $"{stage}{level} starts on the keel, in line with its shoe, at {t} s");
+                    Equal(true, end > start + 0.01f && (k < 2 ? end < shoeOuter : end > shoeInner - 1e-3f && end < shoeOuter + 1e-3f), $"{stage}{level} runs towards its shoe{(k < 2 ? "" : " and ends on it")} at {t} s");
+                }
+            }
+    }
+}
+foreach (string door in new[] { "BayDoorRUpper", "BayDoorRLower", "BayDoorLUpper", "BayDoorLLower" })
+{
+    string[] clip = File.ReadAllLines(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/Interloper.anim"));
+    int path = Array.FindIndex(clip, line => line == "    path: " + door);
+    string[] keys = clip[Array.FindLastIndex(clip, path, line => line == "  - curve:")..path];
+    string[] Field(string name) => keys.Where(line => line.StartsWith($"        {name}: ")).Select(line => line[(10 + name.Length)..]).ToArray();
+    string[] pose = Field("value");
+    Equal(true, float.Parse(Field("time")[1], System.Globalization.CultureInfo.InvariantCulture) >= 3.4f && pose[0] == pose[1] && pose[0] == pose[^1] &&
+        new[] { Field("outSlope")[0], Field("inSlope")[1] }.All(slope => slope == "{x: 0, y: 0, z: 0, w: 0}"),
+        $"{door} holds shut until the release opens it, and shuts fully after");
+}
+foreach ((string key, float cost, string name) in new[] { ("baanish_lrmc2", 5f, "Interloper"), ("baanish_lrmc2b", 4.75f, "Assassin"), ("baanish_lrmc4g", 4f, "Trojan"), ("baanish_lrmc4s", 6f, "Saboteur") })
+{
+    string definition = Path.Combine(RepoRoot(), "unity/Assets/Blueprinter/Mods/baanish-armory/lrmc", key + "_definition.asset");
+    Equal(cost, AssetValue(definition, "value"), $"the {name} costs {cost} million dollars");
+    Equal(0.01f, AssetValue(definition, "radarSize"), $"the {name} has a radar cross-section of 0.010");
+}
+
+Equal("8", string.Join(",", BaanishArmory.Editor.ModdedAircraftMounts.For("baanish_karambit_2_external").Single(h => h.aircraft == "qs46").sets),
+    "the QS-46 Vandal carries a two-round Karambit rack on each wing root pylon");
+
+static string Hung(string mount, string aircraft, int set, (float, float)? marker = null) =>
+    RazorPolicy.HangsInverted(mount, aircraft, set, marker, out var shift) ? FormattableString.Invariant($"{shift.forward} forward, {shift.outboard} outboard") : "upright";
+foreach (string mount in new[] { "baanish_lrmc2_single", "baanish_lrmc2b_single", "baanish_lrmc4g_single", "baanish_lrmc4s_single" })
+{
+    foreach ((string aircraft, int set) in new[] { ("Fighter1", 2), ("SmallFighter1", 3), ("EW1", 3), ("FastBomber1", 3), ("Aryx_F22E_StrikeRaptor", 9),
+        ("Aryx_F16M_KingViper", 3), ("Aryx_CargoPlane1", 1), ("SuperBuccaneerS1A_Local", 1), ("A55BEvictor_Local", 4) })
+        Equal("0.55 forward, 0 outboard", Hung(mount, aircraft, set), $"{mount} hangs upside down on {aircraft} set {set}");
+    Equal("0.85 forward, 0 outboard", Hung(mount, "Multirole1", 4), $"{mount} clears the Ifrit's flap brake");
+    Equal("0.55 forward, 0.02 outboard", Hung(mount, "Aryx_F22E_StrikeRaptor", 8), $"{mount} clears the F-22E's inner gear door");
+    Equal("upright", Hung(mount, "Multirole1", 5), $"{mount} stays upright on a set that is not listed");
+    Equal("upright", Hung(mount, "Darkreach", 1), $"{mount} stays upright on an aircraft that is not listed");
+}
+foreach (string mount in new[] { "baanish_praetor_lrmc2_16", "baanish_praetor_lrmc4g_16", "baanish_centurion_pack_armory_lrmc2_fwd",
+    "baanish_centurion_pack_armory_lrmc4g_aft", "baanish_lrmc2_bay", "baanish_lrmc2_bayaft", "baanish_lrmc2_bayouter", "baanish_lrmc2_chimera", "baanish_karambit_4_external" })
+    Equal("upright", Hung(mount, "Multirole1", 4), $"{mount} never hangs upside down");
+Equal(0.064f, MathF.Round(RazorPolicy.HungHeight, 4), "a hung Razor's belly sits 60 mm below where its back would be");
+foreach (string key in new[] { "baanish_lrmc2", "baanish_lrmc2b", "baanish_lrmc4g", "baanish_lrmc4s" })
+{
+    // RazorHang.Hang places the hung model, and RazorFlip.Draw the first pose of the missile that spawns at the seat.
+    (float mountedY, float mountedZ) = ModelPosition(key + "_single.prefab");
+    (float flyingY, float flyingZ) = ModelPosition(key + ".prefab");
+    (float seatY, float seatZ) = RazorPolicy.HungSeatMove((mountedY, mountedZ), (flyingY, flyingZ));
+    float hungY = seatY + flyingY + RazorPolicy.HungModelRise, hungZ = seatZ + flyingZ;
+    float firstY = seatY + flyingY + RazorPolicy.BalanceHeight * (1f - MathF.Cos(RazorPolicy.ModelRoll(0f, 1f) * MathF.PI / 180f));
+    Equal(MathF.Round(hungY, 4), MathF.Round(firstY, 4), $"{key} is drawn at the same height on the pylon and in its first flight pose");
+    Equal(MathF.Round(mountedY + RazorPolicy.HungHeight, 4), MathF.Round(hungY, 4), $"{key} hangs 60 mm below its upright place");
+    Equal(MathF.Round(mountedZ, 4), MathF.Round(hungZ, 4), $"{key} hangs at its mount's own distance forward");
+}
+Equal(-180f, RazorPolicy.PastUpright(0f), "a released Razor starts upside down");
+Equal(-90f, MathF.Round(RazorPolicy.PastUpright(0.5f), 1), "and rolls at a steady 180 degrees per second until its wings open");
+Equal(90f, MathF.Round(RazorPolicy.ModelRoll(0.5f, RazorPolicy.Side(3f)), 1), "on the right it turns back from +180 degrees, its belly, uppermost while it hangs, towards the right wingtip");
+Equal(-90f, MathF.Round(RazorPolicy.ModelRoll(0.5f, RazorPolicy.Side(-3f)), 1), "on the left it mirrors that");
+Equal((1f, -1f), (RazorPolicy.LaunchSide((9f, -1f, -3f), (0f, 0f, -1f)), RazorPolicy.LaunchSide((9f, -1f, 3f), (0f, 0f, -1f))), "a Razor's side comes from where it left an aircraft flying east: right to the south, left to the north");
+float[] roll = Enumerable.Range(0, 801).Select(i => RazorPolicy.PastUpright(i * 0.005f)).ToArray();
+int peak = Array.IndexOf(roll, roll.Max());
+Equal(1.00f, MathF.Round(Array.FindIndex(roll, a => a >= 0f) * 0.005f, 2), "Razor passes upright 1 s after the shove");
+Equal(1.215f, MathF.Round(peak * 0.005f, 3), "Razor is furthest past upright just after 1.2 s");
+Equal(21f, MathF.Round(roll[peak]), "Razor over-rotates by 21 degrees");
+Equal(-2.3f, MathF.Round(roll.Skip(peak).Min(), 1), "then swings 2.3 degrees the other way");
+Equal(true, Enumerable.Range(500, 300).All(i => MathF.Abs(roll[i]) < 0.1f), "and is level within 2.5 s");
 Equal(180000f, BaanishArmory.Editor.Lrmc2Stats.CarrierRange(600f, 300f), "a carrier's 600 s burn at 300 m/s cruise shows as 180 km (97.2 nm)");
 (float pierce, float yield) stockScythe = (400f, 19f), stockAgm48 = (1550f, 9f), stockMmrS3 = (400f, 11f);
 Equal((6200f, 36f), Lrmc2Policy.PayloadDamage(new[] { stockAgm48, stockAgm48, stockAgm48, stockAgm48 }), "the Trojan's panel lists four AGM-48s' damage (AP 6200, HE 36 kg)");
@@ -187,17 +277,61 @@ Console.WriteLine($"PASS: {checks} Karambit and LRMC-2 profile, policy, seeker-e
 
 static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "../.."));
 
-// The pusher shoe's outward travel at each key of the Interloper clip, read from the Unity asset.
-static List<(float Time, float X)> ShoeExtensionKeys(string clip)
+static float AssetValue(string asset, string field) => float.Parse(File.ReadLines(asset).Single(line => line.StartsWith("  " + field + ": "))[(field.Length + 4)..],
+    System.Globalization.CultureInfo.InvariantCulture);
+
+// Height and distance forward of the carrier model from its prefab's root object, in metres, read from the Unity asset.
+Equal(("0.4 forward, 0.03 outboard", "0.85 forward, 0 outboard", "upright"),
+    (Hung("baanish_lrmc2_single", "AnotherMod", 1, (0.4f, 0.03f)), Hung("baanish_lrmc2_single", "Multirole1", 4, (0.4f, 0.03f)), Hung("baanish_lrmc2_bay", "AnotherMod", 1, (0.4f, 0.03f))),
+    "a hardpoint's marker hangs a single LRMC upside down with its own shift, but never moves a listed pylon or turns a bay mount");
+static (float Y, float Z) ModelPosition(string prefab)
 {
-    string[] lines = File.ReadAllLines(clip);
-    int positions = Array.FindIndex(lines, line => line == "  m_PositionCurves:");
-    int shoe = Array.FindIndex(lines, positions, line => line == "    path: PusherRFwd/PusherRFwdShoe");
-    int start = Array.FindLastIndex(lines, shoe, line => line == "  - curve:");
-    List<(float, float)> keys = new();
-    for (int i = start; i < shoe; i++)
+    string text = File.ReadAllText(Path.Combine(RepoRoot(), "unity/Assets/Blueprinter/Mods/baanish-armory/lrmc", prefab)).Replace("\r", "");
+    float Number(string value) => float.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+    float Placed(string axis) => Number(System.Text.RegularExpressions.Regex.Matches(text, $@"propertyPath: m_LocalPosition\.{axis}\n\s+value: (\S+)").Single().Groups[1].Value);
+    var scale = System.Text.RegularExpressions.Regex.Matches(text, @"m_LocalScale: \{x: \S+, y: (\S+), z: (\S+)\}(?:(?!\n---)[\s\S])*?m_Father: \{fileID: 0\}").Single();
+    return (Placed("y") * Number(scale.Groups[1].Value), Placed("z") * Number(scale.Groups[2].Value));
+}
+
+// A part's position or scale along X at each key of a clip, and the slopes either side, read from the Unity asset.
+static List<(float Time, float X, float In, float Out)> ClipKeysX(string[] lines, string kind, string part)
+{
+    int end = Array.IndexOf(lines, "    path: " + part, Array.IndexOf(lines, $"  m_{kind}Curves:"));
+    int start = Array.FindLastIndex(lines, end, line => line == "  - curve:");
+    float X(int line) => float.Parse(lines[line].Split("x: ")[1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
+    List<(float, float, float, float)> keys = new();
+    for (int i = start; i < end; i++)
         if (lines[i].StartsWith("        time: "))
-            keys.Add((float.Parse(lines[i][14..], System.Globalization.CultureInfo.InvariantCulture),
-                float.Parse(lines[i + 1].Split("x: ")[1].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture)));
+            keys.Add((float.Parse(lines[i][14..], System.Globalization.CultureInfo.InvariantCulture), X(i + 1), X(i + 2), X(i + 3)));
     return keys;
+}
+
+// Where a part rests in the Interloper prefab, which holds for any channel its clip has no curve for.
+static (float X, float Y, float Z) PartPosition(string part)
+{
+    string prefab = File.ReadAllText(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/baanish_lrmc2_interloper.prefab")).Replace("\r", "");
+    string id = System.Text.RegularExpressions.Regex.Match(prefab, $@"--- !u!1 &(-?\d+)\n(?:(?!\n---)[\s\S])*?\n  m_Name: {part}\n").Groups[1].Value;
+    var at = System.Text.RegularExpressions.Regex.Match(prefab, $@"\nTransform:\n(?:(?!\n---)[\s\S])*?m_GameObject: \{{fileID: {id}\}}(?:(?!\n---)[\s\S])*?m_LocalPosition: \{{x: (\S+), y: (\S+), z: (\S+)\}}");
+    float Axis(int group) => float.Parse(at.Groups[group].Value, System.Globalization.CultureInfo.InvariantCulture);
+    return (Axis(1), Axis(2), Axis(3));
+}
+
+// How far a part's mesh reaches along X from its own origin, on the given side.
+static float PartEnd(string part, float side)
+{
+    string meshes = File.ReadAllText(Path.Combine(RepoRoot(), "unity/Assets/BaanishArmory/Lrmc2/baanish_lrmc2_interloper_mesh.asset")).Replace("\r", "");
+    int mesh = meshes.IndexOf($"  m_Name: baanish_lrmc2_{part}\n");
+    var bounds = System.Text.RegularExpressions.Regex.Match(meshes[meshes.IndexOf("\n  m_LocalAABB:", mesh)..], @"m_Center: \{x: ([^,]+),.*\n\s+m_Extent: \{x: ([^,]+),");
+    return float.Parse(bounds.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) + side * float.Parse(bounds.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+}
+
+// The value Unity plays at time t: a cubic between the two keys around it.
+static float At(List<(float Time, float X, float In, float Out)> keys, float t)
+{
+    int next = keys.FindIndex(key => key.Time > t);
+    if (next <= 0)
+        return next == 0 ? keys[0].X : keys[^1].X;
+    var (a, b) = (keys[next - 1], keys[next]);
+    float span = b.Time - a.Time, u = (t - a.Time) / span, v = 1f - u;
+    return v * v * ((1f + 2f * u) * a.X + u * span * a.Out) + u * u * ((1f + 2f * v) * b.X - v * span * b.In);
 }

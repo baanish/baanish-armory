@@ -16,6 +16,7 @@ MonoBehaviour:
   jsonKey: baanish_lrmc4g_bayouter
   info: {fileID: 11400000, guid: 1c1afb2d9041c694c8d24f5a08991df3, type: 2}
   mountName: LRMC-4G Trojan
+  description: 
   ammo: 1
   turret: 0
   missileBay: 1

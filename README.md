@@ -2,11 +2,11 @@
 
 A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, SAAM-18 Karambit intercepts cruise missiles and other airborne targets, and the LRMC carriers fly missiles out to a distant target and release them close in.
 
-Requires Nuclear Option 0.35, BepInEx 5 (Windows x64), and [Blueprinter 2.2.0](https://github.com/nikkorap/NOBlueprinter-Releases).
+Requires Nuclear Option 0.35.4, BepInEx 5 (Windows x64), and [Blueprinter 2.2.0](https://github.com/nikkorap/NOBlueprinter-Releases).
 
 ## Install
 
-Download `baanish-armory_0.7.1-manual-install.zip` from the [0.7.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.7.1). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
+Download `baanish-armory_0.8.0-manual-install.zip` from the [0.8.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.0). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
@@ -67,6 +67,7 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - FS-41 Eclipse: 6-round mounts in the forward and rear bays; 2-, 4- or 6-round racks on the wing glove and wing pylons.
   - F-99 Shrike: a 4-round mount in the weapon bay; 2-round racks on the inner and outer wing pylons, a 4-round rack on the centreline pylon.
   - A-55B Evictor: a 6-round mount in the forward bay or across the combined bays, 2-round racks on the inner, middle and outer wing pylons.
+  - QS-46 Vandal: a 2-round rack on each wing root pylon.
   - KR-33 Agni: 2- or 4-round racks on the inner wing pylons, 2-round racks on the middle wing pylons and wingtips.
 - **Cost:** $650,000 per round. External empty racks add $10,000 (x2), $20,000 (x4), or $30,000 (x6); internal bay mounts add $0.
 - **Mass and signature:** 90 kg launch mass (62.31 kg dry). Internal mounts add 0 drag, 0 RCS and no rack mass. External racks weigh 255/75 kg (x2), 510/150 kg (x4), or 765/225 kg (x6) loaded/empty, and add drag 0.225/0.1 (x2), 0.45/0.2 (x4), or 0.675/0.3 (x6) and RCS 0.03/0.015 (x2), 0.06/0.03 (x4), or 0.09/0.045 (x6) loaded/empty.
@@ -75,14 +76,14 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
 
 ### LRMC carriers
 
-Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body with folding wings and two internal bays. A carrier rides the launching jet's radar (or its side's datalink track) low over the terrain at 300 m/s, then opens its bays 5 miles from the target and releases the missiles it carries.
+Four long range missile carriers on one 5 m airframe, Razor, with folding wings and two internal bays. A carrier rides the launching jet's radar (or its side's datalink track) low over the terrain at 300 m/s, then opens its bays 5 miles from the target and releases the missiles it carries.
 
 | Carrier | Payload | Targets | Cost |
 | --- | --- | --- | --- |
-| LRMC-2 Interloper | 2 AAM-29 Scythe | aircraft, spread over two | $4.78m |
-| LRMC-2B Assassin | 1 AAM-29 Scythe, 1 MMR-S3 | aircraft, one radar and one infrared round | $4.25m |
-| LRMC-4G Trojan | 4 AGM-48 | ground vehicles and ships, spread over four | $3.36m |
-| LRMC-4S Saboteur | 4 SAAM-18 Karambit | aircraft, spread over four | $5.60m |
+| LRMC-2 Interloper | 2 AAM-29 Scythe | aircraft, spread over two | $5m |
+| LRMC-2B Assassin | 1 AAM-29 Scythe, 1 MMR-S3 | aircraft, one radar and one infrared round | $4.75m |
+| LRMC-4G Trojan | 4 AGM-48 | ground vehicles and ships, spread over four | $4m |
+| LRMC-4S Saboteur | 4 SAAM-18 Karambit | aircraft, spread over four | $6m |
 
 - **Carriage on stock aircraft:** one carrier per pylon or bay hardpoint:
   - KR-67 Ifrit: inner wing pylons
@@ -92,7 +93,8 @@ Four long range missile carriers on one 5 m airframe, the stock ALM-C450 body wi
   - Alkyon AB-4: wing pylons
   - SFB-81 Darkreach: inner front, inner rear and outer weapon bays (six carriers)
 - **Carriage on aircraft from other mods**, offered when that mod is installed: F-22E Strike Raptor inner and outer wing pylons, F-16M King Viper mid wing pylons, SB-3 Super Buccaneer and A-55B Evictor inner wing pylons, MC-260 Chimera wing pylons and bomb bays. Each Chimera bomb bay carries two in tandem, four across both bays.
-- **Mass and reach:** 1,300 kg per carrier. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
+- **Mass, signature and reach:** 1,300 kg per carrier, 1,330 kg with its pylon rack. Radar cross-section 0.010 for the missile. The motor burns for 600 s, a 180 km cruise reach. AI pilots launch one only inside 100 km.
+- **Pylon carriage:** the carrier hangs upside down under a short adapter. After launch it drops clear, rolls upright and unfolds its wings within about 2 seconds. In a bay it rides upright.
 - **Warning:** the target gets no missile warning until the carrier is inside 15 miles. From there the carrier shows on its radar warning receiver, even after the target has jammed the lock.
 - **Jamming:** a carrier that loses its lock to jamming flies on without a target and releases only if a hostile aircraft crosses within 5 miles and 60 degrees of its nose.
 - **Damage:** the carrier body is inert. All its damage comes from the missiles it releases.
@@ -122,7 +124,7 @@ The VL-49 Tarantula has no Armory mount, so it keeps its stock presets only.
 
 ## Compatibility and known limits
 
-The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. Multiplayer is tested for the LRMC carriers only (a two-player session over Steam); the rest is untested.
+The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. The LRMC carriers, Karambit and Eyeball-XL are tested in two-player multiplayer.
 
 ## Development and licensing
 

@@ -23,8 +23,11 @@ MonoBehaviour:
     antiAir: 0
     antiMissile: 0
     antiRadar: 0
+  leadershipPriority: 0
+  positionOrder: 0
   jsonKey: baanish_lrmc2b
   WorkshopTag: 
+  RichPresenceOverride: 
   unitName: LRMC-2B Assassin
   bogeyName: 
   description: Long range missile carrier. Rides the launching jet's radar to its
@@ -33,7 +36,7 @@ MonoBehaviour:
   code: MSL
   visibleRange: 1500
   iconRange: 0
-  radarSize: 0.02
+  radarSize: 0.01
   friendlyIcon: {fileID: 21300000, guid: d855f1fb014a459419b2a825e784f9e0, type: 2}
   hostileIcon: {fileID: 21300000, guid: d855f1fb014a459419b2a825e784f9e0, type: 2}
   mapIcon: {fileID: 21300000, guid: 8795293119d120f4b9f339517324babf, type: 2}
@@ -47,16 +50,19 @@ MonoBehaviour:
   length: 5
   width: 3.2
   height: 0.6
-  value: 4.25
+  value: 4.75
   mass: 1300
   manpower: 0
   armorTier: 0.1
   damageTolerance: 0
+  impactTolerance: 50
   CanSlingLoad: 0
   unitPrefab: {fileID: 1709254077376921, guid: cc5d00a62078a064f9aea45c2059297c, type: 3}
   spawnOffset: {x: 0, y: 0.327, z: 0}
+  IgnoreSubmergeDamage: 0
   disabled: 0
   isEventContent: 0
   dontAutomaticallyAddToEncyclopedia: 0
+  ShowInEncyclopedia: 1
   minEditorHeight: 0
   maxEditorHeight: 10000
