@@ -160,6 +160,23 @@ internal static class Lrmc2Policy
         return targets;
     }
 
+    // Moves a round whose target died after AssignTargets, and every later round that shared it, to the nearest live hostile
+    // no other round has, else to the nearest live one. False when nothing is left to fire at.
+    public static bool ReplaceDeadTarget<T>(T[] targets, int round, IEnumerable<(T unit, float distance)> live) where T : class
+    {
+        T dead = targets[round];
+        List<(T unit, float distance)> nearest = new(live);
+        if (nearest.Count == 0)
+            return false;
+        nearest.Sort((a, b) => a.distance.CompareTo(b.distance));
+        int spare = nearest.FindIndex(candidate => Array.IndexOf(targets, candidate.unit) < 0);
+        T replacement = nearest[Math.Max(spare, 0)].unit;
+        for (int i = round; i < targets.Length; i++)
+            if (targets[i].Equals(dead))
+                targets[i] = replacement;
+        return true;
+    }
+
     // Two rounds bound for targets on the far side from their own bays cross under the carrier once they steer, and collide;
     // swapped, each turns away from the other. Sides are signed distances to the carrier's right.
     public static bool RoundsCross(float seatSide0, float targetSide0, float seatSide1, float targetSide1) =>

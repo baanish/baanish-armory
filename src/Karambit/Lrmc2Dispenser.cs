@@ -110,6 +110,9 @@ internal static class Lrmc2Dispenser
             }
             if (carrier.IsServer)
             {
+                if ((targets[i] == null || targets[i].disabled) &&
+                    !Lrmc2Policy.ReplaceDeadTarget(targets, i, KnownHostilesInRange(carrier, SeatWeapon(seats[0], type).targetRequirements.maxRange)))
+                    break;
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
                 Vector3 velocity = carrier.rb.linearVelocity + side * ejectSpeed;
                 Unit roundTarget = prefabs[i].GetComponent<IRSeeker>() != null ? InfraredTarget(carrier, stowed[i].position, targets[i]) : targets[i];
