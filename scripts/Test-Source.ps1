@@ -20,6 +20,11 @@ foreach ($name in $sourceFiles) {
     }
     $path = Join-Path $workspacePath $name
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing public source file: $name" }
+    for ($current = $path; $current; $current = Split-Path -Parent $current) {
+        if ((Get-Item -LiteralPath $current -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Redirected source input: $current"
+        }
+    }
     if ($name.EndsWith('.ps1', [StringComparison]::OrdinalIgnoreCase)) {
         $parseErrors = $null
         [void][Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$parseErrors)

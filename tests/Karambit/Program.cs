@@ -171,7 +171,8 @@ Equal(Lrmc2Policy.PushersExtendedClipTime, pusherExtension.First(key => fullExte
 const float StockC450Cost = 1.5f, StockScytheCost = 0.89f, StockMmrS3Cost = 0.36f;
 Equal(4.25f, MathF.Round(BaanishArmory.Editor.Lrmc2Stats.CarrierCost(StockC450Cost, StockScytheCost, StockMmrS3Cost), 2), "the Assassin costs two C450s, a Scythe and an MMR-S3 ($4.25m)");
 Equal(180000f, BaanishArmory.Editor.Lrmc2Stats.CarrierRange(600f, 300f), "a carrier's 600 s burn at 300 m/s cruise shows as 180 km (97.2 nm)");
-(float pierce, float yield) stockScythe = (400f, 19f), stockMmrS3 = (400f, 11f);
+(float pierce, float yield) stockScythe = (400f, 19f), stockAgm48 = (1550f, 9f), stockMmrS3 = (400f, 11f);
+Equal((6200f, 36f), Lrmc2Policy.PayloadDamage(new[] { stockAgm48, stockAgm48, stockAgm48, stockAgm48 }), "the Trojan's panel lists four AGM-48s' damage (AP 6200, HE 36 kg)");
 Equal((800f, 30f), Lrmc2Policy.PayloadDamage(new[] { stockScythe, stockMmrS3 }), "the Assassin's panel lists a Scythe's and an MMR-S3's damage (AP 800, HE 30 kg)");
 Console.WriteLine($"PASS: {checks} Karambit and LRMC-2 profile, policy, seeker-envelope, target-selection, sticky-lock, jammer and bounded-turn model characterization checks.");
 
