@@ -94,7 +94,7 @@ The build and packaging checks pin version `0.7.1`. For a new version, update th
 
 ## Tests and checks
 
-GitHub Actions (`.github/workflows/ci.yml`) runs three offline checks on `windows-latest`:
+GitHub Actions (`.github/workflows/ci.yml`) runs three offline checks on `ubuntu-latest`:
 
 ```powershell
 ./scripts/Test-Source.ps1
@@ -102,9 +102,9 @@ dotnet run --project tests/Karambit/Karambit.Tests.csproj -c Release
 ./tests/Release/PrepareRelease.Tests.ps1
 ```
 
-- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, checks the file path allowlist and PowerShell syntax, checks required public files, and verifies the 71 baseline hashes in `config/prototype-baseline-0.7.1.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
-- `tests/Karambit/Karambit.Tests.csproj` links `src/Karambit/KarambitPolicy.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, and a 2D cruise-capture model.
-- `tests/Release/PrepareRelease.Tests.ps1` creates a temporary git fixture under `.local/tests/`, builds a stub `Baanish.Armory.dll`, runs `Prepare-Release.ps1`, and checks the 11-file release output, NOMM metadata, the catalog listing, the 6 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
+- `Test-Source.ps1` compares `git ls-files` against `config/release-source-files.txt`, rejects build outputs and game folders, checks PowerShell syntax, and verifies the 71 baseline hashes in `config/prototype-baseline-0.7.1.json` plus `modinfo.json` and Unity editor versions. It also pins every published weapon and mount key (`jsonKey` in the Blueprinter assets): missions, saved loadouts and other mods refer to them, so renaming one fails the check.
+- `tests/Karambit/Karambit.Tests.csproj` links `KarambitPolicy.cs`, `Lrmc2Policy.cs` and the Unity editor's `Lrmc2Stats.cs` into a `net8.0` executable and runs characterization checks on `SelectProfile`, `InSeekerEnvelope`, `PickCandidate`, `KeepLock`, `DecayJam`, `CruiseAltitude`, `TerrainLookAhead`, `CruiseTrim`, `CruisePitch`, a 2D cruise-capture model, and the LRMC carriers' warning, guidance, retarget and release rules.
+- `tests/Release/PrepareRelease.Tests.ps1` creates a git fixture under `.local/tests/`, deleted when the checks pass, builds a stub `Baanish.Armory.dll`, runs `Prepare-Release.ps1`, and checks the 11-file release output, NOMM metadata, the catalog listing, the 6 entries of each install ZIP, and rejection of missing, tampered, or stale inputs.
 
 [TESTING.md](TESTING.md) records the in-game checks for each weapon, their latest results, and how to repeat each by hand.
 

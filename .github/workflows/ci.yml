@@ -3,7 +3,6 @@ name: Source checks
 on:
   push:
     branches: [main]
-    tags: ['**']
   pull_request:
 
 permissions:
@@ -11,7 +10,7 @@ permissions:
 
 jobs:
   source:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
       run:

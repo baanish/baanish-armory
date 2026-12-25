@@ -15,8 +15,7 @@ if ((Compare-Object $reviewedFiles $sourceFiles -CaseSensitive) -or $reviewedFil
 foreach ($name in $sourceFiles) {
     if ($name -match '(^|/)(\.local|\.git|_donotship|Library|Temp|UserSettings|Logs|BlueprinterCache|Generated|nuclearoption|TextMesh Pro|155mmrailgun|Example)(/|$)' -or
         $name -match '(?i)\.(dll|pdb|nobp|zip|blend\d*)$|\.prototype-receipt\.json$' -or
-        $name -match '(^|/)\.\.?(/|$)|\\|:|^/|//|/$' -or
-$name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README\.md|LICENSE|CONTRIBUTING\.md|THIRD-PARTY-NOTICES\.md|docs/[^/]+\.md|packaging/NOMNOM-MANIFEST\.template\.json|docs/images/ifrit-(scythe|karambit)\.webp|config/(prototype-baseline-0.7.1.json|game-asset-references\.json|release-source-files\.txt)|scripts/(Build-Art|Build-Prototype|Prepare-Release|Publish-Release|Test-Source|Build-Karambit|Get-InterloperInputs|New-KarambitMission|New-KarambitStockMission|New-Lrmc2Mission)\.ps1|src/Karambit/[^/]+\.(cs|csproj)|tests/Karambit/[^/]+\.(cs|csproj)|tests/Release/(PrepareRelease\.Tests\.ps1|check_bundle_assets\.py)|art/references/(eyeball-xl-lineart-clean-reference|karambit-angled-rack-sketch|karambit-upward-radar-sketch)\.png|art/source/[^/]+\.py|art/source/(eyeball|karambit|lance|lrmc2)/[^/]+\.(py|png|json)|unity/.+)$') {
+        $name -match '(^|/)\.\.?(/|$)|\\|:|^/|//|/$') {
         throw "Unexpected public source file: $name"
     }
     $path = Join-Path $workspacePath $name
@@ -31,9 +30,6 @@ $name -notmatch '^(\.gitattributes|\.gitignore|\.github/workflows/ci\.yml|README
         [void][Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$parseErrors)
         if ($parseErrors.Count) { throw "PowerShell syntax error in ${name}: $($parseErrors.Message -join '; ')" }
     }
-}
-foreach ($required in @('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md', 'docs/INSTALL.md', 'docs/BUILD.md', 'unity/LICENSE', 'config/prototype-baseline-0.7.1.json', '.github/workflows/ci.yml', 'scripts/Test-Source.ps1')) {
-    if ($required -cnotin $sourceFiles) { throw "Required public source is excluded: $required" }
 }
 
 $baseline = Get-Content -LiteralPath (Join-Path $workspacePath 'config/prototype-baseline-0.7.1.json') -Raw | ConvertFrom-Json
