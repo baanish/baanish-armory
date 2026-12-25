@@ -200,6 +200,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_single.prefab.me
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_1_internal.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_1_internal.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_16_internal.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_16_internal.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_2_external.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_2_external.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/OpAddWeaponToHardpoint_2_internal.asset
@@ -220,6 +222,10 @@ unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_1_interna
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_1_internal.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_1_internal.prefab
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_1_internal.prefab.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_16_internal.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_16_internal.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_16_internal.prefab
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_16_internal.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_2_external.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_2_external.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_2_external.prefab
@@ -256,6 +262,8 @@ unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_6_interna
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_6_internal.prefab.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_definition.asset
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_definition.asset.meta
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_drum_mesh.asset
+unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_drum_mesh.asset.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_icon.png
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_icon.png.meta
 unity/Assets/Blueprinter/Mods/baanish-armory/karambit/baanish_karambit_info.asset

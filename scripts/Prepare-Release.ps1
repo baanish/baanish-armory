@@ -130,7 +130,7 @@ $inputs = & (Join-Path $PSScriptRoot 'Get-InterloperInputs.ps1') -Bundle (Join-P
 if (Compare-Object $inputs (Get-Content -LiteralPath $inputRecord) -CaseSensitive) {
     throw 'Interloper assets differ from the build. Rebuild the bundles before packaging.'
 }
-Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 316
+Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 324
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($runtimePath))
 $identity = $assembly.GetName()

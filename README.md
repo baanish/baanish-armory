@@ -58,6 +58,7 @@ A 1.815 m active-radar interceptor with a 120 mm body. Two rounds fit end to end
   - FS-12 Revoker: 20 rounds max (8 internal across mirrored 4-round bay mounts, 12 external across two 6-round wing racks; no wingtip mount).
   - FS-20 Vortex: 20 rounds max (8 internal across 2-round bay mounts, up to 12 external on inner 2- or 4-round racks and wingtip 2-round racks).
   - KR-67 Ifrit: 28 rounds max (12 internal across 6-round bay mounts, up to 16 external on 2- or 4-round racks across four wing pylons).
+  - AB-4 Alkyon: 32 rounds max, with a 16-round drum in each weapon bay.
   - Q-4D Hammerhead: 6 rounds max (4 in the main bay across 2-round mounts, 2 in the IRM-S2 bay across 1-round mounts).
 - **Carriage on aircraft from other mods**, offered when that mod is installed:
   - F-22E Strike Raptor: 6-round mounts in the left and right bays, 4-round mounts in the outer bays, 2-round mounts in the inner bays.

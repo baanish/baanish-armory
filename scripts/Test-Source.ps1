@@ -76,7 +76,7 @@ if ($modInfo.version -cne $baseline.modVersion -or $editorVersion.Count -ne 1 -o
 $publishedWeaponKeys = @('baanish_agk4_lance', 'baanish_eyeball_xl', 'baanish_karambit', 'baanish_lrmc2', 'baanish_lrmc2b', 'baanish_lrmc4g', 'baanish_lrmc4s')
 $publishedMountKeys = @(
     'baanish_agk4_lance_4pod', 'baanish_eyeball_xl_single',
-    'baanish_karambit_1_internal', 'baanish_karambit_2_external', 'baanish_karambit_2_internal', 'baanish_karambit_4_external',
+    'baanish_karambit_1_internal', 'baanish_karambit_16_internal', 'baanish_karambit_2_external', 'baanish_karambit_2_internal', 'baanish_karambit_4_external',
     'baanish_karambit_4_internal', 'baanish_karambit_6_external', 'baanish_karambit_6_internal',
     'baanish_lrmc2_bay', 'baanish_lrmc2_bayaft', 'baanish_lrmc2_bayouter', 'baanish_lrmc2_chimera', 'baanish_lrmc2_single',
     'baanish_lrmc2b_bay', 'baanish_lrmc2b_bayaft', 'baanish_lrmc2b_bayouter', 'baanish_lrmc2b_chimera', 'baanish_lrmc2b_single',
