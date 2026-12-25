@@ -159,6 +159,15 @@ Equal(true, Lrmc2Policy.RoundsCross(1f, -5f, -1f, 5f), "a right-bay round bound 
 Equal(false, Lrmc2Policy.RoundsCross(1f, 5f, -1f, -5f), "rounds bound for their own sides do not cross");
 Equal(false, Lrmc2Policy.RoundsCross(1f, -5f, -1f, -5f), "two rounds bound for one side do not cross");
 Equal("T,A,B,C", Assigned("T", 4, ("D", 4000f), ("B", 2000f), ("A", 500f), ("C", 3000f)), "LRMC-4G rounds go to its target, then the three hostiles nearest the carrier");
+string Replaced(string picks, int deadRound, params (string, float)[] live)
+{
+    string[] targets = picks.Split(',');
+    return Lrmc2Policy.ReplaceDeadTarget(targets, deadRound, live) ? string.Join(",", targets) : "none";
+}
+Equal("T,D,B,C", Replaced("T,A,B,C", 1, ("T", 100f), ("B", 200f), ("C", 300f), ("E", 900f), ("D", 800f)), "a target that dies while the bay opens gives way to the nearest hostile no other round has");
+Equal("B,A,B,B", Replaced("T,A,B,T", 0, ("A", 500f), ("B", 200f)), "with no spare hostile its rounds go to the nearest live one");
+Equal("A,A", Replaced("T,T", 0, ("A", 500f), ("B", 900f)), "both LRMC-2B rounds move to the same new target");
+Equal("none", Replaced("T,T,T,T", 0), "with nothing left alive no round is released");
 Equal("T,A,B,C", Assigned("T", 4, ("A", 500f), ("A", 500f), ("T", 100f), ("B", 600f), ("C", 700f)), "a hostile listed twice, or the target listed again, takes one slot");
 Equal(true, Lrmc2Policy.SpreadsRounds("baanish_lrmc4g"), "the LRMC-4G spreads its four AGM-48s");
 Equal(true, Lrmc2Policy.IsCarrier("baanish_lrmc4s") && Lrmc2Policy.SpreadsRounds("baanish_lrmc4s"), "the LRMC-4S flies the carrier rules and spreads its four Karambits");
