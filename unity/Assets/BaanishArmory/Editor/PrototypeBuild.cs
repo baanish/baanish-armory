@@ -80,8 +80,8 @@ namespace BaanishArmory.Editor
             GameAssetSetup.VerifyImportedReferences();
             // Blueprinter collects the karambit and lrmc subfolders into this one mod and bundle.
             var assets = BlueprinterAssets.GetModAssetPaths(ModName);
-            if (assets.Length != 158)
-                throw new InvalidDataException("Expected 33 Eyeball-XL and Lance, 46 Karambit and drone, and 79 carrier assets.");
+            if (assets.Length != 162)
+                throw new InvalidDataException("Expected 33 Eyeball-XL and Lance, 50 Karambit and drone, and 79 carrier assets.");
             foreach (var path in assets)
             {
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
@@ -175,8 +175,8 @@ namespace BaanishArmory.Editor
             }
             var registrations = manifest.Ops.Where(op => op.opId == "OpAddWeaponToHardpoint")
                 .Select(op => JsonUtility.FromJson<HardpointPayload>(op.payloadJson)).ToList();
-            if (registrations.Count != 30)
-                throw new InvalidDataException("Expected one hardpoint registration per mount: 2 here, 7 Karambit, 1 drone and 20 carrier.");
+            if (registrations.Count != 31)
+                throw new InvalidDataException("Expected one hardpoint registration per mount: 2 here, 8 Karambit, 1 drone and 20 carrier.");
             RequireRegistration(registrations, "baanish_eyeball_xl_single", new[] { ("EW1", new[] { 4 }) });
             RequireRegistration(registrations, "baanish_agk4_lance_4pod", LanceAssetBuild.Hardpoints);
             var entries = manifest.Ops.Where(op => op.opId == "OpAddToEncyclopedia")

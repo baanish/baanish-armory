@@ -5,13 +5,14 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 - **Status** is Observed when the latest run showed the behaviour, and Not yet tested when no run has.
 - **Build** is the commit on `main` whose change the run tested, with the SHA-256 prefix of the plugin DLL where it was recorded (`Baanish.Karambit.dll` through 0.6.1, with the bundle beside it).
 - **By hand** says whether a person has flown the check. A check marked no was run in game but not flown by a person.
-- The game version was not recorded for the Karambit, Lance and Eyeball-XL results, except the peak speed, 20-round salvo, reach, and Saboteur and Q-4D release checks. The LRMC carrier runs used game build 26327221 and are single player except the multiplayer check. Their builds are commits from the carrier pull request, before its squash onto `main`.
+- The game version was not recorded for the Karambit, Lance and Eyeball-XL results, except the peak speed, 20-round salvo, AB-4 salvo, reach, and Saboteur and Q-4D release checks. The LRMC carrier runs used game build 26327221 and are single player except the multiplayer check. Their builds are commits from the carrier pull request, before its squash onto `main`.
 
 | Weapon | Check | Status | Build | By hand |
 | --- | --- | --- | --- | --- |
 | SAAM-18 Karambit | [Rack rounds fire before bay rounds](#rack-rounds-fire-before-bay-rounds) | Observed | 7da402e | no |
 | SAAM-18 Karambit | [Peak speed by launch condition](#peak-speed-by-launch-condition) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
 | SAAM-18 Karambit | [20-round salvo](#20-round-salvo) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
+| SAAM-18 Karambit | [AB-4 salvo](#ab-4-salvo) | Observed | `Baanish.Armory.dll` 0b61cd30 | no |
 | SAAM-18 Karambit | [Reach against sea-skimming cruise missiles](#reach-against-sea-skimming-cruise-missiles) | Observed | #53, `Baanish.Armory.dll` 0aaae638; earlier test build, DLL 6cd9246b | no |
 | SAAM-18 Karambit | [Rounds released by the Saboteur and the Q-4D](#rounds-released-by-the-saboteur-and-the-q-4d) | Observed | #53, `Baanish.Armory.dll` 0aaae638 | no |
 | SAAM-18 Karambit | [Jammed off an aircraft](#jammed-off-an-aircraft) | Observed | `Baanish.Armory.dll` 48133bfc | no |
@@ -91,6 +92,16 @@ Repeat it by hand:
 2. Hold altitude and heading. The 20 inbound missiles spawn 2 s after the start and show as tracks at 3 s.
 3. Select all 20 tracks, select SAAM-18 and use burst fire at once to send all 20, while the missiles are 20 to 22 km away.
 4. Look for: 20 launches, 20 inbound missiles destroyed, no Karambit flying on after the salvo, and no Karambit warning or error in `BepInEx/LogOutput.log`.
+
+### AB-4 salvo
+
+Latest result, Observed on game 0.35.4, build 27635720, with Blueprinter 2.2.2 and `Baanish.Armory.dll` SHA-256 `0b61cd30776b0bec9b0b35fb6ee1495c9ee915dc754ffd55fbe9acba0c966eab`. An AB-4 fired 16 Karambits from each bay at two CI-22s. Both doors of the firing bay opened to 90 degrees before each release. All 32 rounds cleared the aircraft without contact. All 35 aircraft parts stayed at full health.
+
+Repeat it by hand:
+
+1. Fit `SAAM-18 Karambit x16` in both AB-4 weapon bays.
+2. Fly level at 3,000 m with two hostile aircraft 13 km ahead. Select both tracks and hold fire until the station reads zero.
+3. Watch each drum fire the front and rear rounds of a lane before turning to the next lane. Check that both bays empty and the aircraft takes no damage.
 
 ### Reach against sea-skimming cruise missiles
 

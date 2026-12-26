@@ -24,6 +24,8 @@ namespace BaanishArmory.Editor
         private const float LaunchPitchDegrees = 5f;
         private const float ExternalTandemGap = .02f;
         private const float ExternalBodyClearance = .01f;
+        private const float DrumRadius = .5118f, DrumGap = .04f;
+        private const float DoorDelay = .36f, IndexDelay = .46f, IndexSpeed = 600f;
         private static readonly Vector3 LengthScale = new Vector3(1f, 1f, 0.5f);
         private static readonly Quaternion LaunchRotation = Quaternion.Euler(LaunchPitchDegrees, 0, 0);
 
@@ -32,6 +34,7 @@ namespace BaanishArmory.Editor
             public readonly string key, stock;
             public readonly int rounds;
             public readonly bool internalMount;
+            public bool rotary => stock == "AAM2x8";
             public readonly float emptyMass, drag, emptyDrag, rcs, emptyRcs;
             public readonly (string aircraft, int[] sets)[] hardpoints;
 
@@ -68,6 +71,8 @@ namespace BaanishArmory.Editor
                 ("SmallFighter1", new[] { 1, 2 }), ("UCAV1", new[] { 0 })),
             new MountSpec("6_internal", "AAM2_triple_internal", 6, true, 0, 0, 0, 0, 0,
                 ("Multirole1", new[] { 1, 2 })),
+            new MountSpec("16_internal", "AAM2x8", 16, true, 0, 0, 0, 0, 0,
+                ("FastBomber1", new[] { 0, 1 })),
             // The Q-4D's IRM-S2 bay seat is too short for a tandem pair, so it takes one Karambit.
             new MountSpec("1_internal", "AAM3_single_internal", 1, true, 0, 0, 0, 0, 0,
                 ("UCAV1", new[] { 1 })),
@@ -250,13 +255,14 @@ namespace BaanishArmory.Editor
                 "Ideal stage delta-v 205 and 495 m/s; total 700 m/s.\n" +
                 "Stock lift curve; stock drag curve raised by .011; supersonic drag .7; no motor speed cutoff.\n" +
                 "Fin .15; turn 10; g 12.5; blast 8; price .65 million; nominal range 14816 m.\n" +
-                "Revoker 20; Vortex 20; Ifrit 28. Internal drag/RCS zero.\n" +
+                "Revoker 20; Vortex 20; Ifrit 28; AB-4 32. Internal drag/RCS zero.\n" +
                 "Every physical seat matches ammo and uses the authored missile info.\n" +
                 "Every neutral mounted launch axis is 5 degrees nose-down.\n" +
                 "External tandem lanes slope 5 degrees beneath one shared beam at the native aircraft pylon.\n" +
                 "External missile meshes clear the hardpoint plane by 10 mm; neutral internal asset centers are unchanged.\n" +
                 "Mounted body capsules clear each other before and after aircraft-relative pitch correction.\n" +
-                "Stock bay rails and doors retained. Flight profile/seeker supplied by runtime plugin.\n");
+                "AB-4 drums index one lane after each pair clears the rail. Stock bay doors retained.\n" +
+                "Flight profile/seeker supplied by runtime plugin.\n");
         }
 
         private static Mesh AuthorMesh()
@@ -348,6 +354,8 @@ namespace BaanishArmory.Editor
             if (seats.Length * (Tandem(mount) ? 2 : 1) != mount.rounds)
                 throw new InvalidDataException("Unexpected stock seat count for " + mount.stock);
             var stockMesh = Load<Mesh>(Stock("Mesh/AAM2_PLACEHOLDER.asset"));
+            if (mount.rotary)
+                AuthorDrum(root, seats);
             for (var i = 0; i < seats.Length; i++)
             {
                 var front = seats[i];
@@ -362,7 +370,7 @@ namespace BaanishArmory.Editor
                     ShortenColliders(front.gameObject);
                     front.name = "karambit_lane" + (i + 1);
                     transform.position = center;
-                    SetPriority(front, SeatPriority(mount, true));
+                    ConfigureSeat(front, mount, true);
                     continue;
                 }
                 var mountedRotation = mount.internalMount ? transform.rotation : root.transform.rotation * LaunchRotation;
@@ -376,8 +384,8 @@ namespace BaanishArmory.Editor
                 rear.transform.position = rearCenter;
                 transform.rotation = mountedRotation;
                 rear.transform.rotation = mountedRotation;
-                SetPriority(front, SeatPriority(mount, true));
-                SetPriority(Components(rear).Single(c => c.GetType().FullName == "MountedMissile"), SeatPriority(mount, false));
+                ConfigureSeat(front, mount, true);
+                ConfigureSeat(Components(rear).Single(c => c.GetType().FullName == "MountedMissile"), mount, false);
             }
             if (!mount.internalMount)
                 AuthorExternalRack(root, mount);
@@ -396,6 +404,9 @@ namespace BaanishArmory.Editor
 
         private static Vector3 SeatCenter(Transform root, Transform source, MountSpec mount, Mesh stockMesh, bool front)
         {
+            if (mount.rotary)
+                return root.position - source.up * DrumRadius + source.forward *
+                    ((stockMesh.bounds.size.z * .25f + DrumGap * .5f) * (front ? 1 : -1) - stockMesh.bounds.center.z * .5f);
             var separation = stockMesh.bounds.size.z * .25f + (mount.internalMount ? 0 : ExternalTandemGap * .5f);
             var offset = stockMesh.bounds.center.z * .5f + separation * (front ? 1 : -1);
             var vector = root.InverseTransformVector(source.TransformVector(new Vector3(0, 0, offset)));
@@ -436,6 +447,50 @@ namespace BaanishArmory.Editor
             var rearOffset = -GetMissileCenterOfMass() - Vector3.forward * (stockMesh.bounds.size.z * .25f + ExternalTandemGap * .5f);
             return Mathf.Max(0, mesh.vertices.Max(vertex =>
                 (LaunchRotation * (vertex + rearOffset)).y) - mesh.bounds.max.y);
+        }
+
+        private static void AuthorDrum(GameObject root, Component[] seats)
+        {
+            Object.DestroyImmediate(root.GetComponent<MeshFilter>());
+            Object.DestroyImmediate(root.transform.Find("axle1").gameObject);
+            var drum = seats[0].transform.parent;
+            drum.name = "drum";
+            drum.localScale = Vector3.one;
+            drum.localPosition = Vector3.zero;
+            var rail = Load<Mesh>(ArmoryArt.RailMesh);
+            var paint = Load<Material>(ArmoryArt.RailMaterial);
+            var railRadius = DrumRadius - .06f + rail.bounds.min.y;
+            var hubRadius = railRadius - rail.bounds.max.y;
+            var corner = hubRadius * Mathf.Tan(Mathf.PI / 8);
+            var vertices = new List<Vector3>();
+            var indices = new List<int>();
+            for (var i = 0; i < seats.Length; i++)
+            {
+                var seat = seats[i].transform;
+                seat.localScale = Vector3.one;
+                var lane = new GameObject("rail" + (i + 1)).transform;
+                lane.SetParent(drum, false);
+                lane.localRotation = seat.localRotation;
+                lane.localPosition = lane.localRotation * new Vector3(0, -railRadius, -rail.bounds.center.z);
+                lane.gameObject.AddComponent<MeshFilter>().sharedMesh = rail;
+                lane.gameObject.AddComponent<MeshRenderer>().sharedMaterial = paint;
+
+                var left = lane.localRotation * new Vector3(-corner, -hubRadius, 0);
+                var right = lane.localRotation * new Vector3(corner, -hubRadius, 0);
+                var end = Vector3.forward * 1.08f;
+                var n = vertices.Count;
+                vertices.AddRange(new[] { left - end, right - end, right + end, left + end,
+                    -end, right - end, left - end, end, left + end, right + end });
+                indices.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3, n + 4, n + 5, n + 6, n + 7, n + 8, n + 9 });
+            }
+            var hub = new Mesh { name = "baanish_karambit_drum_mesh" };
+            hub.SetVertices(vertices);
+            hub.SetTriangles(indices, 0);
+            hub.uv = vertices.Select(p => new Vector2(.02f + p.x * .04f, .02f + (p.z + p.y) * .01f)).ToArray();
+            hub.RecalculateNormals();
+            hub.RecalculateTangents();
+            drum.GetComponent<MeshFilter>().sharedMesh = SaveMesh(hub, Prefix + "_drum_mesh.asset");
+            drum.GetComponent<MeshRenderer>().sharedMaterials = new[] { paint };
         }
 
         private static void AuthorExternalRack(GameObject root, MountSpec mount)
@@ -530,12 +585,25 @@ namespace BaanishArmory.Editor
         // Front rounds fire before the tandem rounds behind them, so an external missile
         // never launches through a loaded forward round, and bay seats sit in a later
         // tier so every rack round fires before the bay opens.
-        private static int SeatPriority(MountSpec mount, bool front) => (mount.internalMount ? 20 : 0) + (front ? 0 : 10);
+        private static int SeatPriority(MountSpec mount, bool front, int stockPriority) => mount.rotary
+            ? 20 + 2 * stockPriority + (front ? 0 : 1)
+            : (mount.internalMount ? 20 : 0) + (front ? 0 : 10);
 
-        private static void SetPriority(Component seat, int priority)
+        private static void ConfigureSeat(Component seat, MountSpec mount, bool front)
         {
             var so = new SerializedObject(seat);
-            Set(so, "priority", priority);
+            Set(so, "priority", SeatPriority(mount, front, so.FindProperty("priority").intValue));
+            if (mount.rotary)
+            {
+                Set(so, "railDelay", DoorDelay);
+                if (front)
+                    so.FindProperty("rotaryTransform").objectReferenceValue = null;
+                else
+                {
+                    Set(so, "rotaryDelay", IndexDelay);
+                    Set(so, "rotarySpeed", IndexSpeed);
+                }
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -606,6 +674,7 @@ namespace BaanishArmory.Editor
                 throw new InvalidDataException("Karambit must draw its own mesh and baked paint with the matching authored silhouette.");
             RequireFloat(new SerializedObject(Load<Object>(Prefix + "_info.asset")), "targetRequirements.maxRange", MaxRange);
             RequireFloat(new SerializedObject(Load<Object>(Prefix + "_info.asset")), "massPerRound", Mass);
+            RequireFloat(new SerializedObject(Load<Object>(Prefix + "_info.asset")), "costPerRound", Cost);
             RequireFloat(new SerializedObject(Load<Object>(Prefix + "_definition.asset")), "mass", Mass);
             var missile = Components(Load<GameObject>(Prefix + ".prefab")).Single(c => c.GetType().FullName == "Missile");
             RequireFloat(new SerializedObject(missile.GetComponent<Rigidbody>()), "m_Mass", Mass);
@@ -672,7 +741,14 @@ namespace BaanishArmory.Editor
                             throw new InvalidDataException("Internal LOD levels must contain exactly their descendant round renderers: " + mount.key + "/" + lod.name);
                     }
                     var covered = new HashSet<Renderer>(lodGroups.SelectMany(lod => lod.GetLODs()).SelectMany(level => level.renderers));
-                    if (!covered.SetEquals(seats.Select(seat => (Renderer)seat.GetComponent<MeshRenderer>())))
+                    if (mount.rotary)
+                    {
+                        RequireFloat(asset, "emptyCost", 0);
+                        if (covered.Count != 25 || covered.Cast<MeshRenderer>().Any(r => !ArmoryArt.IsOwnArt(r)))
+                            throw new InvalidDataException("The drum, eight rails and sixteen rounds must use Armory art.");
+                        ValidateDrum(seats, mesh);
+                    }
+                    else if (!covered.SetEquals(seats.Select(seat => (Renderer)seat.GetComponent<MeshRenderer>())))
                         throw new InvalidDataException("Internal LOD groups must cover every mounted round: " + mount.key);
                 }
                 var stockSeats = Components(Load<GameObject>(Stock("GameObject/" + mount.stock + "_PLACEHOLDER.prefab")))
@@ -706,11 +782,12 @@ namespace BaanishArmory.Editor
                         throw new InvalidDataException("Mounted rounds must use the authored Karambit mesh: " + mount.key);
                     if (!component.GetComponent<MeshRenderer>().sharedMaterials.SequenceEqual(new[] { bodyMaterial }))
                         throw new InvalidDataException("Mounted Karambit must use its own baked paint: " + mount.key);
-                    foreach (var field in new[] { "railLength", "railSpeed", "railDelay", "doorOpenDuration" })
+                    foreach (var field in new[] { "railLength", "railSpeed", "doorOpenDuration" })
                         RequireFloat(seat, field, original.FindProperty(field).floatValue);
+                    RequireFloat(seat, "railDelay", mount.rotary ? DoorDelay : original.FindProperty("railDelay").floatValue);
                     if (seat.FindProperty("railDirection").intValue != original.FindProperty("railDirection").intValue)
                         throw new InvalidDataException("Stock launch direction changed: " + mount.key);
-                    if (seat.FindProperty("priority").intValue != SeatPriority(mount, suffix != "_rear"))
+                    if (seat.FindProperty("priority").intValue != SeatPriority(mount, suffix != "_rear", original.FindProperty("priority").intValue))
                         throw new InvalidDataException("Rack seats must fire before bay seats, front before rear: " + mount.key + "/" + component.name);
                 }
                 if (!mount.internalMount)
@@ -745,6 +822,8 @@ namespace BaanishArmory.Editor
                 }
             }
             var totals = capacities.GroupBy(entry => entry.Key.aircraft).ToDictionary(group => group.Key, group => group.Sum(entry => entry.Value));
+            if (totals["FastBomber1"] != 32 || capacities[("FastBomber1", 0)] != 16 || capacities[("FastBomber1", 1)] != 16)
+                throw new InvalidDataException("The AB-4 must carry 16 Karambits in each weapon bay and none on the wings.");
             if (totals["Fighter1"] != 20 || totals["SmallFighter1"] != 20 || totals["Multirole1"] != 28 || totals["UCAV1"] != 6)
                 throw new InvalidDataException("Expected Revoker 20, Vortex 20, Ifrit 28 and Q-4D 6 rounds.");
             var revoker = Mounts.SelectMany(mount => mount.hardpoints.Where(target => target.aircraft == "Fighter1")
@@ -753,6 +832,35 @@ namespace BaanishArmory.Editor
                 capacities[("Fighter1", 1)] != 8 || capacities[("Fighter1", 2)] != 12)
                 throw new InvalidDataException("Revoker must carry 8 internal and 12 wing Karambits, with no wingtip option.");
             ValidateDrone();
+        }
+
+        private static void ValidateDrum(Component[] seats, Mesh mesh)
+        {
+            var drum = seats[0].transform.root.Find("drum");
+            var rotation = Quaternion.identity;
+            var order = seats.Select(s => new SerializedObject(s)).OrderBy(s => s.FindProperty("priority").intValue).ToArray();
+            var interval = new SerializedObject(Load<Object>(Prefix + "_info.asset")).FindProperty("fireInterval").floatValue;
+            for (var i = 0; i < order.Length; i++)
+            {
+                var seat = order[i];
+                var t = ((Component)seat.targetObject).transform;
+                var rear = i % 2 == 1;
+                var center = rotation * t.localPosition;
+                if (t.parent != drum || new Vector2(center.x, center.y + DrumRadius).magnitude > .00001f ||
+                    (center.z < 0) != rear || seat.FindProperty("rotaryTransform").objectReferenceValue != (rear ? drum : null))
+                    throw new InvalidDataException("The drum must fire each pair straight down, front first, before advancing.");
+                if (mesh.vertices.Any(v => Vector2.SqrMagnitude(drum.InverseTransformPoint(t.TransformPoint(v))) > .61995f * .61995f))
+                    throw new InvalidDataException("The rotating fins need 15 mm of clearance under the AB-4 rear bay roof.");
+                if (!rear) continue;
+                var travel = seat.FindProperty("railLength").floatValue / seat.FindProperty("railSpeed").floatValue;
+                var delay = seat.FindProperty("rotaryDelay").floatValue - DoorDelay;
+                var angle = seat.FindProperty("rotaryDegrees").floatValue;
+                if (DoorDelay < 1f / 3f || delay < travel || delay + Mathf.Abs(angle) / seat.FindProperty("rotarySpeed").floatValue > interval)
+                    throw new InvalidDataException("The doors must open before release and the drum must index between shots.");
+                rotation *= Quaternion.Euler(0, 0, angle);
+            }
+            if (Quaternion.Angle(rotation, Quaternion.identity) > .01f)
+                throw new InvalidDataException("The empty drum must return to the first lane.");
         }
 
         // The drone mount deploys the stock Q-4D with a Karambit mount in each of its two bays, from the Mercator's drop bays.
@@ -1085,7 +1193,7 @@ namespace BaanishArmory.Editor
                 .Where(locator => locator.StartsWith(ModFolder + "/", StringComparison.Ordinal)).ToArray();
             var expected = new[] { Prefix + "_definition.asset", DronePath + ".asset" }.Concat(Mounts.Select(m => MountPath(m) + ".asset"));
             if (entries.Length != Mounts.Length + 2 || !new HashSet<string>(entries).SetEquals(expected))
-                throw new InvalidDataException("Expected the Karambit definition, all seven mounts and the drone mount in the encyclopedia.");
+                throw new InvalidDataException("Expected the Karambit definition, all eight mounts and the drone mount in the encyclopedia.");
         }
 
         private static T Load<T>(string path) where T : Object
