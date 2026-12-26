@@ -21,6 +21,7 @@ namespace BaanishArmory.Editor
         private const string Knockout = "Aryx_LightHelicopter1";        // RAH-72 Knockout
         private const string SuperBuccaneer = "SuperBuccaneerS1A_Local"; // SB-3 Super Buccaneer, sets matched to 1.3.5
         private const string Evictor = "A55BEvictor_Local";             // A-55B Evictor, sets matched to 0.1.0
+        private const string Vandal = "qs46";                           // QS-46 Vandal, sets matched to 1.4.0
 
         private static readonly (string aircraft, int[] sets)[] LrmcSingle =
         {
@@ -71,6 +72,7 @@ namespace BaanishArmory.Editor
                 (Shrike, new[] { 2, 3 }),       // Inner and Outer Wing Pylons
                 (Agni, new[] { 2, 3, 5 }),      // Inner and Middle Wing Pylons, Wingtip
                 (Evictor, new[] { 4, 5, 6, 7 }), // Inner, Middle, Outer Left and Outer Right Wing Pylons
+                (Vandal, new[] { 8 }),          // Wing Pylons
             },
             ["baanish_agk4_lance_4pod"] = new[]
             {

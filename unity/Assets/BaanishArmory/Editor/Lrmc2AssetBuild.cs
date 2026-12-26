@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Blueprinter;
 using UnityEditor;
 using UnityEngine;
@@ -19,7 +20,9 @@ namespace BaanishArmory.Editor
         private const string ModFolder = "Assets/Blueprinter/Mods/baanish-armory/lrmc";
         private const string ArmoryHardpointOp = "Assets/Blueprinter/Mods/baanish-armory/OpAddWeaponToHardpoint.asset";
 
-        private const float StockLength = 4.4f, Length = 5f, Section = 0.9f, Mass = 1300, StockMass = 900, RadarSize = 0.02f;
+        private const string FlightCollisionPath = "Assets/BaanishArmory/Lrmc2/baanish_lrmc2_flight_collision.asset";
+
+        private const float StockLength = 4.4f, Length = 5f, Section = 0.9f, Mass = 1300, StockMass = 900, RadarSize = 0.01f;
         // The jet sustainer holds a subsonic cruise for its whole 600 s burn. CruiseGLimit lets the carrier pull out of
         // its launch dive over hills. With no limit the C450 airframe tumbles in a hard turn at high altitude.
         private const float CruiseSpeed = 300, CruiseGLimit = 5, CruiseTurnRate = 10;
@@ -31,8 +34,8 @@ namespace BaanishArmory.Editor
         internal sealed class Variant
         {
             public string Key, Name, ShortName, Description;
-            // A variant marked with its own name on the bay doors wears this atlas from the export folder, painted from its Name by
-            // art/source/lrmc2/compose_skin.py --variant <Key>; without one it wears the Interloper's own markings.
+            public float Cost;
+            // The atlas in the export folder with this carrier's own name and bars; without one it wears the Interloper's.
             public string Skin;
             public (string mountKey, string marker, float forward)[] Seats;
             public bool AntiAir;
@@ -43,19 +46,19 @@ namespace BaanishArmory.Editor
         {
             new Variant
             {
-                Key = "baanish_lrmc2", Name = "LRMC-2 Interloper", ShortName = "LRMC-2", AntiAir = true,
+                Key = "baanish_lrmc2", Name = "LRMC-2 Interloper", ShortName = "LRMC-2", Cost = 5f, AntiAir = true,
                 Description = "Long range missile carrier. Rides the launching jet's radar to its target and releases two AAM-29 Scythes at 8 km.",
                 Seats = new[] { ("AAM2_single", "ScytheSeatL", 0f), ("AAM2_single", "ScytheSeatR", 0f) },
             },
             new Variant
             {
-                Key = "baanish_lrmc2b", Name = "LRMC-2B Assassin", ShortName = "LRMC-2B", AntiAir = true, Skin = "Interloper2B.png",
+                Key = "baanish_lrmc2b", Name = "LRMC-2B Assassin", ShortName = "LRMC-2B", Cost = 4.75f, AntiAir = true, Skin = "Interloper2B.png",
                 Description = "Long range missile carrier. Rides the launching jet's radar to its target and at 8 km releases an AAM-29 Scythe and an MMR-S3 at it, one radar and one infrared.",
                 Seats = new[] { ("AAM2_single", "ScytheSeatR", 0f), ("AAM1_single", "ScytheSeatL", 0f) },
             },
             new Variant
             {
-                Key = "baanish_lrmc4g", Name = "LRMC-4G Trojan", ShortName = "LRMC-4G", AntiAir = false, Skin = "Interloper4G.png",
+                Key = "baanish_lrmc4g", Name = "LRMC-4G Trojan", ShortName = "LRMC-4G", Cost = 4f, AntiAir = false, Skin = "Interloper4G.png",
                 Description = "Long range missile carrier for ground targets. Flies to its target and at 8 km releases four AGM-48s, one at the target and one each at the nearest other hostile vehicles or ships it can see.",
                 Seats = new[]
                 {
@@ -65,7 +68,7 @@ namespace BaanishArmory.Editor
             },
             new Variant
             {
-                Key = "baanish_lrmc4s", Name = "LRMC-4S Saboteur", ShortName = "LRMC-4S", AntiAir = true, Skin = "Interloper4S.png",
+                Key = "baanish_lrmc4s", Name = "LRMC-4S Saboteur", ShortName = "LRMC-4S", Cost = 6f, AntiAir = true, Skin = "Interloper4S.png",
                 Description = "Long range missile carrier for suppression. Rides the launching jet's radar to its target and at 8 km releases four SAAM-18 Karambits, one at the target and one each at the nearest other hostile aircraft.",
                 // Two Karambits fill each Scythe seat nose to tail: a Karambit is half a Scythe long.
                 Seats = new[]
@@ -186,7 +189,7 @@ namespace BaanishArmory.Editor
                 Set(so, "mass", Mass);
                 Set(so, "radarSize", RadarSize);
                 // The game prices a weapon from its missile's definition value, overwriting the info asset's cost on load.
-                Set(so, "value", Lrmc2Stats.CarrierCost(StockCost("info_CruiseMissile1_PLACEHOLDER"), variant.Seats.Select(s => SeatRoundCost(s.mountKey)).ToArray()));
+                Set(so, "value", variant.Cost);
             });
             EditAsset(prefix + "_info.asset", remap, so =>
             {
@@ -222,7 +225,7 @@ namespace BaanishArmory.Editor
             EditPrefab(prefix + ".prefab", remap, root =>
             {
                 root.name = Path.GetFileNameWithoutExtension(prefix);
-                // The C450 body scaled to the LRMC-2's length and slimmed in section; mass and thrust scale together.
+                // The C450's flight round at the carrier's length; mass and thrust scale together.
                 root.transform.localScale = new Vector3(Section, Section, 1) * (Length / StockLength);
                 var model = ReplaceVisuals(root.transform, skin);
                 var scale = root.transform.localScale;
@@ -230,6 +233,7 @@ namespace BaanishArmory.Editor
                 var body = model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds;
                 model.localPosition = Vector3.back * (body.center.z / scale.z);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(model);
+                ReplaceCollider(root, root, FlightCollisionMesh(model));
                 var missile = root.GetComponents<Component>().Single(c => c != null && c.GetType().Name == "Missile");
                 var so = new SerializedObject(missile);
                 Set(so, "mass", Mass);
@@ -285,9 +289,71 @@ namespace BaanishArmory.Editor
                     var body = model.Find("Body").GetComponent<MeshFilter>().sharedMesh.bounds;
                     model.localPosition = ModelOffset(round, body);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(model);
+                    // The plugin turns the drawn model over on a pylon, so its collision shape hangs from the model.
+                    var hull = new GameObject("RazorCollision") { layer = seat.gameObject.layer };
+                    hull.transform.SetParent(model, false);
+                    ReplaceCollider(seat.gameObject, hull, HullMesh(model));
+                    AddPylonAdapter(root.transform, seat.localPosition + model.localPosition, model);
                 });
                 AuthorHardpointOp(variant.Key, mount.suffix, mount.hardpoints);
             }
+        }
+
+        // The rack between a pylon and the lips of the upside-down carrier's wing pocket. It is stowed here, switched off, at
+        // the station of an unshifted carrier; the plugin shows it on the pylons that carry one that way.
+        private static void AddPylonAdapter(Transform mount, Vector3 station, Transform model)
+        {
+            var adapter = new GameObject("RazorPylonAdapter") { layer = mount.gameObject.layer };
+            adapter.transform.SetParent(mount, false);
+            adapter.transform.localPosition = station;
+            var levels = Lrmc2ModelImport.AdapterMeshPaths.Select((path, level) =>
+            {
+                var part = new GameObject("RazorPylonAdapter_LOD" + level) { layer = adapter.layer };
+                part.transform.SetParent(adapter.transform, false);
+                part.AddComponent<MeshFilter>().sharedMesh = Load<Mesh>(path);
+                var renderer = part.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = model.Find("Body").GetComponent<MeshRenderer>().sharedMaterial;
+                return renderer;
+            }).ToArray();
+            var group = adapter.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.1f, new Renderer[] { levels[0] }), new LOD(0.03f, new Renderer[] { levels[1] }), new LOD(0f, new Renderer[] { levels[2] }) });
+            group.RecalculateBounds();
+            adapter.SetActive(false);
+        }
+
+        private static Mesh HullMesh(Transform model) => model.Find("Body/Body_LOD2").GetComponent<MeshFilter>().sharedMesh;
+
+        // The stock round's capsule does not match the carrier: it is deeper than the body and stops short of both ends. The
+        // convex hull of the body's coarsest mesh takes its place.
+        private static void ReplaceCollider(GameObject from, GameObject to, Mesh hull)
+        {
+            var stock = from.GetComponents<Collider>().Single();
+            var surface = stock.sharedMaterial;
+            Object.DestroyImmediate(stock);
+            var collider = to.AddComponent<MeshCollider>();
+            collider.sharedMaterial = surface;
+            collider.convex = true;
+            collider.sharedMesh = hull;
+        }
+
+        // The flight round's collider has to sit on its scaled root, so its hull is the body's in the root's own space.
+        private static Mesh FlightCollisionMesh(Transform model)
+        {
+            var hull = HullMesh(model);
+            var toRoot = Matrix4x4.TRS(model.localPosition, model.localRotation, model.localScale);
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(FlightCollisionPath);
+            if (!mesh)
+            {
+                mesh = new Mesh();
+                AssetDatabase.CreateAsset(mesh, FlightCollisionPath);
+            }
+            mesh.Clear();
+            mesh.name = Path.GetFileNameWithoutExtension(FlightCollisionPath);
+            mesh.SetVertices(hull.vertices.Select(v => toRoot.MultiplyPoint3x4(v)).ToList());
+            mesh.SetTriangles(hull.triangles, 0);
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            return mesh;
         }
 
         private static void FitChimeraBay(Transform rack, Material skin)
@@ -334,13 +400,10 @@ namespace BaanishArmory.Editor
         {
             if (variant.Skin == null)
                 return null;
-            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
             var texturePath = variant.Prefix + "_skin.png";
-            File.Copy(Path.Combine(workspace, ".local", "lrmc2-export", variant.Skin), texturePath, true);
+            File.Copy(Path.Combine(Lrmc2ModelImport.ExportFolder, variant.Skin), texturePath, true);
             AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceSynchronousImport);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
-            importer.maxTextureSize = 4096;
-            importer.SaveAndReimport();
+            Lrmc2ModelImport.KeepFullSize(texturePath);
             var source = Load<Material>(Lrmc2ModelImport.MaterialPath);
             var materialPath = variant.Prefix + "_skin.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
@@ -386,7 +449,7 @@ namespace BaanishArmory.Editor
             var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SubmunitionDispenser")).FirstOrDefault(t => t != null)
                 ?? throw new InvalidDataException("The game's SubmunitionDispenser type is not loaded.");
             var model = root.transform.Find(Path.GetFileNameWithoutExtension(Lrmc2ModelImport.PrefabPath));
-            var shoes = model.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Pusher") && t.name.EndsWith("Shoe")).ToArray();
+            var shoes = model.GetComponentsInChildren<Transform>().Where(t => t.name == "ShoesR" || t.name == "ShoesL").ToArray();
             var seats = variant.Seats.Select(s =>
             {
                 // The plugin spawns the missile whose mount key names the seat, so a seat's type is data, not code. Each seat
@@ -395,7 +458,15 @@ namespace BaanishArmory.Editor
                 var pose = model.Find(s.marker);
                 var seat = new GameObject(s.mountKey);
                 seat.transform.SetPositionAndRotation(pose.position + pose.forward * s.forward, pose.rotation);
-                seat.transform.SetParent(shoes.OrderBy(shoe => Vector3.Distance(shoe.position, seat.transform.position)).First(), true);
+                var rail = shoes.OrderBy(shoe => Vector3.Distance(shoe.position, seat.transform.position)).First();
+                // Blueprinter finds objects by path, so two rounds of one type on a rail need different parents.
+                if (s.forward > 0f)
+                {
+                    var front = new GameObject("FrontRound").transform;
+                    front.SetParent(rail, false);
+                    rail = front;
+                }
+                seat.transform.SetParent(rail, true);
                 return seat;
             }).ToArray();
             var so = new SerializedObject(root.AddComponent(type));
@@ -411,17 +482,6 @@ namespace BaanishArmory.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static float StockCost(string info) =>
-            new SerializedObject(Load<Object>(Stock("MonoBehaviour/" + info + ".asset"))).FindProperty("costPerRound").floatValue;
-
-        // A seat's round is priced from the mount it is named after, the mod's own Karambit mount or a stock one, through that
-        // mount's weapon info.
-        private static float SeatRoundCost(string mountKey) =>
-            new SerializedObject(new SerializedObject(Load<Object>(mountKey.StartsWith("baanish_karambit_", StringComparison.Ordinal)
-                    ? "Assets/Blueprinter/Mods/baanish-armory/karambit/" + mountKey + ".asset"
-                    : Stock("MonoBehaviour/" + mountKey + "_PLACEHOLDER.asset"))).FindProperty("info").objectReferenceValue)
-                .FindProperty("costPerRound").floatValue;
-
         private static float StockBurnTime(string prefab)
         {
             var missile = Load<GameObject>(Stock("GameObject/" + prefab + ".prefab")).GetComponents<Component>().Single(c => c != null && c.GetType().Name == "Missile");
@@ -436,7 +496,10 @@ namespace BaanishArmory.Editor
         {
             if (!File.Exists(source))
                 throw new FileNotFoundException("Missing stock placeholder: " + source);
-            File.Copy(source, target, true);
+            // The game's Unity 6 renamed these fields, and this editor drops the names it does not know.
+            var text = Regex.Replace(File.ReadAllText(source), @"m_audioClip: \{fileID: 0\}\r?\n  m_Resource:", "m_audioClip:")
+                .Replace("m_LinearDamping:", "m_Drag:").Replace("m_AngularDamping:", "m_AngularDrag:");
+            File.WriteAllText(target, text);
             AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceSynchronousImport);
         }
 
@@ -475,13 +538,13 @@ namespace BaanishArmory.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
-        // The carrier's own line art (art/source/lrmc2/lrmc2_icon.py), shared by every variant since they fly one airframe,
+        // The carrier's own line art (art/source/razor/razor_icon.py), shared by every variant since they fly one airframe,
         // imported with the Eyeball-XL icon's settings since both share the stock icons' canvas.
         private static Sprite ImportIcon()
         {
             var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
             var path = ModFolder + "/baanish_lrmc2_icon.png";
-            File.Copy(Path.Combine(workspace, "art", "source", "lrmc2", "lrmc2_icon.png"), path, true);
+            File.Copy(Path.Combine(workspace, "art", "source", "razor", "razor_icon.png"), path, true);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var reference = (TextureImporter)AssetImporter.GetAtPath("Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl_icon.png");
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);

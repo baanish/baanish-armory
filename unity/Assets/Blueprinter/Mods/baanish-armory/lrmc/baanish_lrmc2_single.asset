@@ -16,6 +16,7 @@ MonoBehaviour:
   jsonKey: baanish_lrmc2_single
   info: {fileID: 11400000, guid: f377170b4e4a9d84aab210ec87531513, type: 2}
   mountName: LRMC-2 Interloper
+  description: 
   ammo: 1
   turret: 0
   missileBay: 0

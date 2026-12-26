@@ -30,3 +30,5 @@ MonoBehaviour:
     hardpointIndices: 020000000300000005000000
   - aircraftJsonKey: A55BEvictor_Local
     hardpointIndices: 04000000050000000600000007000000
+  - aircraftJsonKey: qs46
+    hardpointIndices: 08000000

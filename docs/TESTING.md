@@ -20,6 +20,7 @@ This file records the in-game checks that prove each weapon's behaviour, the lat
 | AGK-4 Lance | [Aimed shots by range](#aimed-shots-by-range) | Observed | 99cd872 | yes |
 | Eyeball-XL | None | Not yet tested | none | no |
 | LRMC carriers | [Pylon carriage and release](#pylon-carriage-and-release) | Observed | 34fb1f4, DLL 344008e8; 707f14d, DLL 46f5faf6 | no |
+| LRMC carriers | [Upside-down carriage and flip](#upside-down-carriage-and-flip) | Observed | `Baanish.Armory.dll` 9b9cc883, 621b41bc, 961ea0de | no |
 | LRMC carriers | [Low flight over hills](#low-flight-over-hills) | Observed | `Baanish.Armory.dll` 0f72eaaa | no |
 | LRMC carriers | [Bay carriage and a full bay load](#bay-carriage-and-a-full-bay-load) | Observed | a0b4c5e, DLL 1b895aca | no |
 | LRMC carriers | [Radar warning pings](#radar-warning-pings) | Observed | a0b4c5e, DLL 1b895aca | no |
@@ -230,6 +231,22 @@ Repeat it by hand:
 3. Lock the target and fire one carrier.
 4. Look for: the carrier hanging on the pylon without floating or sinking into the wing, the bay doors opening about 8 km from the target, and the target destroyed.
 
+### Upside-down carriage and flip
+
+Proves the Razor airframe hangs upside down on a pylon without touching the aircraft, drops clear, rolls upright, unfolds and releases its rounds.
+
+Latest result, Observed on game 0.35.4, build 27635720, with Blueprinter 2.2.2. These builds carried a plainer pylon adapter than 0.8.0 does, with the same mounting positions:
+
+- `Baanish.Armory.dll` SHA-256 961ea0de0d6838af8fe9b60d3abfcda100cd4b55e6318309091f2389508ed3dc: carriers hung upside down on the Ifrit, Revoker, Vortex, Medusa and AB-4 pylons and upright in the Darkreach's bays, with no contact. A carrier released from the Ifrit did not jump, rolled about 21 degrees past upright, was level 1.75 s after launch and had its wings open 1.4 s after launch.
+- SHA-256 621b41bc7869302e0ad287d2eeac6f5fe973cf674739d7912301bf7e069d5be0: two of each carrier released all their rounds, and every target they were locked to was destroyed or lost with its crew. The bay doors stayed shut until the release.
+- SHA-256 9b9cc883cbea7a542703eed92c574b3d2900370534b8418c80ab7f413ec8cee0: nothing touched a carried carrier on the Ifrit or the Revoker with the landing gear and airbrake out and the ailerons deflected. Ten SB-3 Super Buccaneers (1.3.6) that started in the air with two carriers each flew on undamaged for 20 s. Without the fix in this build, some of them broke up within a second.
+
+Repeat it by hand:
+
+1. Fit an Ifrit with a carrier on each inner wing pylon and look at them from outside, on the ground and in the air.
+2. In level flight, lock a hostile aircraft 20 km ahead, fire one and follow it with the camera.
+3. Look for: the carrier hanging belly up under its adapter, dropping clear, rolling upright and opening its wings within about 2 seconds, and its bay doors staying shut until the release about 8 km from the target.
+
 ### Low flight over hills
 
 Proves the carriers pull out of the launch dive and follow the ground without flying into it, and keep control in hard turns.
@@ -371,7 +388,7 @@ Latest result for the SB-3 Super Buccaneer 1.3.5 and A-55B Evictor 0.1.0, Observ
 - The A-55B's stores point straight ahead at every wing sweep and never touch each other or the airframe. Its own sweep limit counts Armory stores: it stops the wings at 61 of 69 degrees with a carrier on the inner pylons and Lances on the glove and middle pylons.
 - In the A-55B's forward bay, the noses of the two front outer Karambits reach about 9 cm into the front wall. This does not show from outside, and all six launched without damaging the aircraft.
 - Every weapon was fired from each aircraft that offers it and destroyed a target. All four carriers also flew on for 20 s after a launch with no target. The A-55B fired Karambits, Lances and LRMC-2 carriers with its wings swept. No launch damaged the aircraft.
-- The carriers are 1.94 m wide with their fins folded, too wide for the SB-3's bay (1.46 m) and the A-55B's (1.44 m), so neither bay offers them.
+- The carriers of that build were 1.94 m wide with their fins folded, too wide for the SB-3's bay (1.46 m) and the A-55B's (1.44 m). Neither bay offers them.
 
 Repeat it by hand:
 

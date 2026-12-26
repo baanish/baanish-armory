@@ -8,9 +8,10 @@ using Object = UnityEngine.Object;
 
 namespace BaanishArmory.Editor
 {
-    // Imports the LRMC-2 Interloper blockout as a prefab: one transform per moving part (bay doors on their hinge
-    // pivots, the four pushers, the wings and fins) and the two Scythe seats, in the carriage pose.
-    // The model comes from art/source/lrmc2/export_lrmc2.py (Blender), written to .local/lrmc2-export.
+    // Imports Razor, the airframe every LRMC carrier flies, as a prefab: one transform per moving part (the bay doors on
+    // their hinge pivots, the pusher shoes, the wings and fins) and the two Scythe seats, in the carriage pose.
+    // The model comes from art/source/razor/export_razor.py (Blender) and its paint from paint_razor.py, both written to
+    // .local/razor-export.
     // Re-runnable: each run rewrites the meshes and the prefab in place and keeps their GUIDs.
     public static class Lrmc2ModelImport
     {
@@ -19,6 +20,10 @@ namespace BaanishArmory.Editor
         private const string MeshPath = ModelFolder + "/baanish_lrmc2_interloper_mesh.asset";
         internal const string MaterialPath = ModelFolder + "/Interloper.mat";
         private const string ClipPath = ModelFolder + "/Interloper.anim";
+        // The pylon adapter's detail levels, finest first, as the export names them.
+        private static readonly string[] AdapterLevels = { "adapter", "adapter_lod1", "adapter_lod2" };
+        internal static readonly string[] AdapterMeshPaths = AdapterLevels.Select(level => $"{ModelFolder}/baanish_razor_{level}_mesh.asset").ToArray();
+        internal static string ExportFolder => Path.Combine(ArmoryArt.Workspace, ".local", "razor-export");
         private static readonly string[] Channels =
         {
             "localPosition.x", "localPosition.y", "localPosition.z",
@@ -55,11 +60,12 @@ namespace BaanishArmory.Editor
         [MenuItem("Baanish Armory/Import LRMC-2 Interloper")]
         public static void Import()
         {
-            var workspace = Directory.GetParent(Application.dataPath).Parent.FullName;
-            var export = Path.Combine(workspace, ".local", "lrmc2-export");
-            var model = JsonUtility.FromJson<Model>(File.ReadAllText(Path.Combine(export, "interloper.json")));
+            var model = JsonUtility.FromJson<Model>(File.ReadAllText(Path.Combine(ExportFolder, "interloper.json")));
             var triangles = Validate(model);
-            var material = ImportMaterial(export);
+            var material = ArmoryArt.AuthorBaked(ExportFolder, "Interloper", MaterialPath);
+            KeepFullSize(AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap")));
+            for (var level = 0; level < AdapterLevels.Length; level++)
+                ArmoryArt.ImportMesh(Path.Combine(ExportFolder, AdapterLevels[level] + ".json"), AdapterMeshPaths[level]);
             var meshes = ImportMeshes(model.nodes.Where(n => n.lod >= 0).ToList());
             var levels = new[] { new List<Renderer>(), new List<Renderer>(), new List<Renderer>() };
 
@@ -74,8 +80,14 @@ namespace BaanishArmory.Editor
                         go.transform.SetParent(objects[node.parent].transform, false);
                     go.transform.localPosition = Vec(node.position, 0);
                     go.transform.localRotation = Quaternion.LookRotation(Vec(node.forward, 0), Vec(node.up, 0));
+                    // A part that moves starts in its first pose, since a channel that never changes gets no curve.
                     if (node.motion.Length != 0)
-                        go.transform.localScale = new Vector3(node.motion[7], node.motion[8], node.motion[9]);
+                    {
+                        Pose(node, 0, out var position, out var rotation, out var scale);
+                        go.transform.localPosition = position;
+                        go.transform.localRotation = rotation;
+                        go.transform.localScale = scale;
+                    }
                     objects.Add(node.name, go);
                     if (!meshes.TryGetValue(node.name, out var mesh))
                         continue;
@@ -101,6 +113,7 @@ namespace BaanishArmory.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath, out var saved);
                 if (!saved)
                     throw new IOException("Could not save " + PrefabPath);
+                CheckPoses(model, clip);
                 AssetDatabase.SaveAssets();
                 Debug.Log($"[LRMC-2] Imported {model.nodes.Length} transforms, {meshes.Count} meshes into {PrefabPath}. " +
                           $"LOD0/1/2 triangles: {string.Join("/", triangles)}");
@@ -130,45 +143,19 @@ namespace BaanishArmory.Editor
                     throw new InvalidDataException("Invalid mesh data on " + node.name);
                 triangles[node.lod] += node.indices.Length / 3;
             }
-            if (triangles[0] > 3474 || triangles[0] <= triangles[1] || triangles[1] <= triangles[2] || triangles[2] == 0)
-                throw new InvalidDataException($"Expected 3474 >= LOD0 > LOD1 > LOD2 > 0 triangles, got {string.Join("/", triangles)}.");
+            if (triangles[0] > 22425 || triangles[0] <= triangles[1] || triangles[1] <= triangles[2] || triangles[2] == 0)
+                throw new InvalidDataException($"Expected 22425 >= LOD0 > LOD1 > LOD2 > 0 triangles, got {string.Join("/", triangles)}.");
             if (!model.nodes.Any(n => n.name == "Body" && n.lod == 0))
                 throw new InvalidDataException("Missing LOD0 Body mesh.");
             return triangles;
         }
 
-        private static Texture2D ImportTexture(string export, string file, TextureImporterType type)
+        // The lettering needs the whole 4096 px atlas; a texture imports at 2048 px by default.
+        internal static void KeepFullSize(string texturePath)
         {
-            var path = ModelFolder + "/" + file;
-            File.Copy(Path.Combine(export, file), path, true);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = type;
-            importer.sRGBTexture = type != TextureImporterType.NormalMap;
+            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
             importer.maxTextureSize = 4096;
             importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path) ?? throw new IOException("Could not load " + path);
-        }
-
-        private static Material ImportMaterial(string export)
-        {
-            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("Missing URP Lit shader.");
-            var color = ImportTexture(export, "Interloper.png", TextureImporterType.Default);
-            var normal = ImportTexture(export, "InterloperNormal.png", TextureImporterType.NormalMap);
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (!material)
-            {
-                material = new Material(shader) { name = "Interloper" };
-                AssetDatabase.CreateAsset(material, MaterialPath);
-            }
-            material.shader = shader;
-            material.SetTexture("_BaseMap", color);
-            material.SetTexture("_BumpMap", normal);
-            material.EnableKeyword("_NORMALMAP");
-            material.SetFloat("_SmoothnessTextureChannel", 1);
-            material.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
-            EditorUtility.SetDirty(material);
-            return material;
         }
 
         private static AnimationClip ImportClip(Model model, Transform root, Dictionary<string, GameObject> objects)
@@ -198,17 +185,71 @@ namespace BaanishArmory.Editor
                     clip.SetCurve(path, typeof(MeshRenderer), "m_Enabled", visibility);
                 if (node.motion.Length == 0)
                     continue;
-                for (var channel = 0; channel < Channels.Length; channel++)
+                KeepTurnsShort(node.motion);
+                // Position, rotation and scale each get curves only if they move, with keys only where they do.
+                foreach (var (first, count) in new[] { (0, 3), (3, 4), (7, 3) })
                 {
-                    var keys = new Keyframe[model.frames];
-                    for (var frame = 0; frame < model.frames; frame++)
-                        keys[frame] = new Keyframe(frame / model.fps, node.motion[frame * Channels.Length + channel]);
-                    clip.SetCurve(path, typeof(Transform), Channels[channel], new AnimationCurve(keys));
+                    float Value(int frame, int channel) => node.motion[frame * Channels.Length + channel];
+                    bool Moves(int from, int to) => Enumerable.Range(first, count).Any(channel => Value(from, channel) != Value(to, channel));
+                    var frames = Enumerable.Range(0, model.frames).Where(frame => frame == 0 || frame == model.frames - 1 ||
+                        Moves(frame - 1, frame) || Moves(frame, frame + 1)).ToArray();
+                    if (frames.Length == 2 && !Moves(0, model.frames - 1))
+                        continue;
+                    // Each key takes the motion's own slope on either side, so a part holds still between two keys far apart.
+                    float Slope(int from, int channel) =>
+                        from < 0 || from + 1 >= model.frames ? 0 : (Value(from + 1, channel) - Value(from, channel)) * model.fps;
+                    for (var channel = first; channel < first + count; channel++)
+                        clip.SetCurve(path, typeof(Transform), Channels[channel], new AnimationCurve(frames.Select(frame =>
+                            new Keyframe(frame / model.fps, Value(frame, channel), Slope(frame - 1, channel), Slope(frame, channel))).ToArray()));
                 }
             }
-            clip.EnsureQuaternionContinuity();
             EditorUtility.SetDirty(clip);
             return clip;
+        }
+
+        // The saved prefab, played by the clip, must show every part where the export puts it.
+        private static void CheckPoses(Model model, AnimationClip clip)
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+            try
+            {
+                var parts = root.GetComponentsInChildren<Transform>(true).ToDictionary(t => t.name);
+                for (var frame = 0; frame < model.frames; frame++)
+                {
+                    clip.SampleAnimation(root, frame / model.fps);
+                    foreach (var node in model.nodes.Where(n => n.motion.Length != 0))
+                    {
+                        Pose(node, frame, out var position, out var rotation, out var scale);
+                        var part = parts[node.name];
+                        if ((part.localPosition - position).magnitude > 1e-4f || (part.localScale - scale).magnitude > 1e-4f ||
+                            Quaternion.Angle(part.localRotation, rotation) > 0.1f)
+                            throw new InvalidDataException($"{node.name} is out of place at frame {frame}.");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void Pose(Node node, int frame, out Vector3 position, out Quaternion rotation, out Vector3 scale)
+        {
+            var at = frame * Channels.Length;
+            var m = node.motion;
+            position = new Vector3(m[at], m[at + 1], m[at + 2]);
+            rotation = new Quaternion(m[at + 3], m[at + 4], m[at + 5], m[at + 6]);
+            scale = new Vector3(m[at + 7], m[at + 8], m[at + 9]);
+        }
+
+        // A rotation and its negative are the same pose, and only the nearer one interpolates the short way. Unity's own
+        // EnsureQuaternionContinuity also replaces the slopes.
+        private static void KeepTurnsShort(float[] motion)
+        {
+            for (var at = Channels.Length + 3; at < motion.Length; at += Channels.Length)
+                if (Enumerable.Range(at, 4).Sum(i => motion[i] * motion[i - Channels.Length]) < 0)
+                    for (var i = at; i < at + 4; i++)
+                        motion[i] = -motion[i];
         }
 
         // All part meshes live in one asset: the first is the main object, the rest are sub-assets, matched by name.
