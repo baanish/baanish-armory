@@ -82,6 +82,7 @@ internal static class Lrmc2Policy
     public const float PushersExtendedClipTime = 5.625f;
 
     public const float StraightAimDistance = 20000f;
+    public const float DeadReckoningSeconds = 60f;
 
     // The carrier's kinematics only reach past its shooter's radar, so a target its side's datalink tracks counts as a lock: the
     // shooter's own radar first, then the side's track, and only with neither does it dead-reckon the last known motion. While

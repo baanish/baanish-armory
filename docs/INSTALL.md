@@ -1,4 +1,4 @@
-# Install baanish-armory 0.8.0
+# Install baanish-armory 0.8.1
 
 **Delete the old `baanish-armory` folder first.**
 
@@ -15,9 +15,9 @@ Keep Blueprinter enabled.
    `BepInEx/plugins/baanish-karambit-prototype` and `BepInEx/plugins/baanish-lrmc`
    folders if you have them. If NOMM manages the old copy, uninstall it through
    NOMM. Keep backups outside `BepInEx`.
-3. Download `baanish-armory_0.8.0-manual-install.zip` from the
-   [0.8.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.0).
-   Before extracting it, run `Get-FileHash baanish-armory_0.8.0-manual-install.zip`
+3. Download `baanish-armory_0.8.1-manual-install.zip` from the
+   [0.8.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.1).
+   Before extracting it, run `Get-FileHash baanish-armory_0.8.1-manual-install.zip`
    in PowerShell and check that the hash matches that ZIP's line in the release's
    `SHA256SUMS.txt`.
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
@@ -25,8 +25,9 @@ Keep Blueprinter enabled.
 5. Launch the game and check the loadouts. The EW-25 Medusa's outer wing
    pylons offer Eyeball-XL. The FS-20 Vortex's inner wing pylons offer the
    AGK-4 Lance x4 pod. The Revoker, Vortex and Ifrit offer SAAM-18 Karambit,
-   up to 20, 20 and 28 rounds. The Ifrit's inner wing pylons offer the
-   LRMC-2 Interloper, LRMC-2B Assassin and LRMC-4G Trojan carriers.
+   up to 20, 20 and 28 rounds. The AB-4 Alkyon carries 32 Karambits, 16 on
+   a drum in each weapon bay. The Ifrit's inner wing pylons offer the
+   LRMC-2 Interloper, LRMC-2B Assassin, LRMC-4G Trojan and LRMC-4S Saboteur.
 
 If no Armory weapon appears, open `BepInEx/LogOutput.log` and search for
 `Armory is switched off`. That error means the mod could not start, often after a

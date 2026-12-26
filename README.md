@@ -6,7 +6,7 @@ Requires Nuclear Option 0.35.4, BepInEx 5 (Windows x64), and [Blueprinter 2.2.0]
 
 ## Install
 
-Download `baanish-armory_0.8.0-manual-install.zip` from the [0.8.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.0). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
+Download `baanish-armory_0.8.1-manual-install.zip` from the [0.8.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.1). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 

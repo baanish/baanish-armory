@@ -3,7 +3,8 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>Baanish.Armory</AssemblyName>
     <RootNamespace>Baanish.Karambit</RootNamespace>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
+    <PathMap>$(MSBuildProjectDirectory)=/src/Karambit</PathMap>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
