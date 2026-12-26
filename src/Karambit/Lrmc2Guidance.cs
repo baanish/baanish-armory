@@ -40,7 +40,8 @@ internal static class Lrmc2WarningDelay
 
 // Stock SARH dead-reckons on the last known velocity once its lock lapses, but never locks again, and self-destructs
 // with no target. The LRMC-2 guides on its side's datalink track while the launcher's radar has none, relocks when the
-// radar tracks its target again. A jam leaves it the radar alone, so it loses its lock as stock SARH does, and a carrier
+// radar tracks its target again, and drops the target after a minute without either track.
+// A jam leaves it the radar alone, so it loses its lock as stock SARH does, and a carrier
 // whose lock lapses while jammed stays on stock SARH's lost track for good. When its target is destroyed it takes the
 // nearest hostile aircraft its side tracks within 15 degrees of the bearing to the wreck; with none, or with no target from
 // launch, it holds the heading and altitude it had when it first lacked a target.
@@ -92,7 +93,7 @@ internal static class Lrmc2Seeker
 
     private static bool Prefix(SARHSeeker __instance, Missile ___missile, ref Unit? ___targetUnit, ref Transform? ___targetTransform,
         Radar? ___radarSource, Transform? ___radarSourcePoint, RadarParams ___radarParams, float ___armDelay, bool ___guidance, ref GlobalPosition ___knownPos,
-        ref Vector3 ___knownVel, ref Vector3 ___knownAccel)
+        ref Vector3 ___knownVel, ref Vector3 ___knownAccel, ref float ___timeWithoutTrack)
     {
         if (___missile.definition == null || !Lrmc2Policy.IsCarrier(___missile.definition.jsonKey))
             return true;
@@ -152,8 +153,19 @@ internal static class Lrmc2Seeker
                 Track(__instance, ___missile, ___targetUnit, ref ___targetTransform);
             return true;
         }
-        if (source != Lrmc2GuidanceSource.Datalink || !___guidance || !___missile.NetworkHQ!.TryGetKnownPosition(___targetUnit, out GlobalPosition linked))
+        if (source == Lrmc2GuidanceSource.DeadReckoning)
+        {
+            if (___targetTransform == null)
+                ___timeWithoutTrack += Time.fixedDeltaTime;
+            if (___timeWithoutTrack < Lrmc2Policy.DeadReckoningSeconds)
+                return true;
+            ___targetUnit = null;
+            ___missile.SetTarget(null);
+            return false;
+        }
+        if (!___guidance || !___missile.NetworkHQ!.TryGetKnownPosition(___targetUnit, out GlobalPosition linked))
             return true;
+        ___timeWithoutTrack = 0f;
         if (!___missile.IsArmed() && ___missile.timeSinceSpawn > ___armDelay)
             ___missile.Arm();
         JamAccumulation(__instance) = Lrmc2Policy.JamAfterDecay(JamAccumulation(__instance), JamTolerance(__instance), Time.deltaTime);
