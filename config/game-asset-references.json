@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "modVersion": "0.8.1",
+  "modVersion": "0.8.2",
   "gameVersion": "0.35.0",
   "assets": [
     {
@@ -51,7 +51,7 @@
       "guid": "fc3b147af693da344a65c04b8d094bcb",
       "objects": [
         { "fileId": 24300000, "type": "UnityEngine.Audio.AudioMixerGroup, UnityEngine.AudioModule" },
-        { "fileId": 24300044, "type": "UnityEngine.Audio.AudioMixerGroup, UnityEngine.AudioModule" }
+        { "fileId": 24300052, "type": "UnityEngine.Audio.AudioMixerGroup, UnityEngine.AudioModule" }
       ]
     },
     {

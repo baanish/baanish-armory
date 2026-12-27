@@ -6,7 +6,7 @@ Requires Nuclear Option 0.35.4, BepInEx 5 (Windows x64), and [Blueprinter 2.2.0]
 
 ## Install
 
-Download `baanish-armory_0.8.1-manual-install.zip` from the [0.8.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.1). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
+Download `baanish-armory_0.8.2-manual-install.zip` from the [0.8.2 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.2). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
 
@@ -134,3 +134,7 @@ The weapons are experimental. Armory needs none of the aircraft mods named above
 - In-game checks for each weapon and their latest results: [docs/TESTING.md](docs/TESTING.md)
 - Contributions: [CONTRIBUTING.md](CONTRIBUTING.md)
 - License: [MIT](LICENSE) for original code and documentation; Blueprinter template under [unity/LICENSE](unity/LICENSE). Third-party and game asset notices live in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Notice
+
+This project is an unofficial community modification and is not affiliated with, sponsored by, or endorsed by Shockfront Studios Pty Ltd. Original Nuclear Option assets, vehicle designs, audio, and code are Copyright Shockfront Studios Pty Ltd 2026. All rights reserved. Nuclear Option, the Nuclear Option logo, Shockfront Studios, the Shockfront Studios logo, and all associated logos, illustrations, images, names, vehicles, aircraft, locations, weapons, characters, and the distinctive likeness thereof, are either ® or ™, and/or © Shockfront Studios Pty Ltd, variably registered around the world. Developed and published by Shockfront Studios Pty Ltd. All other trademarks, logos, and copyrights are property of their respective owners.

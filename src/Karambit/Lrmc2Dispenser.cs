@@ -95,7 +95,6 @@ internal static class Lrmc2Dispenser
                 SideOf(carrier, stowed[1].position), SideOf(carrier, targets[1].transform.position)))
             (targets[0], targets[1]) = (targets[1], targets[0]);
         Lrmc2Animation? bay = Lrmc2Animation.OpenBay(carrier.transform);
-        Unit owner = carrier.owner != null ? carrier.owner : carrier;
         CancellationToken cancel = dispenser.destroyCancellationToken;
         await UniTask.WaitUntil(() => bay == null || !bay.enabled, PlayerLoopTiming.FixedUpdate);
         if (cancel.IsCancellationRequested || carrier.disabled)
@@ -116,6 +115,7 @@ internal static class Lrmc2Dispenser
                 Vector3 side = Vector3.Dot(stowed[i].position - carrier.transform.position, carrier.transform.right) > 0f ? carrier.transform.right : -carrier.transform.right;
                 Vector3 velocity = carrier.rb.linearVelocity + side * ejectSpeed;
                 Unit roundTarget = prefabs[i].GetComponent<IRSeeker>() != null ? InfraredTarget(carrier, stowed[i].position, targets[i]) : targets[i];
+                Unit owner = carrier.owner != null ? carrier.owner : carrier;
                 ReleasingRound = true;
                 Missile round;
                 try { round = NetworkSceneSingleton<Spawner>.i.SpawnMissile(prefabs[i], stowed[i].position, stowed[i].rotation, velocity, roundTarget, owner); }
