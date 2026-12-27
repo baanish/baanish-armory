@@ -1,4 +1,4 @@
-# Install baanish-armory 0.8.1
+# Install baanish-armory 0.8.2
 
 **Delete the old `baanish-armory` folder first.**
 
@@ -15,9 +15,9 @@ Keep Blueprinter enabled.
    `BepInEx/plugins/baanish-karambit-prototype` and `BepInEx/plugins/baanish-lrmc`
    folders if you have them. If NOMM manages the old copy, uninstall it through
    NOMM. Keep backups outside `BepInEx`.
-3. Download `baanish-armory_0.8.1-manual-install.zip` from the
-   [0.8.1 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.1).
-   Before extracting it, run `Get-FileHash baanish-armory_0.8.1-manual-install.zip`
+3. Download `baanish-armory_0.8.2-manual-install.zip` from the
+   [0.8.2 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.2).
+   Before extracting it, run `Get-FileHash baanish-armory_0.8.2-manual-install.zip`
    in PowerShell and check that the hash matches that ZIP's line in the release's
    `SHA256SUMS.txt`.
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
@@ -50,3 +50,7 @@ steps above.
 To disable the mod, close the game and move the whole
 `BepInEx/plugins/baanish-armory` folder outside `BepInEx`. Delete that folder to
 uninstall. Leave Blueprinter enabled if other mods need it.
+
+## Notice
+
+This project is an unofficial community modification and is not affiliated with, sponsored by, or endorsed by Shockfront Studios Pty Ltd. Original Nuclear Option assets, vehicle designs, audio, and code are Copyright Shockfront Studios Pty Ltd 2026. All rights reserved. Nuclear Option, the Nuclear Option logo, Shockfront Studios, the Shockfront Studios logo, and all associated logos, illustrations, images, names, vehicles, aircraft, locations, weapons, characters, and the distinctive likeness thereof, are either ® or ™, and/or © Shockfront Studios Pty Ltd, variably registered around the world. Developed and published by Shockfront Studios Pty Ltd. All other trademarks, logos, and copyrights are property of their respective owners.

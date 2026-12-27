@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "modVersion": "0.8.1",
+  "modVersion": "0.8.2",
   "unityVersion": "2022.3.62f2",
   "hashPolicy": "png-bytes;other-files-utf8-lf-no-bom",
   "files": [
@@ -138,7 +138,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance.prefab",
-      "sha256": "289ee1fee534a8a9a8250803a134e1f040f26dfe290c89efa68ba41f8493d883"
+      "sha256": "80146ea6d0f97326f7319661ccb0e8025ce8352d9a967ad718f999de649932e1"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_agk4_lance.prefab.meta",
@@ -250,7 +250,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl.prefab",
-      "sha256": "a2c30a1e3d13609f4441357e4987bb093ac9b7b935cd562b7299b98470398c62"
+      "sha256": "727c4ead6163c142247b1da993c5309b23ed0966e2b45d9d257f7476655a599a"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/baanish_eyeball_xl.prefab.meta",
@@ -266,7 +266,7 @@
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json",
-      "sha256": "b8f4cd7ba0c2bab44e66d3ebec67effcfed212252bfe113e0de207e6238447b4"
+      "sha256": "9bda844dc24630f98a9d536a4a094b4dcc21211dabf3ce7487df8a711e32f5b3"
     },
     {
       "path": "unity/Assets/Blueprinter/Mods/baanish-armory/modinfo.json.meta",
