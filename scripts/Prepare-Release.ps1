@@ -12,7 +12,7 @@ Set-StrictMode -Version Latest
 $workspacePath = Split-Path -Parent $PSScriptRoot
 $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
-if ($version -ne '0.8.2') { throw 'Review the packaging contract before preparing a different version.' }
+if ($version -ne '0.9.0') { throw 'Review the packaging contract before preparing a different version.' }
 if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 # Unity stores Application.version, the game version players and the mod catalog see, in globalgamemanagers, as a
 # length-prefixed string shaped like 0.x or 0.x.y (0.34.6, then 0.35). Its other version strings are Unity's own and platform
@@ -134,10 +134,14 @@ Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 324
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($runtimePath))
 $identity = $assembly.GetName()
-if ($identity.Name -cne 'Baanish.Armory' -or $identity.Version -ne [Version]'0.8.2.0') {
+if ($identity.Name -cne 'Baanish.Armory' -or $identity.Version -ne [Version]'0.9.0.0') {
     throw 'Armory runtime identity or compiled version differs from the release.'
 }
-if (($assembly.GetManifestResourceNames() -join ',') -cne $bundleName) { throw "$runtimeName must embed exactly $bundleName." }
+$artResources = @('electronics.mesh', 'volley.mesh', 'windows.mesh', 'foil.mesh', 'foil.png', 'foil-normal.png', 'foil-metal.png', 'foil-trefoil.png',
+    'sam.mesh', 'foil-sam.png', 'foil-sam-normal.png', 'foil-sam-metal.png',
+    'array.png', 'array-normal.png', 'array-metal.png', 'chute.mesh', 'chute.png', 'chute-normal.png')
+$expectedResources = @($bundleName) + $artResources + @(Get-ChildItem -LiteralPath (Join-Path $workspacePath 'Missions') -Filter '*.json' -File -Recurse | ForEach-Object { 'Missions/' + $_.BaseName })
+if (Compare-Object $expectedResources $assembly.GetManifestResourceNames() -CaseSensitive) { throw "$runtimeName must embed exactly $bundleName, the drone and boat art, and every mission." }
 $stream = $assembly.GetManifestResourceStream($bundleName)
 try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() } finally { $stream.Dispose() }
 if ($hash -cne $checksums[$bundleName]) { throw "$runtimeName embeds a different build of $bundleName. Rebuild it with Build-Karambit.ps1." }

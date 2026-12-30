@@ -1,0 +1,1099 @@
+{
+ "JsonVersion": 6,
+ "MapKey": {
+  "Type": "GameWorldPrefab",
+  "Path": "Terrain_naval"
+ },
+ "missionSettings": {
+  "description": "Sink all eight ships before any of them gets within 25 km of Feldspar.\n\nOur Darkreaches have drained their CIWS ammo. Five USV-4 Sobek (Jammer) boats are jamming the fleet's radars. They still have SAMs.\n\nYour C-75 Mercator carries five USV-4 Sobek (Explosive) boats and one USV-4 Sobek (1.5kt). The last Sobek is nuclear. Command wants it saved for the Hyperion.",
+  "Tags": [],
+  "playerMode": "Singleplayer",
+  "allowRespawn": true,
+  "playerStartingRank": 5,
+  "missionRoads": {
+   "roads": []
+  },
+  "missionSeaLanes": {
+   "roads": []
+  },
+  "nuclearEscalationThreshold": 0,
+  "strategicEscalationThreshold": 0,
+  "minRankTacticalWarhead": 0,
+  "minRankStrategicWarhead": 0
+ },
+ "environment": {
+  "timeOfDay": 16,
+  "timeFactor": 0,
+  "weatherIntensity": 0.1,
+  "cloudAltitude": 2400,
+  "windSpeed": 0,
+  "windTurbulence": 0
+ },
+ "aircraft": [
+  {
+   "type": "CargoJet1",
+   "UniqueName": "Mercator",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 31000,
+    "y": 450,
+    "z": -17500
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.7071067811865476,
+    "z": 0,
+    "w": -0.7071067811865475
+   },
+   "playerControlled": true,
+   "playerControlledPriority": 0,
+   "startingSpeed": 170,
+   "skill": 1,
+   "bravery": 0.65,
+   "fuel": 1,
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Cargo",
+      "Cargo": [
+       "baanish_aan701",
+       "baanish_aan701",
+       "baanish_aan701",
+       "baanish_aan701",
+       "baanish_aan701",
+       "baanish_aan701_nuclear"
+      ]
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Darkreach",
+   "UniqueName": "Darkreach1",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 15000,
+    "y": 1100,
+    "z": -15500
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.6087614290087207,
+    "z": 0,
+    "w": 0.7933533402912352
+   },
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "startingSpeed": 200,
+   "skill": 1,
+   "bravery": 0.65,
+   "fuel": 0.3,
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Darkreach",
+   "UniqueName": "Darkreach2",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 14100,
+    "y": 1180,
+    "z": -14800
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.6087614290087207,
+    "z": 0,
+    "w": 0.7933533402912352
+   },
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "startingSpeed": 200,
+   "skill": 1,
+   "bravery": 0.65,
+   "fuel": 0.3,
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Darkreach",
+   "UniqueName": "Darkreach3",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 13200,
+    "y": 1260,
+    "z": -14100
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.6087614290087207,
+    "z": 0,
+    "w": 0.7933533402912352
+   },
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "startingSpeed": 200,
+   "skill": 1,
+   "bravery": 0.65,
+   "fuel": 0.3,
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   }
+  },
+  {
+   "type": "CargoJet1",
+   "UniqueName": "Supply",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -4000,
+    "y": 700,
+    "z": -69000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.03489949670250097,
+    "z": 0,
+    "w": 0.9993908270190958
+   },
+   "playerControlled": false,
+   "playerControlledPriority": 0,
+   "startingSpeed": 170,
+   "skill": 0,
+   "bravery": 1,
+   "fuel": 1,
+   "livery": 0,
+   "liveryType": "Builtin",
+   "liveryName": "",
+   "savedLoadout": {
+    "Selected": [
+     {
+      "Type": "Cargo",
+      "Cargo": [
+       "NavalSupplyContainer1",
+       "NavalSupplyContainer1"
+      ]
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     },
+     {
+      "Type": "Empty"
+     }
+    ]
+   }
+  }
+ ],
+ "vehicles": [],
+ "ships": [
+  {
+   "type": "FleetCarrier1",
+   "UniqueName": "F_Hyperion",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 60,
+    "y": 6,
+    "z": -36000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": 60,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "Destroyer1",
+   "UniqueName": "F_DynamoE",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 190,
+    "y": 1.15,
+    "z": -35830
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": 190,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "Destroyer1",
+   "UniqueName": "F_DynamoW",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -190,
+    "y": 1.15,
+    "z": -35830
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": -190,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "Corvette1",
+   "UniqueName": "F_ShardW",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -6000,
+    "y": 8,
+    "z": -36000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": -6000,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "PatrolBoat1",
+   "UniqueName": "F_SurfW",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": -4000,
+    "y": 3,
+    "z": -36000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": -4000,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "Corvette1",
+   "UniqueName": "F_ShardE",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 6000,
+    "y": 8,
+    "z": -36000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": 6000,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "PatrolBoat1",
+   "UniqueName": "F_SurfFar",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 8000,
+    "y": 3,
+    "z": -36000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": 8000,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "PatrolBoat1",
+   "UniqueName": "F_SurfE",
+   "faction": "Primeva",
+   "globalPosition": {
+    "x": 4000,
+    "y": 3,
+    "z": -36000
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": [
+    {
+     "position": {
+      "x": 4000,
+      "y": 1.7,
+      "z": -12800
+     },
+     "objective": "Unit Spawn"
+    }
+   ]
+  },
+  {
+   "type": "baanish_aan701_jam",
+   "UniqueName": "Jam F_Hyperion",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 0,
+    "y": 1.15,
+    "z": -40500
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": []
+  },
+  {
+   "type": "baanish_aan701_jam",
+   "UniqueName": "Jam F_DynamoW",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -900,
+    "y": 1.15,
+    "z": -40200
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": []
+  },
+  {
+   "type": "baanish_aan701_jam",
+   "UniqueName": "Jam F_DynamoE",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 900,
+    "y": 1.15,
+    "z": -40200
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": []
+  },
+  {
+   "type": "baanish_aan701_jam",
+   "UniqueName": "Jam F_ShardW",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -6800,
+    "y": 1.15,
+    "z": -40400
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": []
+  },
+  {
+   "type": "baanish_aan701_jam",
+   "UniqueName": "Jam F_ShardE",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 6800,
+    "y": 1.15,
+    "z": -40400
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.0,
+    "z": 0,
+    "w": 1.0
+   },
+   "holdPosition": false,
+   "skill": 1,
+   "waypoints": []
+  },
+  {
+   "type": "baanish_aan701_sam",
+   "UniqueName": "SAMW",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": -3650,
+    "y": 1.15,
+    "z": -40400
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.9993908270190958,
+    "z": 0,
+    "w": -0.034899496702500955
+   },
+   "holdPosition": true,
+   "skill": 1,
+   "waypoints": []
+  },
+  {
+   "type": "baanish_aan701_sam",
+   "UniqueName": "SAME",
+   "faction": "Boscali",
+   "globalPosition": {
+    "x": 3200,
+    "y": 1.15,
+    "z": -40600
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0.9993908270190958,
+    "z": 0,
+    "w": -0.034899496702500955
+   },
+   "holdPosition": true,
+   "skill": 1,
+   "waypoints": []
+  }
+ ],
+ "buildings": [],
+ "scenery": [],
+ "containers": [],
+ "missiles": [],
+ "pilots": [],
+ "factions": [
+  {
+   "factionName": "Boscali",
+   "preventJoin": false,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0,
+   "playerJoinAllowance": 0,
+   "regularIncome": 0,
+   "AIAircraftLimit": 0,
+   "airSkillMultiplier": 1,
+   "surfaceSkillMultiplier": 1,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   }
+  },
+  {
+   "factionName": "Primeva",
+   "preventJoin": true,
+   "preventDonation": true,
+   "supplies": [],
+   "startingBalance": 0,
+   "playerJoinAllowance": 0,
+   "regularIncome": 0,
+   "AIAircraftLimit": 0,
+   "airSkillMultiplier": 1,
+   "surfaceSkillMultiplier": 1,
+   "restrictions": {
+    "aircraft": [],
+    "weapons": []
+   }
+  }
+ ],
+ "airbases": [
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "Island5 Airstrip",
+   "DisplayName": "Opal Airport",
+   "Disabled": false,
+   "Capturable": false,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 879.0,
+   "Center": {
+    "x": 42140.1,
+    "y": 9.64,
+    "z": -213.2
+   },
+   "SelectionPosition": {
+    "x": 42324.8,
+    "y": 6.65000057,
+    "z": 95.2
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "SE Airbase",
+   "DisplayName": "Ashwood Airbase",
+   "Disabled": false,
+   "Capturable": false,
+   "CaptureDefense": 10.0,
+   "CaptureRange": 2600.0,
+   "Center": {
+    "x": 74648.0,
+    "y": 0.0,
+    "z": -28520.0
+   },
+   "SelectionPosition": {
+    "x": 73798.7,
+    "y": 13.29,
+    "z": -30105.7
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  },
+  {
+   "IsOverride": true,
+   "faction": "Boscali",
+   "UniqueName": "City Airport",
+   "DisplayName": "Feldspar International Airport",
+   "Disabled": false,
+   "Capturable": false,
+   "CaptureDefense": 100.0,
+   "CaptureRange": 2100.0,
+   "Center": {
+    "x": 2206.0,
+    "y": 8.08,
+    "z": 4153.0
+   },
+   "SelectionPosition": {
+    "x": 1847.0,
+    "y": 8.975,
+    "z": 3635.0
+   },
+   "Tower": "",
+   "VerticalLandingPoints": [],
+   "ServicePoints": [],
+   "roads": {
+    "roads": []
+   },
+   "runways": []
+  }
+ ],
+ "objectives": [
+  {
+   "Type": "None",
+   "UniqueName": "Mission Start",
+   "Faction": "",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "Crocodile Wave start"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left8",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 8 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next7"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.0625,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left7",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 7 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next6"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.1875,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left6",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 6 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next5"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.3125,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left5",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 5 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next4"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.4375,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left4",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 4 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next3"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.5625,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left3",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 3 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next2"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.6875,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left2",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 2 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Next1"
+   ],
+   "completeOrder": "CompleteSome",
+   "completeSomePercent": 0.8125,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "Left1",
+   "Faction": "Boscali",
+   "DisplayName": "Sink the fleet: 1 left",
+   "Hidden": false,
+   "Outcomes": [
+    "Win"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 0.9375,
+   "targetUnits": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE"
+   ]
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Reveal",
+   "Faction": "Boscali",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "Show",
+    "SupplyIn"
+   ],
+   "seconds": 1
+  },
+  {
+   "Type": "DestroyUnits",
+   "UniqueName": "SupplyDown",
+   "Faction": "Boscali",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "SupplyFall"
+   ],
+   "completeOrder": "CompleteAll",
+   "completeSomePercent": 1,
+   "targetUnits": [
+    "Supply"
+   ]
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "SupplyWait",
+   "Faction": "Boscali",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "SupplyOut"
+   ],
+   "seconds": 12
+  },
+  {
+   "Type": "WaitSeconds",
+   "UniqueName": "Command",
+   "Faction": "Boscali",
+   "DisplayName": "",
+   "Hidden": true,
+   "Outcomes": [
+    "Order"
+   ],
+   "seconds": 25
+  }
+ ],
+ "outcomes": [
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next7",
+   "objectivesToStart": [
+    "Left7"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next6",
+   "objectivesToStart": [
+    "Left6"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next5",
+   "objectivesToStart": [
+    "Left5"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next4",
+   "objectivesToStart": [
+    "Left4"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next3",
+   "objectivesToStart": [
+    "Left3"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next2",
+   "objectivesToStart": [
+    "Left2"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Next1",
+   "objectivesToStart": [
+    "Left1"
+   ]
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "Crocodile Wave start",
+   "objectivesToStart": [
+    "Left8",
+    "Reveal",
+    "SupplyDown",
+    "Command"
+   ]
+  },
+  {
+   "Type": "RevealUnit",
+   "UniqueName": "Show",
+   "UnitsToReveal": [
+    "F_Hyperion",
+    "F_DynamoE",
+    "F_DynamoW",
+    "F_ShardW",
+    "F_SurfW",
+    "F_ShardE",
+    "F_SurfFar",
+    "F_SurfE",
+    "Supply"
+   ]
+  },
+  {
+   "Type": "EndGame",
+   "UniqueName": "Win",
+   "endType": "Victory",
+   "endDelay": 3
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "SupplyIn",
+   "Message": "Supply plane inbound to the fleet. C-75 Mercator, BRA 214, 34 miles, 2,300 feet, hot.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "StartObjective",
+   "UniqueName": "SupplyFall",
+   "objectivesToStart": [
+    "SupplyWait"
+   ]
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "SupplyOut",
+   "Message": "Supply plane down.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  },
+  {
+   "Type": "ShowMessage",
+   "UniqueName": "Order",
+   "Message": "Command: the last Sobek aboard is nuclear. Save it for the Hyperion. We're sending a message.",
+   "PlaySound": true,
+   "ObjectiveFactionOnly": false
+  }
+ ],
+ "unitGroups": []
+}
