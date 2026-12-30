@@ -1,0 +1,1140 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "None",
+    "Path": ""
+  },
+  "missionSettings": {
+    "description": "Take out the radar SAM, both IR launchers and four supply trucks at Sandrift.\n\nYou're flying the Q-4D (Volley) with 16 AGR-24 Kingpins. The Q-4D (Beacon) overhead finds targets and marks up to three at a time. It lases your picks first. If you run out of ammo, friendly artillery support is available.",
+    "Tags": [],
+    "playerMode": "Singleplayer",
+    "allowRespawn": false,
+    "playerStartingRank": 6,
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    }
+  },
+  "environment": {
+    "timeOfDay": 16.2,
+    "timeFactor": 0,
+    "weatherIntensity": 0.04,
+    "cloudAltitude": 4200,
+    "windSpeed": 0,
+    "windTurbulence": 0
+  },
+  "aircraft": [
+    {
+      "type": "baanish_q4d_volley",
+      "UniqueName": "Volley",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 17500,
+        "y": 280,
+        "z": -19050
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.7071067811865476,
+        "z": 0,
+        "w": 0.7071067811865476
+      },
+      "playerControlled": true,
+      "playerControlledPriority": 0,
+      "startingSpeed": 200,
+      "skill": 1,
+      "bravery": 0.65,
+      "fuel": 1,
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Weapon",
+            "Key": "baanish_volley_rockets"
+          },
+          {
+            "Type": "Empty"
+          }
+        ]
+      }
+    },
+    {
+      "type": "baanish_q4l_beacon",
+      "UniqueName": "Beacon",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 19500,
+        "y": 8800,
+        "z": -19050
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.0,
+        "z": 0,
+        "w": 1.0
+      },
+      "playerControlled": false,
+      "playerControlledPriority": 0,
+      "startingSpeed": 200,
+      "skill": 1,
+      "bravery": 0.65,
+      "fuel": 1,
+      "livery": 0,
+      "liveryType": "Builtin",
+      "liveryName": "",
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Weapon",
+            "Key": "AAM3_single_internal"
+          }
+        ]
+      }
+    }
+  ],
+  "vehicles": [
+    {
+      "type": "RadarSAM1",
+      "faction": "Primeva",
+      "UniqueName": "SiteRadarSouth",
+      "globalPosition": {
+        "x": 30600,
+        "y": 32.0,
+        "z": -17200
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.7193398003386511,
+        "z": 0,
+        "w": -0.6946583704589974
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "LightTruck1_AA",
+      "faction": "Primeva",
+      "UniqueName": "SiteHeatWest",
+      "globalPosition": {
+        "x": 27212.0039,
+        "y": 132.38343500000002,
+        "z": -19368.88
+      },
+      "rotation": {
+        "x": 0.04124226,
+        "y": 0.8291539,
+        "z": -0.00670221774,
+        "w": -0.557456732
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "LightTruck1_AA",
+      "faction": "Primeva",
+      "UniqueName": "SiteHeatEast",
+      "globalPosition": {
+        "x": 28090.1426,
+        "y": 139.342114,
+        "z": -18608.9922
+      },
+      "rotation": {
+        "x": -0.000151724642,
+        "y": 0.0523081273,
+        "z": 0.0006022274,
+        "w": 0.9986308
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "Truck2-T",
+      "faction": "Primeva",
+      "UniqueName": "SiteCargo1",
+      "globalPosition": {
+        "x": 27796.2441,
+        "y": 137.218228,
+        "z": -18749.76
+      },
+      "rotation": {
+        "x": -0.0138813192,
+        "y": 0.965275645,
+        "z": 0.00462247757,
+        "w": -0.260823429
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 2.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "Truck2-FT",
+      "faction": "Primeva",
+      "UniqueName": "SiteCargo4",
+      "globalPosition": {
+        "x": 27336.252,
+        "y": 132.379468,
+        "z": -19455.52
+      },
+      "rotation": {
+        "x": -0.000110075482,
+        "y": 0.0435952879,
+        "z": 0.000482504081,
+        "w": -0.9990492
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "Truck2-FT",
+      "faction": "Primeva",
+      "UniqueName": "SiteCargo6",
+      "globalPosition": {
+        "x": 27499.248,
+        "y": 138.05800000000002,
+        "z": -19687.3789
+      },
+      "rotation": {
+        "x": 0.009038917,
+        "y": 0.205424219,
+        "z": 0.00158546225,
+        "w": -0.97863
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 2.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "Truck2-FT",
+      "faction": "Primeva",
+      "UniqueName": "SiteCargo8",
+      "globalPosition": {
+        "x": 27886.7,
+        "y": 134.0619,
+        "z": -17572.9688
+      },
+      "rotation": {
+        "x": -0.00187481346,
+        "y": 0.01654469,
+        "z": -0.0006229913,
+        "w": 0.9998612
+      },
+      "CaptureStrength": {
+        "IsOverride": false,
+        "Value": 3.0
+      },
+      "CaptureDefense": {
+        "IsOverride": false,
+        "Value": 0.0
+      },
+      "holdPosition": true,
+      "skill": 0.7,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-MART",
+      "UniqueName": "Gun1",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 22382,
+        "y": 856.6,
+        "z": -12373
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9238795325112867,
+        "z": 0,
+        "w": 0.38268343236508984
+      },
+      "skill": 1,
+      "holdPosition": true,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-MART",
+      "UniqueName": "Gun2",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 22394,
+        "y": 856.9,
+        "z": -12360
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9238795325112867,
+        "z": 0,
+        "w": 0.38268343236508984
+      },
+      "skill": 1,
+      "holdPosition": true,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-MART",
+      "UniqueName": "Gun3",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 22392,
+        "y": 857.0,
+        "z": -12344
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9238795325112867,
+        "z": 0,
+        "w": 0.38268343236508984
+      },
+      "skill": 1,
+      "holdPosition": true,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-M",
+      "UniqueName": "GunSupply",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 22378,
+        "y": 856.6,
+        "z": -12357
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9238795325112867,
+        "z": 0,
+        "w": 0.38268343236508984
+      },
+      "skill": 1,
+      "holdPosition": true,
+      "waypoints": []
+    }
+  ],
+  "ships": [],
+  "buildings": [],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": true,
+      "supplies": [],
+      "startingBalance": 0,
+      "playerJoinAllowance": 650,
+      "regularIncome": 0,
+      "AIAircraftLimit": 0,
+      "airSkillMultiplier": 1,
+      "surfaceSkillMultiplier": 1,
+      "restrictions": {
+        "aircraft": [],
+        "weapons": []
+      }
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": true,
+      "preventDonation": true,
+      "supplies": [],
+      "startingBalance": 0,
+      "playerJoinAllowance": 650,
+      "regularIncome": 0,
+      "AIAircraftLimit": 0,
+      "airSkillMultiplier": 1,
+      "surfaceSkillMultiplier": 1,
+      "restrictions": {
+        "aircraft": [],
+        "weapons": []
+      }
+    }
+  ],
+  "airbases": [
+    {
+      "IsOverride": true,
+      "faction": "Primeva",
+      "UniqueName": "Sandrift Airbase",
+      "DisplayName": "Sandrift Airbase",
+      "Disabled": false,
+      "Capturable": false,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 975.0,
+      "Center": {
+        "x": 27807.9238,
+        "y": 135.42601,
+        "z": -18907.1738
+      },
+      "SelectionPosition": {
+        "x": 27574.7129,
+        "y": 135.38501,
+        "z": -19348.623
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": []
+    },
+    {
+      "IsOverride": true,
+      "faction": "Boscali",
+      "UniqueName": "Agrapol Airbase",
+      "DisplayName": "Agrapol Airbase",
+      "Disabled": false,
+      "Capturable": false,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 1463.0,
+      "Center": {
+        "x": -989.0,
+        "y": 155.299988,
+        "z": -26894.0
+      },
+      "SelectionPosition": {
+        "x": -905.9,
+        "y": 136.73999,
+        "z": -27339.9
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": []
+    }
+  ],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Begin"
+      ]
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Radar1",
+      "Faction": "Boscali",
+      "DisplayName": "1 radar SAM left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteRadarSouth"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "RadarKill1",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountRadar1",
+        "HideRadar1"
+      ],
+      "targetUnits": [
+        "SiteRadarSouth"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.75
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Heat2",
+      "Faction": "Boscali",
+      "DisplayName": "2 IR launchers left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteHeatWest",
+        "SiteHeatEast"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Heat1",
+      "Faction": "Boscali",
+      "DisplayName": "1 IR launcher left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteHeatWest",
+        "SiteHeatEast"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "HeatKill1",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountHeat1",
+        "HideHeat2",
+        "ShowHeat1"
+      ],
+      "targetUnits": [
+        "SiteHeatWest",
+        "SiteHeatEast"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.375
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "HeatKill2",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountHeat2",
+        "HideHeat1"
+      ],
+      "targetUnits": [
+        "SiteHeatWest",
+        "SiteHeatEast"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.875
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Trucks4",
+      "Faction": "Boscali",
+      "DisplayName": "4 trucks left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Trucks3",
+      "Faction": "Boscali",
+      "DisplayName": "3 trucks left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Trucks2",
+      "Faction": "Boscali",
+      "DisplayName": "2 trucks left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Trucks1",
+      "Faction": "Boscali",
+      "DisplayName": "1 truck left",
+      "Hidden": false,
+      "Outcomes": [],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "InOrder"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "TrucksKill1",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountTrucks1",
+        "HideTrucks4",
+        "ShowTrucks3"
+      ],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.1875
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "TrucksKill2",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountTrucks2",
+        "HideTrucks3",
+        "ShowTrucks2"
+      ],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.4375
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "TrucksKill3",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountTrucks3",
+        "HideTrucks2",
+        "ShowTrucks1"
+      ],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.6875
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "TrucksKill4",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "CountTrucks4",
+        "HideTrucks1"
+      ],
+      "targetUnits": [
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "CompleteSome",
+      "completeSomePercent": 0.9375
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "Clear",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Win"
+      ],
+      "targetUnits": [
+        "SiteRadarSouth",
+        "SiteHeatWest",
+        "SiteHeatEast",
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ],
+      "completeOrder": "CompleteAll"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "VolleyLost",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Fail"
+      ],
+      "targetUnits": [
+        "Volley"
+      ],
+      "completeOrder": "CompleteAll"
+    },
+    {
+      "Type": "DestroyUnits",
+      "UniqueName": "BeaconLost",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Fail"
+      ],
+      "targetUnits": [
+        "Beacon"
+      ],
+      "completeOrder": "CompleteAll"
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate1",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 1
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate4",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 4
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate7",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 7
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate10",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 10
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate13",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 13
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate16",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 16
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate19",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 19
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate22",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 22
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate25",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 25
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate28",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 28
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate31",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 31
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate34",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 34
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate37",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 37
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate40",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 40
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Locate43",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Locate"
+      ],
+      "seconds": 43
+    },
+    {
+      "Type": "None",
+      "UniqueName": "KingpinsEmpty",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "SendBattery",
+        "BatteryMessage"
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountRadar1",
+      "Message": "Radar SAM destroyed: 1/1",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideRadar1",
+      "objectivesToStart": [
+        "Radar1"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountHeat1",
+      "Message": "IR launchers destroyed: 1/2",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideHeat2",
+      "objectivesToStart": [
+        "Heat2"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "ShowHeat1",
+      "objectivesToStart": [
+        "Heat1"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountHeat2",
+      "Message": "IR launchers destroyed: 2/2",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideHeat1",
+      "objectivesToStart": [
+        "Heat1"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountTrucks1",
+      "Message": "Supply trucks destroyed: 1/4",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideTrucks4",
+      "objectivesToStart": [
+        "Trucks4"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "ShowTrucks3",
+      "objectivesToStart": [
+        "Trucks3"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountTrucks2",
+      "Message": "Supply trucks destroyed: 2/4",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideTrucks3",
+      "objectivesToStart": [
+        "Trucks3"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "ShowTrucks2",
+      "objectivesToStart": [
+        "Trucks2"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountTrucks3",
+      "Message": "Supply trucks destroyed: 3/4",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideTrucks2",
+      "objectivesToStart": [
+        "Trucks2"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "ShowTrucks1",
+      "objectivesToStart": [
+        "Trucks1"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "CountTrucks4",
+      "Message": "Supply trucks destroyed: 4/4",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    },
+    {
+      "Type": "StopOrCompleteObjective",
+      "UniqueName": "HideTrucks1",
+      "objectivesToStart": [
+        "Trucks1"
+      ],
+      "options": "Complete"
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "Win",
+      "endType": "Victory",
+      "endDelay": 2
+    },
+    {
+      "Type": "EndGame",
+      "UniqueName": "Fail",
+      "endType": "Defeat",
+      "endDelay": 0
+    },
+    {
+      "Type": "RevealUnit",
+      "UniqueName": "Locate",
+      "UnitsToReveal": [
+        "SiteRadarSouth",
+        "SiteHeatWest",
+        "SiteHeatEast",
+        "SiteCargo1",
+        "SiteCargo4",
+        "SiteCargo6",
+        "SiteCargo8"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Begin",
+      "objectivesToStart": [
+        "Radar1",
+        "RadarKill1",
+        "Heat2",
+        "HeatKill1",
+        "HeatKill2",
+        "Trucks4",
+        "TrucksKill1",
+        "TrucksKill2",
+        "TrucksKill3",
+        "TrucksKill4",
+        "Locate1",
+        "Locate4",
+        "Locate7",
+        "Locate10",
+        "Locate13",
+        "Locate16",
+        "Locate19",
+        "Locate22",
+        "Locate25",
+        "Locate28",
+        "Locate31",
+        "Locate34",
+        "Locate37",
+        "Locate40",
+        "Locate43",
+        "Clear",
+        "VolleyLost",
+        "BeaconLost"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "SendBattery",
+      "UnitsToSpawn": [
+        "Gun1",
+        "Gun2",
+        "Gun3",
+        "GunSupply"
+      ]
+    },
+    {
+      "Type": "ShowMessage",
+      "UniqueName": "BatteryMessage",
+      "Message": "Friendly artillery is taking over. Keep marking priority targets.",
+      "PlaySound": false,
+      "ObjectiveFactionOnly": false
+    }
+  ]
+}

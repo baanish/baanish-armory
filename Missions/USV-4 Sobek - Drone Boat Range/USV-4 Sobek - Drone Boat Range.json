@@ -1,0 +1,941 @@
+{
+  "JsonVersion": 6,
+  "MapKey": {
+    "Type": "None",
+    "Path": ""
+  },
+  "missionSettings": {
+    "description": "Load six USV-4 Sobek boats in the C-75 Mercator's Custom Cargo. Choose from (Explosive), (SAM), (AGM), (Jammer) and (1.5kt). Over water, select Cargo and hold Fire.\n\nExplosive boats only attack ships. The 1.5kt boat is nuclear. Both bases stock warheads.\n\nWest: Look southwest of Vigil Cay for an armed Shard facing northeast. A friendly USV-4 Sobek (Jammer) is already jamming its radar.\n\nEast: Southeast of Sandrift you'll find trucks, fuel storage, a Hexhound SAM and a helicopter. There's an unarmed enemy USV-4 Sobek (Jammer) just off the beach.",
+    "Tags": [],
+    "playerMode": "Singleplayer",
+    "allowRespawn": true,
+    "playerStartingRank": 6,
+    "missionRoads": {
+      "roads": []
+    },
+    "missionSeaLanes": {
+      "roads": []
+    },
+    "nuclearEscalationThreshold": 0,
+    "minRankTacticalWarhead": 0
+  },
+  "environment": {
+    "timeOfDay": 10,
+    "timeFactor": 0,
+    "weatherIntensity": 0,
+    "cloudAltitude": 4000,
+    "windSpeed": 0,
+    "windTurbulence": 0
+  },
+  "aircraft": [
+    {
+      "type": "UtilityHelo1",
+      "UniqueName": "Helicopter",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 38900,
+        "y": 350,
+        "z": -23000
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9914448613738104,
+        "z": 0,
+        "w": 0.1305261922200517
+      },
+      "playerControlled": false,
+      "startingSpeed": 45,
+      "fuel": 1,
+      "skill": 0.6,
+      "bravery": 0.5,
+      "livery": 0,
+      "liveryType": "Builtin",
+      "savedLoadout": {
+        "Selected": [
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          },
+          {
+            "Type": "Empty"
+          }
+        ]
+      }
+    }
+  ],
+  "vehicles": [
+    {
+      "type": "UGV1_SAM",
+      "UniqueName": "Hexhound",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 37378,
+        "y": 4.1,
+        "z": -21955
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.6087614290087207,
+        "z": 0,
+        "w": 0.7933533402912352
+      },
+      "holdPosition": true,
+      "skill": 0.3,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-M",
+      "UniqueName": "Supply Truck",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 37366,
+        "y": 7,
+        "z": -21992
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.01745240643728351,
+        "z": 0,
+        "w": 0.9998476951563913
+      },
+      "holdPosition": true,
+      "skill": 0.5,
+      "waypoints": []
+    },
+    {
+      "type": "HLT-FT",
+      "UniqueName": "Fuel Truck",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 37365,
+        "y": 10,
+        "z": -22030
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9990482215818578,
+        "z": 0,
+        "w": 0.04361938736533601
+      },
+      "holdPosition": true,
+      "skill": 0.5,
+      "waypoints": []
+    }
+  ],
+  "ships": [
+    {
+      "type": "Corvette1",
+      "UniqueName": "Shard",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": -40000,
+        "y": 7.6,
+        "z": -24900
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.21643961393810288,
+        "z": 0,
+        "w": 0.9762960071199334
+      },
+      "holdPosition": true,
+      "skill": 1,
+      "waypoints": []
+    },
+    {
+      "type": "baanish_aan701_jam",
+      "UniqueName": "Target Boat",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 37555,
+        "y": 1.15,
+        "z": -22000
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.043619387365336,
+        "z": 0,
+        "w": 0.9990482215818578
+      },
+      "holdPosition": true,
+      "skill": 0.5,
+      "waypoints": []
+    },
+    {
+      "type": "baanish_aan701_jam",
+      "UniqueName": "Friendly Jammer",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": -35568.4,
+        "y": 1.15,
+        "z": -24118.6
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9961946980917455,
+        "z": 0,
+        "w": 0.08715574274765814
+      },
+      "holdPosition": false,
+      "skill": 1,
+      "waypoints": []
+    }
+  ],
+  "buildings": [
+    {
+      "type": "hangar_large1",
+      "UniqueName": "Vigil Cay Flight Line",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": -33761.2,
+        "y": 19.72,
+        "z": -11120
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9985272165842549,
+        "z": 0,
+        "w": -0.054253089686213896
+      },
+      "Airbase": "Vigil Cay Naval Airbase",
+      "capturable": false,
+      "factoryOptions": {
+        "productionType": "",
+        "productionTime": 900
+      }
+    },
+    {
+      "type": "hangar_large1",
+      "UniqueName": "Sandrift Flight Line",
+      "faction": "Boscali",
+      "globalPosition": {
+        "x": 27943.8,
+        "y": 133.45,
+        "z": -18160
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.9992927579244891,
+        "z": 0,
+        "w": -0.0376029780691412
+      },
+      "Airbase": "Sandrift Airbase",
+      "capturable": false,
+      "factoryOptions": {
+        "productionType": "",
+        "productionTime": 900
+      }
+    },
+    {
+      "type": "fuelTank1",
+      "UniqueName": "Fuel Tank",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 37352,
+        "y": 10,
+        "z": -22062
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.7071067811865476,
+        "z": 0,
+        "w": 0.7071067811865476
+      },
+      "capturable": false,
+      "factoryOptions": {
+        "productionType": "",
+        "productionTime": 900
+      }
+    },
+    {
+      "type": "guardTower1",
+      "UniqueName": "Lookout",
+      "faction": "Primeva",
+      "globalPosition": {
+        "x": 37370,
+        "y": 10.9,
+        "z": -22097
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.7071067811865476,
+        "z": 0,
+        "w": 0.7071067811865476
+      },
+      "capturable": false,
+      "factoryOptions": {
+        "productionType": "",
+        "productionTime": 900
+      }
+    }
+  ],
+  "scenery": [],
+  "containers": [],
+  "missiles": [],
+  "pilots": [],
+  "factions": [
+    {
+      "factionName": "Boscali",
+      "preventJoin": false,
+      "preventDonation": true,
+      "supplies": [
+        {
+          "UnitType": "CargoJet1",
+          "Count": 999
+        },
+        {
+          "UnitType": "COIN",
+          "Count": 999
+        },
+        {
+          "UnitType": "trainer",
+          "Count": 999
+        },
+        {
+          "UnitType": "VTOLTrainer1",
+          "Count": 999
+        },
+        {
+          "UnitType": "CAS1",
+          "Count": 999
+        },
+        {
+          "UnitType": "Fighter1",
+          "Count": 999
+        },
+        {
+          "UnitType": "SmallFighter1",
+          "Count": 999
+        },
+        {
+          "UnitType": "Multirole1",
+          "Count": 999
+        },
+        {
+          "UnitType": "EW1",
+          "Count": 999
+        },
+        {
+          "UnitType": "Darkreach",
+          "Count": 999
+        },
+        {
+          "UnitType": "FastBomber1",
+          "Count": 999
+        },
+        {
+          "UnitType": "UtilityHelo1",
+          "Count": 999
+        },
+        {
+          "UnitType": "AttackHelo1",
+          "Count": 999
+        },
+        {
+          "UnitType": "QuadVTOL1",
+          "Count": 999
+        },
+        {
+          "UnitType": "UCAV1",
+          "Count": 999
+        }
+      ],
+      "startingBalance": 999999,
+      "playerJoinAllowance": 99999,
+      "regularIncome": 0,
+      "playerTaxRate": 0,
+      "ignoreCargoSupply": true,
+      "AIAircraftLimit": 0,
+      "addAIPerEnemyPlayer": 0,
+      "airSkillMultiplier": 1,
+      "surfaceSkillMultiplier": 1,
+      "restrictions": {
+        "aircraft": [],
+        "weapons": []
+      },
+      "startingWarheads": 240
+    },
+    {
+      "factionName": "Primeva",
+      "preventJoin": true,
+      "preventDonation": true,
+      "supplies": [],
+      "startingBalance": 0,
+      "playerJoinAllowance": 99999,
+      "regularIncome": 0,
+      "playerTaxRate": 0,
+      "ignoreCargoSupply": true,
+      "AIAircraftLimit": 0,
+      "addAIPerEnemyPlayer": 0,
+      "airSkillMultiplier": 1,
+      "surfaceSkillMultiplier": 1,
+      "restrictions": {
+        "aircraft": [],
+        "weapons": []
+      },
+      "startingWarheads": 0
+    }
+  ],
+  "airbases": [
+    {
+      "IsOverride": true,
+      "faction": "Boscali",
+      "UniqueName": "Sandrift Airbase",
+      "DisplayName": "Sandrift Airbase",
+      "Disabled": false,
+      "Capturable": false,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 975.0,
+      "Center": {
+        "x": 27810.69,
+        "y": 138.233459,
+        "z": -19056.1543
+      },
+      "SelectionPosition": {
+        "x": 27574.4785,
+        "y": 135.432465,
+        "z": -19351.6035
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": []
+    },
+    {
+      "IsOverride": true,
+      "faction": "Boscali",
+      "UniqueName": "Vigil Cay Naval Airbase",
+      "DisplayName": "Vigil Cay Naval Airbase",
+      "Disabled": false,
+      "Capturable": false,
+      "CaptureDefense": 10.0,
+      "CaptureRange": 1332.0,
+      "Center": {
+        "x": -33990.832,
+        "y": 19.3207855,
+        "z": -12086.584
+      },
+      "SelectionPosition": {
+        "x": -34213.5664,
+        "y": 19.985,
+        "z": -12459.1035
+      },
+      "Tower": "",
+      "VerticalLandingPoints": [],
+      "ServicePoints": [],
+      "roads": {
+        "roads": []
+      },
+      "runways": []
+    }
+  ],
+  "objectives": [
+    {
+      "Type": "None",
+      "UniqueName": "Mission Start",
+      "Faction": "",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Begin"
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Spot",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Identify"
+      ],
+      "seconds": 2
+    },
+    {
+      "Type": "ReachWaypoints",
+      "UniqueName": "East Approach",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Inbound"
+      ],
+      "completeOrder": "CompleteAll",
+      "completeOnEnterRange": true,
+      "waypoints": [
+        {
+          "Position": {
+            "x": 38100,
+            "y": 200,
+            "z": -22000
+          },
+          "Range": 5300
+        }
+      ]
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Pass",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Lift",
+        "Watch"
+      ],
+      "seconds": 78
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact0",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 1
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact1",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 4
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact2",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 7
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact3",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 10
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact4",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 13
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact5",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 16
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact6",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 19
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact7",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 22
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact8",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 25
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact9",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 28
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact10",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 31
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact11",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 34
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact12",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 37
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact13",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 40
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact14",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 43
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact15",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 46
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact16",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 49
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact17",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 52
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact18",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 55
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact19",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 58
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact20",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 61
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact21",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 64
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact22",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 67
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact23",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 70
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact24",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 73
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact25",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 76
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact26",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 79
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact27",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 82
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact28",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 85
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact29",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 88
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact30",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 91
+    },
+    {
+      "Type": "WaitSeconds",
+      "UniqueName": "Contact31",
+      "Faction": "Boscali",
+      "DisplayName": "",
+      "Hidden": true,
+      "Outcomes": [
+        "Watch Contact"
+      ],
+      "seconds": 94
+    }
+  ],
+  "outcomes": [
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Begin",
+      "objectivesToStart": [
+        "Spot",
+        "East Approach"
+      ]
+    },
+    {
+      "Type": "RevealUnit",
+      "UniqueName": "Identify",
+      "UnitsToReveal": [
+        "Shard",
+        "Target Boat",
+        "Hexhound",
+        "Supply Truck",
+        "Fuel Truck",
+        "Fuel Tank",
+        "Lookout"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Inbound",
+      "objectivesToStart": [
+        "Pass"
+      ]
+    },
+    {
+      "Type": "SpawnUnit",
+      "UniqueName": "Lift",
+      "UnitsToSpawn": [
+        "Helicopter"
+      ]
+    },
+    {
+      "Type": "StartObjective",
+      "UniqueName": "Watch",
+      "objectivesToStart": [
+        "Contact0",
+        "Contact1",
+        "Contact2",
+        "Contact3",
+        "Contact4",
+        "Contact5",
+        "Contact6",
+        "Contact7",
+        "Contact8",
+        "Contact9",
+        "Contact10",
+        "Contact11",
+        "Contact12",
+        "Contact13",
+        "Contact14",
+        "Contact15",
+        "Contact16",
+        "Contact17",
+        "Contact18",
+        "Contact19",
+        "Contact20",
+        "Contact21",
+        "Contact22",
+        "Contact23",
+        "Contact24",
+        "Contact25",
+        "Contact26",
+        "Contact27",
+        "Contact28",
+        "Contact29",
+        "Contact30",
+        "Contact31"
+      ]
+    },
+    {
+      "Type": "RevealUnit",
+      "UniqueName": "Watch Contact",
+      "UnitsToReveal": [
+        "Helicopter",
+        "Target Boat"
+      ]
+    }
+  ]
+}

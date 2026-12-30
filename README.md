@@ -1,14 +1,16 @@
 # baanish-armory
 
-A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, SAAM-18 Karambit intercepts cruise missiles and other airborne targets, and the LRMC carriers fly missiles out to a distant target and release them close in.
+A weapon mod for Nuclear Option. Eyeball-XL scouts from the Medusa, AGK-4 Lance is a laser-guided anti-armor rocket, SAAM-18 Karambit intercepts cruise missiles and other airborne targets, and the LRMC carriers fly missiles out to a distant target and release them close in. It also adds Q-4D drones that mark and shoot targets for you, five USV-4 Sobek drone boats dropped by the C-75 Mercator or VL-49 Tarantula, and five missions to fly them in.
 
-Requires Nuclear Option 0.35.4, BepInEx 5 (Windows x64), and [Blueprinter 2.2.0](https://github.com/nikkorap/NOBlueprinter-Releases).
+Requires Nuclear Option 0.35.4, BepInEx 5 (Windows x64) and [Blueprinter 2.2.0 or later](https://github.com/nikkorap/NOBlueprinter-Releases) (tested on 2.2.2).
 
 ## Install
 
-Download `baanish-armory_0.8.2-manual-install.zip` from the [0.8.2 release](https://github.com/baanish/baanish-armory/releases/tag/v0.8.2). The `-nomm.zip` archive is for NOMM. Close the game and copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins` folder. The whole mod is one file, `Baanish.Armory.dll`. When upgrading, delete the old `baanish-armory` folder first.
+Close the game. If you use NOMM, install `baanish-armory` from the catalog.
 
-See the [install guide](docs/INSTALL.md) for dependencies, upgrades, and removal. NOMM catalog support for this package is unverified.
+To install by hand, delete the old `baanish-armory` folder first. Download `baanish-armory_0.9.0-manual-install.zip` from the [0.9.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.9.0) and copy the extracted `baanish-armory` folder into `BepInEx/plugins`. The whole mod is in `Baanish.Armory.dll`.
+
+See the [install guide](docs/INSTALL.md) for dependencies, upgrades and removal.
 
 ## Weapons
 
@@ -108,9 +110,94 @@ The game's own airdropped Q-4D Hammerhead drone with six SAAM-18 Karambits: four
 - **Cost:** $18m per drone, the price of the game's own Q-4D (A2A) drone, which also leaves its missiles out.
 - **Deployment:** an AI Mercator deploys it as it deploys the game's own Q-4D drones.
 
+### Q-4D (Beacon)
+
+An airdropped Q-4D Hammerhead drone that finds surface targets and marks them with a laser. Friendly laser-guided weapons home on its marks.
+
+- **Carriage:** C-75 Mercator forward and rear drop bays, one drone per hardpoint, two hardpoints per bay.
+- **Cost:** $18m per drone, the same as the Q-4D (A2A).
+- **Marking:** up to three vehicles, ships, buildings or containers within 15 km. It marks targets with a Volley rocket on the way first, then targets that players on its side have selected, then the nearest vehicles, ships and containers. Buildings come last. It leaves targets that another Beacon already marks.
+- **Artillery:** friendly artillery vehicles within 30 km of the Beacon fire on its marks first when they can reach them.
+- **Flight:** it orbits at about 11,200 m and flies lower to search for targets or keep them in sight. If you select a target, it searches the target's last known position unless that would put it in range of a known SAM. It returns to base when it runs low on fuel.
+- **Defense:** two IRM-S2s, countermeasures, and a turn across the path of incoming radar missiles.
+- **AI sides:** a side with an artillery vehicle within 30 km of one of its airbases buys a Beacon and launches it from there, one at a time. If the Beacon is lost, the side waits ten minutes before it sends another.
+
+### Laser Designator (Beacon)
+
+The Beacon's laser for a Q-4D Hammerhead you fly yourself.
+
+- **Carriage:** Q-4D Hammerhead main bay. The IRM-S2 bay stays free.
+- **Cost and mass:** $500,000 and 100 kg for the whole bay.
+- **Marking:** the last three surface targets you selected, within 15 km. Friendly artillery vehicles within 30 km of you fire on them first when they can reach them.
+
+### AGR-24 Kingpin (Inner) and AGR-24 Kingpin (Outer)
+
+Kingpins need a laser mark. The Q-4D Hammerhead has no laser unless you fit the Laser Designator (Beacon).
+
+- **Inner bay:** eight Kingpins. You can still carry two IRM-S2s or two AGM-48s outside.
+- **Outer bay:** eight Kingpins. Carry two Scythes or four AGM-48s inside, or fit the Beacon laser to mark your own targets.
+- **Both bays:** the racks swing out together. Select Inner or Outer and fire once for one rocket per selected target. Switch weapons to use the other eight.
+- **Cost and mass:** $735,000 and 509 kg per bay, four rockets on each of two hardpoints.
+
+### Q-4D (Volley)
+
+An airdropped Q-4D Hammerhead drone with 16 AGR-24 Kingpins on a rack that swings out of its main bay. It fires at targets that friendly lasers mark.
+
+- **Carriage:** C-75 Mercator forward and rear drop bays, one drone per hardpoint, two hardpoints per bay.
+- **Cost:** $18m per drone. Like the Q-4D (A2A), the price leaves its weapons out.
+- **Partner:** it stays near a friendly Beacon drone. With no Beacon drone in the air, it follows a player who carries the Laser Designator (Beacon).
+- **Firing:** it can take up to three seconds to line up on all three Beacon marks. It fires one Kingpin per target and fires again if the target is still alive and marked after the first rocket lands.
+- **Limits:** without a laser mark it does not fire. It carries no air-to-air missiles.
+- **Flying it yourself:** only in the mission `Q-4D (Volley) - Clear Sight`. It is not in the aircraft list.
+
+### USV-4 Sobek
+
+Five drone boats, 9.3 m long, that ride on hydrofoils. Drop them over open water, where they come down on two parachutes and drive themselves.
+
+| Boat | Carries | What it does | Cost |
+| --- | --- | --- | --- |
+| USV-4 Sobek (Explosive) | 2 t warhead | drives into enemy ships | $8m |
+| USV-4 Sobek (AGM) | 8 AGM-48 | fires at surface targets your side is tracking | $10m |
+| USV-4 Sobek (SAM) | 6 IRM-S2 | fires at aircraft and incoming missiles out to 10 km | $10m |
+| USV-4 Sobek (Jammer) | radar jammer | jams one tracked enemy radar at a time within 5 km | $15m |
+| USV-4 Sobek (1.5kt) | 1.5 kt nuclear warhead | drives into enemy ships | $36m |
+
+- **Carriage:** the C-75 Mercator's Custom Cargo holds up to six boats in any mix. The VL-49 Tarantula's full Cargo Bay holds one of any type. Neither half bay fits a boat. The SAM boat weighs 7,780 kg. The others weigh 7,500 kg each.
+- **Annex:** in stock missions each Annex carries two AGM and two SAM boats on top of its own cargo. Even on hold, the carrier launches its Sobeks when its side tracks an enemy corvette or larger ship within 8 km. AGM boats attack surface targets. SAM boats defend against aircraft and missiles. The OTB-31s keep their landing orders and cargo. Any Sobeks still aboard launch with them.
+- **Targets:** Explosive and 1.5kt boats attack ships only. Select enemy ships before the drop and the boats spread out over them. With no ship selected, each boat takes the nearest ship your side is tracking.
+- **Attack run:** they weave on the way in. They explode on contact, or as they pass within 10 m of their target.
+- **Nuclear rules:** each 1.5kt boat needs a warhead from the airbase and the same clearance as the game's 1.5 kt bomb. During its run your side's map shows a warning circle around the target.
+- **Missiles:** the SAM boat has three launch tubes facing forward and three facing aft. An AGM or SAM boat sinks itself after its last missile has flown.
+
+## Missions
+
+Five single-player missions appear in the game's own mission list.
+
+| Mission | You fly | Task |
+| --- | --- | --- |
+| Q-4D (Beacon) - Blind Spot | Q-4D Hammerhead with the Laser Designator (Beacon) | Help three artillery guns and two Q-4D (Volley) drones destroy 18 targets at Sandrift by marking them |
+| Q-4D (Beacon) - Short Fuse | Two C-75 Mercator sorties, then the A-19 Brawler | Unload the guns, then drop two Beacons and two Volleys. Destroy all 80 vehicles within 18 minutes of the column appearing over the pass |
+| Q-4D (Volley) - Clear Sight | Q-4D (Volley) | Destroy seven targets at Sandrift that a Q-4D (Beacon) marks for you. Artillery takes over when you run out of Kingpins |
+| USV-4 Sobek - Crocodile Wave | C-75 Mercator with six Sobek boats | Sink a fleet of eight ships before any of them comes within 25 km of Feldspar |
+| USV-4 Sobek - Drone Boat Range | C-75 Mercator with Custom Cargo | Try all five boats on targets at sea and ashore. It has no win or loss |
+
+## Settings
+
+The settings are in `BepInEx/config/dev.baanish.karambit.cfg`, which the game writes the first time it starts with Armory. All of them are on (`true`) by default. The game reads the file when it starts, so restart it after an edit.
+
+| Setting | What it does | Changed from an in-game settings menu |
+| --- | --- | --- |
+| `[Missions]`, one per mission, under the mission's full name | Off removes that mission from the mission list | Needs a restart |
+| `[AI] MercatorDronePairs` | When an AI Mercator draws its stock Q-4D drones, it has a one in three chance of carrying two Beacons and two Volleys instead. The host's setting counts | Applies to the next Mercator that spawns |
+| `[AI] ArtilleryBeacons` | AI sides with artillery near an airbase buy a Q-4D (Beacon) and launch it from there. The host's setting counts | Needs a restart |
+| `[AI] AnnexSobeks` | Adds two AGM and two SAM Sobeks to each Annex in stock missions. Also enables launches against nearby ships in any mission, including for Sobeks placed in the editor. The host's setting counts | Applies to the next Annex that spawns |
+| `[Deployment] StockMissionBoats` | In stock missions, AI Mercators that would carry Q-4D drones have an even chance of carrying six Sobek boats instead. The base must have a stretch of open sea within 8 km, and each side gets up to three such flights. The host's setting counts | Needs a restart |
+
+AI Mercators carry a Jammer with five Explosive boats ($55m), or a Jammer with five AGM and SAM boats ($65m). Their side pays for the boats. They never carry the 1.5kt boat.
+
 ## AI loadouts
 
-Most AI aircraft pick each pylon's weapon at random, so they already carry Armory weapons wherever they are mounted. Six airframes instead spawn with one of their stock presets. Armory adds a preset to five of them, each a copy of a stock preset with Armory weapons on the listed pylons. The AI picks one preset per spawn at random, so the stock presets still appear as often as each other.
+Most AI aircraft pick each pylon's weapon at random, so they already carry Armory weapons wherever they are mounted. Eight airframes instead spawn with one of their stock presets. Armory adds a preset to five of them, each a copy of a stock preset with Armory weapons on the listed pylons. The AI picks one preset per spawn at random, so the stock presets still appear as often as each other.
 
 | Aircraft | Armory preset | Copied from | Change |
 | --- | --- | --- | --- |
@@ -121,11 +208,15 @@ Most AI aircraft pick each pylon's weapon at random, so they already carry Armor
 | Alkyon AB-4 | Interloper Truck | Missile Truck | LRMC-2 Interloper on the wing pylons |
 | SFB-81 Darkreach | Trojan Carriers | Cruise Missiles | LRMC-4G Trojan in all three weapon bays (six carriers) |
 
-The VL-49 Tarantula has no Armory mount, so it keeps its stock presets only.
+AI pilots flying the VL-49 Tarantula or CI-22 Cricket use only stock presets. The C-75 Mercator's Beacons, Volleys and boats follow `MercatorDronePairs` and `StockMissionBoats` in the [settings](#settings).
 
 ## Compatibility and known limits
 
 The weapons are experimental. Armory needs none of the aircraft mods named above; it adds its mounts to each one that is installed and skips the rest. The LRMC carriers, Karambit and Eyeball-XL are tested in two-player multiplayer.
+
+- Dedicated servers and joining a game in progress are untested.
+- Online play has only been tested in short two-player games.
+- Crocodile Wave hasn't been played to a win since its last changes.
 
 ## Development and licensing
 

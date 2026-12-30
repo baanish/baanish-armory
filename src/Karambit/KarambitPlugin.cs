@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Baanish.Beacon;
+using Baanish.Boats;
 using BepInEx;
 using BepInEx.Bootstrap;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using NuclearOption.SavedMission;
@@ -10,7 +13,8 @@ using UnityEngine;
 
 namespace Baanish.Karambit;
 
-[BepInPlugin(PluginGuid, "SAAM-18 Karambit", "0.8.2")]
+[BepInPlugin(PluginGuid, "Armory", "0.9.0")]
+[BepInDependency("com.nikkorap.blueprinter")]
 public sealed class KarambitPlugin : BaseUnityPlugin
 {
     public const string PluginGuid = "dev.baanish.karambit";
@@ -45,7 +49,20 @@ public sealed class KarambitPlugin : BaseUnityPlugin
             Logger.LogWarning($"SAAM-18 Karambit flies on the stock radar seeker; game fields not found: {missing}");
         Lrmc2Seeker.Log = Logger;
         ArmoryAiPresets.Log = Logger;
+        ArmoryMissions.Bind(Config);
+        VolleyDrone.AiPairs = Config.Bind("AI", "MercatorDronePairs", true,
+            "AI Mercators that would launch stock Hammerheads sometimes launch two Beacons and two Volleys instead. The host's setting counts.");
+        var artilleryBeacons = Config.Bind("AI", "ArtilleryBeacons", true,
+            "Each AI side buys and launches one Beacon from an airbase within 30 km of friendly artillery. Host only. Restart to apply.");
+        AnnexDock.AnnexSobeks = Config.Bind("AI", "AnnexSobeks", true,
+            $"Adds two AGM and two SAM Sobeks to each Annex in stock missions. In any mission, even on hold, the Annex launches its Sobeks when its side tracks an enemy corvette or larger ship within {AnnexDock.ShipLaunchRange / 1000} km. The host's setting counts.");
+        ConfigEntry<bool> stockMissionBoats = Config.Bind("Deployment", "StockMissionBoats", true,
+            "Let AI Mercators carry six drone boats instead of their usual drones on up to three coastal flights per side in stock missions. Host only. Restart to apply.");
         harmony.PatchAll(typeof(KarambitPlugin).Assembly);
+        if (artilleryBeacons.Value)
+            harmony.PatchAll(typeof(BeaconDeployment));
+        if (stockMissionBoats.Value)
+            harmony.PatchAll(typeof(BoatDeployment));
         Logger.LogInfo("SAAM-18 Karambit ready; key=baanish_karambit cue=1500m ground_below_agl=304.8m air=aircraft/anti_air/ballistic/loft cruise_clearance=3.048m terrain_lookahead=6s terminal=1250m jam_tolerance=0.60 lock_persistence=4s");
     }
 

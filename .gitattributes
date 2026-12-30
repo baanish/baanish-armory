@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+*.mesh binary
+Missions/**/*.json -text whitespace=cr-at-eol
