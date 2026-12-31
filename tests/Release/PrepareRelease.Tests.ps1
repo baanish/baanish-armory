@@ -27,6 +27,14 @@ foreach ($name in $publicFiles) {
 }
 git -C $fixturePath init --quiet
 if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the packaging fixture repository.' }
+$fixtureCommitTime = [DateTimeOffset]::new(2025, 3, 4, 5, 6, 8, [TimeSpan]::Zero)
+$fixtureSeconds = $fixtureCommitTime.ToUnixTimeSeconds()
+$fixtureCommitFile = Join-Path $fixturePath '.git/fixture-commit'
+[IO.File]::WriteAllText($fixtureCommitFile, "tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904`nauthor Fixture <fixture@example.invalid> $fixtureSeconds +0000`ncommitter Fixture <fixture@example.invalid> $fixtureSeconds +0000`n`nFixture`n")
+$fixtureCommit = git -C $fixturePath hash-object -t commit -w --no-filters $fixtureCommitFile
+if ($LASTEXITCODE -ne 0) { throw 'Could not write the packaging fixture commit.' }
+git -C $fixturePath update-ref HEAD $fixtureCommit
+if ($LASTEXITCODE -ne 0) { throw 'Could not set the packaging fixture commit.' }
 [IO.File]::WriteAllLines((Join-Path $fixturePath 'config/release-source-files.txt'), [string[]]$publicFiles, [Text.UTF8Encoding]::new($false))
 
 # The fixture game names the version the docs require, so the check follows the docs instead of a pinned number.
@@ -65,13 +73,13 @@ function New-TestBuild([string]$Directory, [string]$ModName, [string]$Version) {
     } finally { $archive.Dispose() }
 }
 
-New-TestBuild $mainBuild 'baanish-armory' '0.9.0'
+New-TestBuild $mainBuild 'baanish-armory' '0.9.2'
 $runtimeProject = Join-Path $fixturePath '.local/runtime-project'
 $offlineSource = Join-Path $runtimeProject 'offline-source'
 New-Item -ItemType Directory -Path $offlineSource | Out-Null
 $projectPath = Join-Path $runtimeProject 'Fixture.csproj'
-[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Armory</AssemblyName><Version>0.9.0</Version></PropertyGroup><ItemGroup><EmbeddedResource Include="$(ArmoryBundle)" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../Missions/*/*.json" LogicalName="Missions/%(Filename)" /><EmbeddedResource Include="../../art/source/beacon/*.mesh;../../art/source/sobek/*.mesh;../../art/source/sobek/*.png" LogicalName="%(Filename)%(Extension)" /></ItemGroup></Project>')
-dotnet build $projectPath -c Release --nologo "-p:RestoreSources=$offlineSource" "-p:ArmoryBundle=$(Join-Path $mainBuild 'baanish-armory_0.9.0.nobp')" -o (Join-Path $karambitBuild 'runtime') | Out-Host
+[IO.File]::WriteAllText($projectPath, '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>Baanish.Armory</AssemblyName><Version>0.9.2</Version></PropertyGroup><ItemGroup><EmbeddedResource Include="$(ArmoryBundle)" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../Missions/*/*.json" LogicalName="Missions/%(Filename)" /><EmbeddedResource Include="../../art/source/beacon/*.mesh;../../art/source/sobek/*.mesh;../../art/source/sobek/*.png" LogicalName="%(Filename)%(Extension)" /></ItemGroup></Project>')
+dotnet build $projectPath -c Release --nologo "-p:RestoreSources=$offlineSource" "-p:ArmoryBundle=$(Join-Path $mainBuild 'baanish-armory_0.9.2.nobp')" -o (Join-Path $karambitBuild 'runtime') | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Fixture DLL compilation failed; packaging checks did not run.' }
 $runtimePath = Join-Path $karambitBuild 'runtime/Baanish.Armory.dll'
 
@@ -80,7 +88,7 @@ function Write-TestChecksums([string]$Directory, [string[]]$Names) {
     [IO.File]::WriteAllLines((Join-Path $Directory 'SHA256SUMS.txt'), [string[]]$lines, [Text.UTF8Encoding]::new($false))
 }
 
-$mainNames = @('baanish-armory_0.9.0.nobp', 'baanish-armory_0.9.0.source.zip')
+$mainNames = @('baanish-armory_0.9.2.nobp', 'baanish-armory_0.9.2.source.zip')
 $mainBundle = Join-Path $mainBuild $mainNames[0]
 & (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $mainBundle |
     Set-Content -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
@@ -95,38 +103,38 @@ $prepareScript = Join-Path $fixturePath 'scripts/Prepare-Release.ps1'
 $releasePath = & $prepareScript -BuildDirectory $mainBuild -KarambitBuildDirectory $karambitBuild -GameDir $gameDir -PassThru
 Assert-ReleaseTest ($releasePath -is [string] -and (Test-Path -LiteralPath $releasePath -PathType Container)) 'Packaging did not return one release directory.'
 $expectedFiles = @(
-    'baanish-armory-v0.9.0-nomm.zip', 'baanish-armory-v0.9.0-nomnom.json', 'baanish-armory-v0.9.0-plugin-only.zip',
-    'baanish-armory_0.9.0-manual-install.zip', 'baanish-armory_0.9.0-repository-source.zip',
-    'baanish-armory_0.9.0.nobp', 'baanish-armory_0.9.0.source.zip',
+    'baanish-armory-v0.9.2-nomm.zip', 'baanish-armory-v0.9.2-nomnom.json', 'baanish-armory-v0.9.2-plugin-only.zip',
+    'baanish-armory_0.9.2-manual-install.zip', 'baanish-armory_0.9.2-repository-source.zip',
+    'baanish-armory_0.9.2.nobp', 'baanish-armory_0.9.2.source.zip',
     'Baanish.Armory.dll', 'meta.json', 'release-manifest.json', 'SHA256SUMS.txt'
 )
 $actualFiles = @(Get-ChildItem -LiteralPath $releasePath -File | Select-Object -ExpandProperty Name)
 Assert-ReleaseTest ($actualFiles.Count -eq 11 -and -not (Compare-Object $expectedFiles $actualFiles -CaseSensitive)) 'Release exports differ from the eleven-file contract.'
-$publicZips = @('baanish-armory-v0.9.0-nomm.zip', 'baanish-armory_0.9.0-manual-install.zip')
+$publicZips = @('baanish-armory-v0.9.2-nomm.zip', 'baanish-armory_0.9.2-manual-install.zip')
 $expectedSums = $publicZips | ForEach-Object { (Get-TestHash (Join-Path $releasePath $_)) + '  ' + $_ }
 $sums = Get-Content -LiteralPath (Join-Path $releasePath 'SHA256SUMS.txt')
 Assert-ReleaseTest (($sums -join "`n") -ceq ($expectedSums -join "`n")) 'Checksums must cover only the NOMM and manual-install ZIPs.'
-$listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.9.0-nomnom.json') -Raw | ConvertFrom-Json
+$listing = Get-Content -LiteralPath (Join-Path $releasePath 'baanish-armory-v0.9.2-nomnom.json') -Raw | ConvertFrom-Json
 $listed = $listing.artifacts[0]
 Assert-ReleaseTest ($listing.id -ceq 'baanish-armory' -and $listing.autoUpdateArtifacts -ceq 'True' -and $listing.isAiAssisted -ceq 'True' -and @($listing.artifacts).Count -eq 1 -and
-    $listed.fileName -ceq 'baanish-armory-v0.9.0-nomm.zip' -and $listed.version -ceq '0.9.0' -and
-    $listed.gameVersion -ceq $gameVersion -and $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.9.0/baanish-armory-v0.9.0-nomm.zip' -and
-    $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.9.0-nomm.zip'))) -and
+    $listed.fileName -ceq 'baanish-armory-v0.9.2-nomm.zip' -and $listed.version -ceq '0.9.2' -and
+    $listed.gameVersion -ceq $gameVersion -and $listed.downloadUrl -ceq 'https://github.com/baanish/baanish-armory/releases/download/v0.9.2/baanish-armory-v0.9.2-nomm.zip' -and
+    $listed.hash -ceq ('sha256:' + (Get-TestHash (Join-Path $releasePath 'baanish-armory-v0.9.2-nomm.zip'))) -and
     $listed.dependencies.Count -eq 1 -and $listed.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and
     $listed.dependencies[0].version -ceq '2.2.0') 'The catalog listing does not describe the NOMM archive.'
 $metadata = Get-Content -LiteralPath (Join-Path $releasePath 'meta.json') -Raw | ConvertFrom-Json
 $artifact = $metadata.artifact
 Assert-ReleaseTest ($metadata.id -ceq 'baanish-armory' -and $artifact.fileName -ceq 'Baanish.Armory.dll' -and
-    $artifact.version -ceq '0.9.0' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
+    $artifact.version -ceq '0.9.2' -and $artifact.type -ceq 'plugin' -and $artifact.category -ceq 'preRelease' -and
     $artifact.gameVersion -ceq $gameVersion -and $artifact.hash -ceq ('sha256:' + (Get-TestHash $runtimePath))) 'NOMM metadata does not identify the coupled runtime.'
 Assert-ReleaseTest ($artifact.dependencies.Count -eq 1 -and
     $artifact.dependencies[0].id -ceq 'com.nikkorap.blueprinter' -and $artifact.dependencies[0].version -ceq '2.2.0') 'NOMM metadata must depend on Blueprinter 2.2.0.'
 $payloadEntries = @('Baanish.Armory.dll', 'meta.json',
     'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'unity/LICENSE')
 $installArchives = [ordered]@{
-    'baanish-armory-v0.9.0-nomm.zip' = ''
-    'baanish-armory-v0.9.0-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
-    'baanish-armory_0.9.0-manual-install.zip' = 'baanish-armory/'
+    'baanish-armory-v0.9.2-nomm.zip' = ''
+    'baanish-armory-v0.9.2-plugin-only.zip' = 'BepInEx/plugins/baanish-armory/'
+    'baanish-armory_0.9.2-manual-install.zip' = 'baanish-armory/'
 }
 foreach ($archiveName in $installArchives.Keys) {
     $installArchive = [IO.Compression.ZipFile]::OpenRead((Join-Path $releasePath $archiveName))
@@ -139,6 +147,7 @@ foreach ($archiveName in $installArchives.Keys) {
             try { $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
             finally { $stream.Dispose() }
             Assert-ReleaseTest ($hash -ceq (Get-TestHash (Join-Path $releasePath (Split-Path -Leaf $entry.FullName)))) "$archiveName payload bytes differ from verified exports."
+            Assert-ReleaseTest ($entry.LastWriteTime.DateTime -eq $fixtureCommitTime.DateTime) "$archiveName DLL must carry the commit date."
         }
     } finally { $installArchive.Dispose() }
 }
@@ -178,7 +187,7 @@ Assert-RejectedInput 'Build checksum mismatch:'
 & (Join-Path $fixturePath 'scripts/Get-InterloperInputs.ps1') -Bundle $mainBundle |
     Set-Content -LiteralPath (Join-Path $mainBuild 'interloper-inputs.txt') -Encoding utf8NoBOM
 Write-TestChecksums $mainBuild $mainNames
-Assert-RejectedInput 'Baanish.Armory.dll embeds a different build of baanish-armory_0.9.0.nobp.'
+Assert-RejectedInput 'Baanish.Armory.dll embeds a different build of baanish-armory_0.9.2.nobp.'
 [IO.File]::WriteAllBytes($mainBundle, $savedBundle)
 [IO.File]::WriteAllBytes((Join-Path $mainBuild 'interloper-inputs.txt'), $savedRecord)
 Write-TestChecksums $mainBuild $mainNames

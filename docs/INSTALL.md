@@ -1,4 +1,4 @@
-# Install baanish-armory 0.9.0
+# Install baanish-armory 0.9.2
 
 You need Nuclear Option 0.35.4, BepInEx 5 for Windows x64, and
 [Blueprinter 2.2.0 or later](https://github.com/nikkorap/NOBlueprinter-Releases) (tested on 2.2.2).
@@ -18,9 +18,9 @@ If you installed an older copy by hand, remove it first as described in step 2.
    `BepInEx/plugins/baanish-karambit-prototype` and `BepInEx/plugins/baanish-lrmc`
    folders if you have them. If NOMM manages the old copy, uninstall it through
    NOMM. Keep backups outside `BepInEx`.
-3. Download `baanish-armory_0.9.0-manual-install.zip` from the
-   [0.9.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.9.0).
-   Before extracting it, run `Get-FileHash baanish-armory_0.9.0-manual-install.zip`
+3. Download `baanish-armory_0.9.2-manual-install.zip` from the
+   [0.9.2 release](https://github.com/baanish/baanish-armory/releases/tag/v0.9.2).
+   Before extracting it, run `Get-FileHash baanish-armory_0.9.2-manual-install.zip`
    in PowerShell and check that the hash matches that ZIP's line in the release's
    `SHA256SUMS.txt`.
 4. Copy the extracted `baanish-armory` folder into the game's `BepInEx/plugins`
@@ -64,8 +64,8 @@ nominal, not a guaranteed interception range.
 - **AGR-24 Kingpin (Inner) and (Outer), $735,000 each:** eight Kingpins in either
   Hammerhead bay. Kingpins need a laser mark. The Hammerhead has no laser unless
   you fit the Laser Designator (Beacon).
-- **Q-4D (Volley), $18m:** stays near a Beacon and fires one of its 16 AGR-24
-  Kingpins at each marked target.
+- **Q-4D (Volley), $18m:** stays near a Beacon within 30 km and fires one of its
+  16 AGR-24 Kingpins at each marked target.
 - **USV-4 Sobek boats:** Explosive $8m, AGM $10m, SAM $10m, Jammer $15m, 1.5kt
   $36m. The Mercator holds six and the Tarantula holds one. Drop them over
   open water. Select enemy ships first and the Explosive and 1.5kt boats

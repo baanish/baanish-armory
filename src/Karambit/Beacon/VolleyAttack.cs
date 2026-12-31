@@ -69,13 +69,20 @@ internal sealed class VolleyAttack : MonoBehaviour
         aircraft != null && !aircraft.disabled && aircraft.pilots.Length > 0 &&
         aircraft.pilots[0].currentState is BeaconOrbit { Returning: false };
 
+    private bool InReach(Aircraft beacon) =>
+        (beacon.transform.position - Drone.transform.position).sqrMagnitude <= BeaconOrbit.SearchRange * BeaconOrbit.SearchRange;
+
+    private bool Marking(Aircraft beacon) =>
+        beacon.GetLaserDesignator() is { } laser && laser.GetLasedTargets().Exists(mark =>
+            mark != null && !mark.disabled && mark.NetworkHQ != null && mark.NetworkHQ != Drone.NetworkHQ);
+
     private bool Shared(Aircraft beacon) =>
         Drones.Exists(other => other != this && !other.Drone.disabled && other.Beacon == beacon);
 
     /// <summary>An AI Beacon comes first. A player carrying the designator is the partner only when there is none.</summary>
-    private void ChooseBeacon()
+    private void ChooseBeacon(bool marking = false)
     {
-        bool keep = Orbiting(Beacon) && Beacon!.NetworkHQ == Drone.NetworkHQ;
+        bool keep = Orbiting(Beacon) && Beacon!.NetworkHQ == Drone.NetworkHQ && InReach(Beacon) && (!marking || Marking(Beacon));
         if (keep && !Shared(Beacon!)) return;
         Aircraft? best = null;
         Aircraft? player = null;
@@ -84,7 +91,7 @@ internal sealed class VolleyAttack : MonoBehaviour
         beacons.Clear();
         foreach (var ally in UnitRegistry.allAircraft)
         {
-            if (ally == null || ally.NetworkHQ != Drone.NetworkHQ) continue;
+            if (ally == null || ally.NetworkHQ != Drone.NetworkHQ || !InReach(ally) || marking && !Marking(ally)) continue;
             if (ally.Player != null && !ally.disabled && BeaconPlugin.HasKit(ally)) player = ally;
             if (!Orbiting(ally)) continue;
             beacons.Add(ally);
@@ -298,6 +305,20 @@ internal sealed class VolleyAttack : MonoBehaviour
             !attack.BreakingAway && (attack.Beacon == null || ___aircraft.weaponStations[0].Ammo <= 0)) return;
         ___destination = attack.HoldPoint(___nearestAirbase);
         ___followTerrain = !attack.BreakingAway;
+    }
+
+    /// <summary>The stock pilot never looks for work again once it heads home. This sends the drone back before its final turn when a partner in reach is marking a target. One with no marks would keep it circling at home.</summary>
+    [HarmonyPatch(typeof(AIPilotLandingState), "LandingState_CheckMode")]
+    [HarmonyPrefix]
+    private static bool RejoinBeacon(Aircraft ___aircraft, Pilot ___pilot, int ___landingMode)
+    {
+        const int joiningPattern = 0;
+        if (___aircraft.definition.jsonKey != VolleyDrone.Key || ___landingMode != joiningPattern || !___aircraft.TryGetComponent(out VolleyAttack attack) ||
+            ___aircraft.weaponStations[0].Ammo <= 0 || ___aircraft.GetFuelLevel() < ___aircraft.GetAircraftParameters().lowFuelThreshold) return true;
+        attack.ChooseBeacon(marking: true);
+        if (attack.Beacon == null) return true;
+        ___pilot.SwitchState(___pilot.AICombatState);
+        return false;
     }
 
     /// <summary>The stock pilot sinks towards 100 m whenever it is slow. This holds the height it has until the speed is back.</summary>

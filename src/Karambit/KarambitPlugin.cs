@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace Baanish.Karambit;
 
-[BepInPlugin(PluginGuid, "Armory", "0.9.0")]
+[BepInPlugin(PluginGuid, "Armory", "0.9.2")]
 [BepInDependency("com.nikkorap.blueprinter")]
 public sealed class KarambitPlugin : BaseUnityPlugin
 {

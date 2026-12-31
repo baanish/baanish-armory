@@ -12,7 +12,7 @@ Set-StrictMode -Version Latest
 $workspacePath = Split-Path -Parent $PSScriptRoot
 $modPath = Join-Path $workspacePath 'unity/Assets/Blueprinter/Mods/baanish-armory'
 $version = (Get-Content -LiteralPath (Join-Path $modPath 'modinfo.json') -Raw | ConvertFrom-Json).version
-if ($version -ne '0.9.0') { throw 'Review the packaging contract before preparing a different version.' }
+if ($version -ne '0.9.2') { throw 'Review the packaging contract before preparing a different version.' }
 if (-not $GameDir) { throw 'Pass -GameDir or set NUCLEAR_OPTION_DIR to the Nuclear Option install folder.' }
 # Unity stores Application.version, the game version players and the mod catalog see, in globalgamemanagers, as a
 # length-prefixed string shaped like 0.x or 0.x.y (0.34.6, then 0.35). Its other version strings are Unity's own and platform
@@ -134,7 +134,7 @@ Assert-BuildSource $buildPath 'baanish-armory' $version $sourceName 324
 $runtimePath = Join-Path $karambitBuildPath $runtimeRelativePath
 $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($runtimePath))
 $identity = $assembly.GetName()
-if ($identity.Name -cne 'Baanish.Armory' -or $identity.Version -ne [Version]'0.9.0.0') {
+if ($identity.Name -cne 'Baanish.Armory' -or $identity.Version -ne [Version]'0.9.2.0') {
     throw 'Armory runtime identity or compiled version differs from the release.'
 }
 $artResources = @('electronics.mesh', 'volley.mesh', 'windows.mesh', 'foil.mesh', 'foil.png', 'foil-normal.png', 'foil-metal.png', 'foil-trefoil.png',
@@ -169,13 +169,20 @@ $metadataPath = Join-Path $outputPath 'meta.json'
     }
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $metadataPath -Encoding utf8NoBOM
 
+# Every entry carries the commit's UTC time, so one commit always gives the same bytes. BepInEx keeps its saved version for a
+# DLL whose date hasn't changed, so a date shared by every release would hide an update unzipped by hand.
+$gitWorkspace = $workspacePath.Replace('\', '/')
+$commitSeconds = git -c "safe.directory=$gitWorkspace" -C $workspacePath log -1 --format=%ct
+if ($LASTEXITCODE -ne 0) { throw 'Could not read the date of the release commit.' }
+$commitTime = [DateTimeOffset]::FromUnixTimeSeconds([long]$commitSeconds)
+
 function Write-ReleaseArchive([string]$Name, [System.Collections.IDictionary]$Files) {
     $archivePath = Join-Path $outputPath $Name
     $archive = [IO.Compression.ZipFile]::Open($archivePath, [IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($entryName in @($Files.Keys | Sort-Object)) {
             $entry = $archive.CreateEntry($entryName, [IO.Compression.CompressionLevel]::Optimal)
-            $entry.LastWriteTime = [DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
+            $entry.LastWriteTime = $commitTime
             $inputStream = [IO.File]::OpenRead($Files[$entryName])
             try {
                 $outputStream = $entry.Open()

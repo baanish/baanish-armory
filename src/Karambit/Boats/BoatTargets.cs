@@ -19,6 +19,25 @@ internal static class BoatTargets
             ___currentCell = owner.GetComponent<MissileBoatPilot>().SelectTube(target);
     }
 
+    private static bool EnoughInbound(Unit owner, Unit target, WeaponStation station) =>
+        target && owner.definition.jsonKey == BoatPlugin.Agm && owner.NetworkHQ &&
+        owner.NetworkHQ.trackingDatabase.TryGetValue(target.persistentID, out var track) &&
+        track.missileAttacks >= station.WeaponInfo.CalcAttacksNeeded(target);
+
+    [HarmonyPatch(typeof(Turret), "AssessTargetPriority")]
+    [HarmonyPrefix]
+    private static bool SkipTarget(Unit targetCandidate, Unit ___attachedUnit, WeaponStation ___currentWeaponStation) =>
+        !EnoughInbound(___attachedUnit, targetCandidate, ___currentWeaponStation);
+
+    [HarmonyPatch(typeof(MissileLauncher), nameof(MissileLauncher.Fire))]
+    [HarmonyPrefix]
+    private static bool HoldFire(Unit owner, Unit target, WeaponStation weaponStation)
+    {
+        if (!owner.LocalSim || !EnoughInbound(owner, target, weaponStation)) return true;
+        Traverse.Create(weaponStation.GetTurret()).Method("DatalinkTargetSearch").GetValue();
+        return false;
+    }
+
     private static readonly ConditionalWeakTable<Missile, Collider> Ejecting = new();
 
     internal static void Eject(Missile missile)
