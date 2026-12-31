@@ -8,7 +8,7 @@ Requires Nuclear Option 0.35.4, BepInEx 5 (Windows x64) and [Blueprinter 2.2.0 o
 
 Close the game. If you use NOMM, install `baanish-armory` from the catalog.
 
-To install by hand, delete the old `baanish-armory` folder first. Download `baanish-armory_0.9.0-manual-install.zip` from the [0.9.0 release](https://github.com/baanish/baanish-armory/releases/tag/v0.9.0) and copy the extracted `baanish-armory` folder into `BepInEx/plugins`. The whole mod is in `Baanish.Armory.dll`.
+To install by hand, delete the old `baanish-armory` folder first. Download `baanish-armory_0.9.2-manual-install.zip` from the [0.9.2 release](https://github.com/baanish/baanish-armory/releases/tag/v0.9.2) and copy the extracted `baanish-armory` folder into `BepInEx/plugins`. The whole mod is in `Baanish.Armory.dll`.
 
 See the [install guide](docs/INSTALL.md) for dependencies, upgrades and removal.
 
@@ -118,7 +118,7 @@ An airdropped Q-4D Hammerhead drone that finds surface targets and marks them wi
 - **Cost:** $18m per drone, the same as the Q-4D (A2A).
 - **Marking:** up to three vehicles, ships, buildings or containers within 15 km. It marks targets with a Volley rocket on the way first, then targets that players on its side have selected, then the nearest vehicles, ships and containers. Buildings come last. It leaves targets that another Beacon already marks.
 - **Artillery:** friendly artillery vehicles within 30 km of the Beacon fire on its marks first when they can reach them.
-- **Flight:** it orbits at about 11,200 m and flies lower to search for targets or keep them in sight. If you select a target, it searches the target's last known position unless that would put it in range of a known SAM. It returns to base when it runs low on fuel.
+- **Flight:** it orbits at about 11,200 m and flies lower to search for targets or keep them in sight. Where a known SAM could reach it lower down, it stays at its normal height, and it climbs back when a SAM is spotted while it is low. Near a known SAM on high ground it orbits higher, up to about 11,900 m. While it is still too low to pass over a SAM with up to 10 km range, it climbs just outside that range and marks from there. If it is already inside when the SAM is spotted, it flies straight out first. Several Beacons keep apart and go for different targets. It cannot outclimb longer-ranged SAMs. If you select a target, it searches the target's last known position unless that would put it in range of a known SAM. It returns to base when it runs low on fuel.
 - **Defense:** two IRM-S2s, countermeasures, and a turn across the path of incoming radar missiles.
 - **AI sides:** a side with an artillery vehicle within 30 km of one of its airbases buys a Beacon and launches it from there, one at a time. If the Beacon is lost, the side waits ten minutes before it sends another.
 
@@ -145,7 +145,7 @@ An airdropped Q-4D Hammerhead drone with 16 AGR-24 Kingpins on a rack that swing
 
 - **Carriage:** C-75 Mercator forward and rear drop bays, one drone per hardpoint, two hardpoints per bay.
 - **Cost:** $18m per drone. Like the Q-4D (A2A), the price leaves its weapons out.
-- **Partner:** it stays near a friendly Beacon drone. With no Beacon drone in the air, it follows a player who carries the Laser Designator (Beacon).
+- **Partner:** it stays near a friendly Beacon drone within 30 km and prefers one that no other Volley is using. With no Beacon drone in reach, it follows a player within 30 km who carries the Laser Designator (Beacon). With no partner and no marked target it flies home. Before the final approach it turns back if a partner within 30 km is marking a target, as long as it has rockets and fuel.
 - **Firing:** it can take up to three seconds to line up on all three Beacon marks. It fires one Kingpin per target and fires again if the target is still alive and marked after the first rocket lands.
 - **Limits:** without a laser mark it does not fire. It carries no air-to-air missiles.
 - **Flying it yourself:** only in the mission `Q-4D (Volley) - Clear Sight`. It is not in the aircraft list.
@@ -193,7 +193,7 @@ The settings are in `BepInEx/config/dev.baanish.karambit.cfg`, which the game wr
 | `[AI] AnnexSobeks` | Adds two AGM and two SAM Sobeks to each Annex in stock missions. Also enables launches against nearby ships in any mission, including for Sobeks placed in the editor. The host's setting counts | Applies to the next Annex that spawns |
 | `[Deployment] StockMissionBoats` | In stock missions, AI Mercators that would carry Q-4D drones have an even chance of carrying six Sobek boats instead. The base must have a stretch of open sea within 8 km, and each side gets up to three such flights. The host's setting counts | Needs a restart |
 
-AI Mercators carry a Jammer with five Explosive boats ($55m), or a Jammer with five AGM and SAM boats ($65m). Their side pays for the boats. They never carry the 1.5kt boat.
+AI Mercators carry two AGM and four Explosive boats ($52m), or a Jammer with five AGM and SAM boats ($65m). Their side pays for the boats. They never carry the 1.5kt boat.
 
 ## AI loadouts
 

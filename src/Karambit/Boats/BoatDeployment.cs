@@ -43,7 +43,7 @@ internal static class BoatDeployment
         if (!WeaponChecker.MountAllowedHQ(mount, hq) || !WeaponChecker.MountAllowedAirbase(mount, __instance)) return;
         if (!TryDropZone(__instance.center.GlobalPosition(), out var aim)) return;
 
-        var strike = new List<string> { Jam, Key, Key, Key, Key, Key };
+        var strike = new List<string> { Agm, Key, Agm, Key, Key, Key };
         var support = new List<string> { Jam, Agm, Sam, Agm, Sam, Random.value < 0.5f ? Agm : Sam };
         bool strikeFirst = Random.value < 0.5f;
         var boats = strikeFirst ? strike : support;
